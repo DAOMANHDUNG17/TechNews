@@ -184,7 +184,7 @@ Ghi chú: `updated_by` (bài) và `replied_by` (phản hồi) do máy chủ đi�
 ### Câu hỏi còn mở
 | # | Câu hỏi | Đề xuất của Claude |
 |---|---|---|
-| Q7 | Website Admin nằm chung project Next.js với API (trang `/admin/...`) hay là project riêng (vd. Vite + React)? | Chung 1 project Next.js: 1 lần cài đặt, không phải cấu hình CORS, vẫn viết TypeScript + Ant Design |
+| Q7 | Website Admin nằm chung project Next.js với API (trang `/admin/...`) hay là project riêng? | **ĐÃ CHỐT 03/12 (Dũng):** chung 1 project Next.js với API, dùng chung DB, không cấu hình CORS |
 | Q8 | App Android gọi API bằng thư viện nào? | Retrofit + Gson (phổ biến, dễ giải thích khi thầy hỏi) |
 
 ## Xử lý lỗi và validate
@@ -202,6 +202,7 @@ Ghi chú: `updated_by` (bài) và `replied_by` (phản hồi) do máy chủ đi�
 | 03/12/2026 | Trạng thái lưu dạng text + CHECK, không dùng ENUM | Dễ đọc, dễ sửa, dễ giải thích khi chấm | Postgres ENUM |
 | 03/12/2026 | Khóa chính bigint tự tăng cho bài/danh mục/phản hồi | Mã bài ngắn, dễ truyền giữa màn hình Android (`id` kiểu `long`) | UUID |
 | 03/12/2026 | Luật trạng thái đặt trong trigger | Ai viết API cũng không lọt được bài sai trạng thái | Chỉ kiểm tra ở API |
+| 03/12/2026 | Website Admin chung project Next.js với API (Q7) | 1 lần cài đặt, dùng chung DB, không cần CORS | Project web riêng |
 | 03/12/2026 | Tên trường JSON = tên cột (snake_case) | Next.js trả thẳng dữ liệu, không phải đổi tên; 3 người không lệch tên | camelCase |
 | 03/12/2026 | Bài không công khai / phản hồi người khác trả 404, không trả 403 | Không để lộ là dữ liệu có tồn tại | 403 |
 | 03/12/2026 | Đổi trạng thái bài bằng API riêng `/status` | Tách việc sửa nội dung và xuất bản, dễ kiểm thử B06 | Gửi `status` trong PATCH |
@@ -212,5 +213,6 @@ Ghi chú: `updated_by` (bài) và `replied_by` (phản hồi) do máy chủ đi�
 - [x] Đã chạy SQL lên Supabase chung (DB-CLOUD-01 PASS)
 - [ ] Đồng ý quy ước chung và mã lỗi của API
 - [ ] Đồng ý danh sách API và người làm từng API
-- [ ] Trả lời Q7, Q8
+- [x] Q7: Website Admin chung project Next.js (Dũng chốt 03/12/2026)
+- [ ] Q8: Retrofit + Gson
 - [ ] Thông báo Thịnh, Khánh trước khi bắt đầu code
