@@ -13,7 +13,13 @@
 
 ## Git
 - Không push thẳng lên `main` trong quá trình phát triển.
-- Làm trên nhánh `feature/<tên-chức-năng>`, merge vào `develop` sau khi review và test.
+- Mỗi thành viên làm trên nhánh `dev/<tên>` (dev/dung, dev/thinh, dev/khanh); xong task mở PR vào `develop`, 1 thành viên khác xem trước khi merge.
+
+## Cấu trúc thư mục web
+- `web/` là 1 project Next.js (App Router) chứa cả Website Admin và API.
+- `web/app/` chỉ khai báo URL: mỗi file 1–3 dòng chuyển tiếp, không viết logic.
+- Code thật ở `web/backend/` (API) và `web/frontend/` (giao diện), mỗi bên chia `shared/` + `moduleA` (Dũng) · `moduleB` (Thịnh) · `moduleC` (Khánh); `web/shared/` chỉ chứa kiểu dữ liệu dùng chung.
+- Ranh giới import do ESLint (`npm run lint`) chặn; không tắt luật để "cho nhanh". Sửa thư mục `shared/` phải báo cả nhóm.
 
 ## Chất lượng
 - Mỗi task phải có cách kiểm tra rõ ràng.
