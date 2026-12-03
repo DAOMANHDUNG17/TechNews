@@ -1,3 +1,49 @@
 # backend/shared — BACKEND, dùng chung cả nhóm
 Hàm dùng chung cho API (kết nối Supabase, trả JSON, phân trang, xác thực). Sửa file ở đây phải báo cả nhóm trước.
 Mọi file có dòng `import "server-only";`. Được import: `@/backend/shared/*`, `@/shared/*`, `@supabase/*`. Cấm: `antd`, `@ant-design/*`, `@/frontend/**`.
+
+## Các hàm (W02)
+
+| File | Hàm | Làm gì | Ví dụ |
+|---|---|---|---|
+| `supabase-may-chu.ts` | `taoSupabaseQuanTri()` | Kết nối bằng service_role (bỏ qua RLS). Chỉ dùng **sau khi** đã kiểm tra quyền | `const supabase = taoSupabaseQuanTri();` |
+| | `taoSupabaseCongKhai()` | Kết nối bằng anon key, dùng cho đăng nhập/đăng ký (W03) | `taoSupabaseCongKhai().auth.signInWithPassword(...)` |
+| `phan-hoi.ts` | `traVeDuLieu(duLieu, maHttp = 200)` | Trả `{ data }`; mã 204 trả rỗng | `return traVeDuLieu(danhMuc, 201);` |
+| | `traVeDanhSach(danhSach, meta)` | Trả `{ data, meta: { page, limit, total } }` | `return traVeDanhSach(bai, { page, limit, total: count ?? 0 });` |
+| | `traVeLoi(maHttp, maLoi, thongBao)` | Trả `{ error: { code, message } }` | `return traVeLoi(400, "VALIDATION_ERROR", "Tên danh mục không được để trống");` |
+| | `doiLoiDatabase(loi)` | Đổi lỗi Supabase sang mã API: 23505→409 DUPLICATE, 23503→409 INVALID_STATE, 23514/22P02→400, P0001→409 (giữ câu tiếng Việt của trigger), PGRST116→404, khác→500 | `if (error) return doiLoiDatabase(error);` |
+| | `xuLyLoiKhongLuongTruoc(loi)` | Lỗi bất ngờ → 500 `INTERNAL_ERROR`, chi tiết chỉ in ra terminal | `catch (loi) { return xuLyLoiKhongLuongTruoc(loi); }` |
+| `phan-trang.ts` | `docPhanTrang(searchParams)` | Đọc `?page&limit` (page ≥ 1 mặc định 1; limit 1–50 mặc định 20) → `{ page, limit, tu, den }`, sai → `{ loi }` (400) | xem khuôn mẫu bên dưới |
+| `health.ts` | `GET` | `GET /api/health` → `{ data: { ok: true, database: true } }` | `Goi-Api GET "/api/health"` |
+
+Kiểu dữ liệu trả về (`ArticleCard`, `Category`, `MaLoi`…) nằm ở `@/shared/kieu-du-lieu`.
+
+## Khuôn mẫu 1 API (copy rồi sửa)
+
+```ts
+// backend/moduleA/tin-cong-khai/api.ts
+import "server-only";
+import type { NextRequest } from "next/server";
+import { taoSupabaseQuanTri } from "@/backend/shared/supabase-may-chu";
+import { docPhanTrang } from "@/backend/shared/phan-trang";
+import { doiLoiDatabase, traVeDanhSach, xuLyLoiKhongLuongTruoc } from "@/backend/shared/phan-hoi";
+
+export async function GET(request: NextRequest) {
+  try {
+    const phanTrang = docPhanTrang(request.nextUrl.searchParams);
+    if ("loi" in phanTrang) return phanTrang.loi;               // 400
+
+    const { data, error, count } = await taoSupabaseQuanTri()
+      .from("public_articles")
+      .select("*", { count: "exact" })
+      .range(phanTrang.tu, phanTrang.den);
+    if (error) return doiLoiDatabase(error);                    // 409/400/404/500
+
+    return traVeDanhSach(data, { page: phanTrang.page, limit: phanTrang.limit, total: count ?? 0 });
+  } catch (loi) {
+    return xuLyLoiKhongLuongTruoc(loi);                         // 500
+  }
+}
+```
+
+Lưu ý: không tự viết `NextResponse.json(...)` cho lỗi; luôn dùng các hàm trên để cả nhóm có cùng 1 khuôn JSON.

@@ -1,0 +1,114 @@
+// Kiểu dữ liệu dùng chung cho Backend và Frontend — theo "Mẫu dữ liệu dùng chung"
+// trong docs/design.md (API / data contract). Chỉ khai báo type, không có code chạy.
+// Tên trường giống tên cột database (snake_case). Ngày giờ: chuỗi ISO 8601 UTC.
+
+// ===== Giá trị cố định =====
+export type TrangThaiBai = "draft" | "published" | "hidden";
+export type VaiTro = "student" | "admin";
+export type TrangThaiTaiKhoan = "active" | "locked";
+export type LoaiPhanHoi = "suggestion" | "app_bug" | "topic_request" | "broken_link";
+export type TrangThaiPhanHoi = "new" | "in_progress" | "resolved";
+
+/** Mã lỗi API (bảng "Mã lỗi" trong design.md). */
+export type MaLoi =
+  | "VALIDATION_ERROR" // 400
+  | "UNAUTHENTICATED" // 401
+  | "FORBIDDEN" // 403
+  | "ACCOUNT_LOCKED" // 403
+  | "NOT_FOUND" // 404
+  | "DUPLICATE" // 409
+  | "INVALID_STATE" // 409
+  | "INTERNAL_ERROR"; // 500
+
+// ===== Dữ liệu =====
+/** Bài trong danh sách công khai (đọc từ view public_articles). */
+export type ArticleCard = {
+  id: number;
+  title: string;
+  image_url: string | null;
+  summary: string;
+  category_id: number;
+  category_code: string;
+  category_name: string;
+  published_at: string;
+};
+
+/** Chi tiết bài công khai = ArticleCard + nội dung đầy đủ. */
+export type ArticleDetail = ArticleCard & {
+  content: string;
+  student_note: string | null;
+  source_name: string;
+  source_url: string;
+};
+
+/** Bài ở trang Admin: mọi cột của bảng articles + category_name. */
+export type AdminArticle = {
+  id: number;
+  title: string;
+  category_id: number;
+  category_name: string;
+  image_url: string | null;
+  summary: string | null;
+  /** Danh sách Admin không trả content; chỉ có ở API chi tiết. */
+  content?: string | null;
+  student_note: string | null;
+  source_name: string | null;
+  source_url: string | null;
+  status: TrangThaiBai;
+  published_at: string | null;
+  created_by: string;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Category = {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  sort_order: number;
+  /** Chỉ có ở API Admin. */
+  is_visible?: boolean;
+  /** Chỉ có ở API Admin. */
+  article_count?: number;
+};
+
+export type Profile = {
+  id: string; // UUID
+  email: string;
+  full_name: string;
+  role: VaiTro;
+  status: TrangThaiTaiKhoan;
+  created_at: string;
+};
+
+export type Feedback = {
+  id: number;
+  type: LoaiPhanHoi;
+  title: string;
+  content: string;
+  article_id: number | null;
+  article_title: string | null;
+  status: TrangThaiPhanHoi;
+  admin_reply: string | null;
+  replied_at: string | null;
+  created_at: string;
+  updated_at: string;
+  /** Chỉ có ở API Admin. */
+  user_email?: string;
+  /** Chỉ có ở API Admin. */
+  user_full_name?: string;
+};
+
+// ===== Khung phản hồi của API =====
+export type PhanTrangMeta = { page: number; limit: number; total: number };
+
+/** Thành công: { "data": ... } */
+export type PhanHoiThanhCong<T> = { data: T };
+
+/** Danh sách có phân trang: { "data": [...], "meta": { page, limit, total } } */
+export type PhanHoiDanhSach<T> = { data: T[]; meta: PhanTrangMeta };
+
+/** Lỗi: { "error": { "code": "...", "message": "Câu tiếng Việt" } } */
+export type PhanHoiLoi = { error: { code: MaLoi; message: string } };
