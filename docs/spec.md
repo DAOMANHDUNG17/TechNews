@@ -1,6 +1,6 @@
 # Bước 2 — Đặc tả (Spec) — TechNews 2
 
-> Trạng thái tài liệu: **BẢN NHÁP chờ Dũng duyệt** (03/12/2026). Tập trung vào phần quyết định cấu trúc database.
+> Trạng thái tài liệu: **ĐÃ DUYỆT** bởi Dũng (03/12/2026). Tập trung vào phần quyết định cấu trúc database.
 > Chưa có tên bảng/cột cụ thể: đó là việc của Bước 3 (design.md).
 
 ## 1. Thực thể dữ liệu (mức nghiệp vụ)
@@ -81,6 +81,6 @@ Quan hệ: 1 Danh mục – n Bài viết; 1 Admin – n Bài viết (người t
 | Q6 | Ảnh bài viết: chỉ nhập link ảnh, hay upload lên Supabase Storage? | Giai đoạn đầu chỉ nhập link ảnh `https://`; Storage để sau nếu còn thời gian. |
 
 ## Cổng duyệt
-- [ ] Mỗi yêu cầu có acceptance criteria
-- [ ] Dũng đồng ý BR01–BR18 (đặc biệt BR02 luồng trạng thái, BR06 ẩn danh mục, BR15 phản hồi)
-- [ ] Đã trả lời Q1–Q6
+- [x] Mỗi yêu cầu có acceptance criteria
+- [x] Dũng đồng ý BR01–BR18 (đặc biệt BR02 luồng trạng thái, BR06 ẩn danh mục, BR15 phản hồi)
+- [x] Đã trả lời Q1–Q6

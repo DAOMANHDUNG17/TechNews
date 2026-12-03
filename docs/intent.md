@@ -1,6 +1,6 @@
 # Bước 1 — Ý định (Intent) — TechNews 2
 
-> Trạng thái tài liệu: **BẢN NHÁP chờ Dũng duyệt** (03/12/2026). Viết ở mức đủ để thiết kế database dùng chung.
+> Trạng thái tài liệu: **ĐÃ DUYỆT** bởi Dũng (03/12/2026). Viết ở mức đủ để thiết kế database dùng chung.
 > Nguồn: Bảng phân công V2.0 (01/12/2026, tên cũ "IT Pulse") + các quyết định Dũng chốt ngày 03/12/2026.
 
 ## Vấn đề cần giải quyết
@@ -42,6 +42,6 @@
 - Bảo mật: không đưa key Supabase, mật khẩu, nội dung `.env` lên repo hoặc chat.
 
 ## Cổng duyệt
-- [ ] Dũng đồng ý phạm vi Làm / Không làm ở trên
-- [ ] Dũng đồng ý tiêu chí thành công
-- [ ] Nhóm (Thịnh, Khánh) được thông báo phạm vi
+- [x] Dũng đồng ý phạm vi Làm / Không làm ở trên
+- [x] Dũng đồng ý tiêu chí thành công
+- [ ] Nhóm (Thịnh, Khánh) được thông báo phạm vi — chưa xác minh
