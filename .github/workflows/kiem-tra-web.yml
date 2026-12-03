@@ -1,0 +1,40 @@
+# Kiểm tra tự động cho mọi PR vào develop / main.
+# Ruleset của develop yêu cầu check "kiem-tra-web" PASS + 1 người Approve;
+# PR bật "Enable auto-merge" sẽ tự merge khi đủ 2 điều kiện đó.
+name: Kiểm tra web
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: kiem-tra-web-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kiem-tra-web:
+    name: kiem-tra-web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Cài thư viện (npm ci)
+        run: npm ci
+
+      - name: Lint (luật import BE/FE, module A/B/C)
+        run: npm run lint
+
+      - name: Build (kiểm tra TypeScript)
+        run: npm run build
