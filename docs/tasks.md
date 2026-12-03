@@ -1,6 +1,6 @@
 # Bước 4 — Kế hoạch task: Website Admin + API — TechNews 2
 
-> Trạng thái: **BẢN NHÁP chờ Dũng duyệt** (03/12/2026).
+> Trạng thái: **ĐÃ DUYỆT** (Dũng, 03/12/2026). Prompt giao việc cho Claude Code trong VS Code: `docs/prompts/`.
 > Dựa trên: `docs/spec.md` (BR01–BR18, đã duyệt), `docs/design.md` (DB đã chạy cloud — DB-CLOUD-01 PASS; API contract ở PR #4), bảng phân công V2.0.
 > Phạm vi giai đoạn này: **Website Admin + API Next.js**. App Android lập kế hoạch ở giai đoạn sau.
 > Chưa có dòng code nào; mọi kết quả trong file này là **đề xuất**.
@@ -12,7 +12,7 @@
 | P1 | PR #4 (API contract) được merge vào `dev/dung` | **Chưa** — PR #4 còn mở; task bên dưới viết theo nội dung PR #4 |
 | P2 | Thịnh, Khánh đã đọc `docs/design.md` phần API và nhận task của mình | Chưa |
 | P3 | Mỗi người có `.env.local` riêng (Dũng gửi key qua kênh riêng, **không** qua GitHub/chat nhóm công khai) | Chưa |
-| P4 | Chốt Q10–Q11 ở mục 9 (Q9 đã chốt) | Chưa |
+| P4 | Chốt Q9–Q11 ở mục 9 | Xong (03/12/2026) |
 
 ## 1. Cấu trúc thư mục: Backend / Frontend, chia theo Module A · B · C
 
@@ -457,8 +457,8 @@ Code của Khánh nằm trong `web/backend/moduleC/` và `web/frontend/moduleC/`
 | # | Câu hỏi | Đề xuất của Claude |
 |---|---|---|
 | Q9 | Tên thư mục project Next.js trong repo? | **ĐÃ CHỐT 03/12 (Dũng):** `web/`, bên trong chia `backend/` · `frontend/` theo `moduleA/B/C` + `shared/` |
-| Q10 | Website giữ token đăng nhập ở đâu? | `localStorage` + gửi header `Bearer` giống App Android → API chỉ có 1 cách xác thực, dễ giải thích. Đổi lại: kém an toàn hơn cookie `httpOnly`; chấp nhận được cho BTL vì API vẫn kiểm tra quyền |
-| Q11 | Quy ước nhánh: `dev/<tên>` (đang dùng) hay `feature/<chức-năng>` (AGENTS.md đang ghi)? | Giữ `dev/<tên>` → PR vào `develop`; sửa AGENTS.md cho khớp trong PR của W01 |
+| Q10 | Website giữ token đăng nhập ở đâu? | **ĐÃ CHỐT 03/12 (Dũng duyệt kế hoạch):** `localStorage` + gửi header `Bearer` giống App Android → API chỉ có 1 cách xác thực, dễ giải thích. Đổi lại: kém an toàn hơn cookie `httpOnly`; chấp nhận được cho BTL vì API vẫn kiểm tra quyền |
+| Q11 | Quy ước nhánh: `dev/<tên>` (đang dùng) hay `feature/<chức-năng>` (AGENTS.md đang ghi)? | **ĐÃ CHỐT 03/12 (Dũng duyệt kế hoạch):** giữ `dev/<tên>` → PR vào `develop`; sửa AGENTS.md cho khớp trong PR của W01 |
 
 ## 10. Người phản biện — lỗi, chỗ mơ hồ, rủi ro
 
@@ -477,9 +477,9 @@ Code của Khánh nằm trong `web/backend/moduleC/` và `web/frontend/moduleC/`
 ## Cổng duyệt Bước 4
 
 - [ ] PR #4 (API contract) đã merge vào `dev/dung`
-- [ ] Đồng ý cách tách Backend / Frontend và cấu trúc thư mục ở mục 1
-- [ ] Đồng ý danh sách task W01–W23 (mỗi task ghi rõ BE/FE), người làm và phụ thuộc
-- [ ] Đồng ý acceptance criteria chi tiết phần của Dũng (W06–W13)
+- [x] Đồng ý cách tách Backend / Frontend và cấu trúc thư mục ở mục 1
+- [x] Đồng ý danh sách task W01–W23 (mỗi task ghi rõ BE/FE), người làm và phụ thuộc
+- [x] Đồng ý acceptance criteria chi tiết phần của Dũng (W06–W13)
 - [x] Q9: thư mục `web/` chia backend · frontend theo moduleA/B/C (Dũng chốt 03/12)
-- [ ] Chốt Q10 (lưu token), Q11 (nhánh)
+- [x] Q10 `localStorage`, Q11 nhánh `dev/<tên>` (theo đề xuất, Dũng duyệt 03/12)
 - [ ] Đã gửi phần việc cho Thịnh, Khánh và họ xác nhận
