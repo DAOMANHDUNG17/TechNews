@@ -15,5 +15,7 @@
 | W01-7 | W01 luật import | local | `backend/moduleA/thu.ts`: `import { Button } from "antd";`, lint | Báo lỗi; xóa file thì hết | `error … Backend không được dùng Ant Design; giao diện chỉ nằm trong frontend/`; xóa file → lint exit 0. Thử thêm: frontend→`@/backend/shared`, backend→`@/frontend/shared`, `backend/moduleB`→`../moduleC` đều báo lỗi | Log terminal | PASS |
 | W01-8 | W01 bảo mật | local | Tạo `web/.env.local`, `git status` | `.env.local` không xuất hiện; xóa sau đó | 0 dòng chứa `env.local` trong `git status --short --untracked-files=all`; đã xóa file | Log terminal | PASS |
 | W01-9 | W01 phiên bản | local | `Select-String package.json -Pattern '"\^\|"~\|"latest"'` | Không có `^`, `~`, `latest` | 0 dòng | Log terminal | PASS |
+| W01b-1 | W01b cổng 8000 | local (Windows, Node 24.15.0) | `npm run dev`, gọi `http://localhost:8000/`, `/admin` và `http://localhost:3000/` | Chạy ở 8000; `/` → `/admin`; 3000 không còn | Log `next dev -p 8000`, `Local: http://localhost:8000`, `✓ Ready in 465ms`; `/` HTTP 307; `/admin` 200 có chữ "đang xây dựng"; 3000 không phản hồi | Log terminal (Claude Code, 03/12/2026) | PASS |
+| W01b-2 | W01b cổng 8000 | local | `npm run lint`, `npm run build` | Không lỗi | lint exit 0 không in lỗi; build `✓ Generating static pages (5/5)`, route `/`, `/_not-found`, `/admin` | Log terminal | PASS |
 
 > Chỉ ghi PASS khi có minh chứng. Thiếu ảnh thì ghi rõ vị trí cần bổ sung.

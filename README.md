@@ -20,7 +20,7 @@ Yêu cầu Node.js ≥ 20. Chạy trong PowerShell:
 cd web
 npm ci                                  # cài đúng phiên bản trong package-lock.json
 Copy-Item .env.example .env.local       # rồi điền key thật (Dũng gửi qua kênh riêng); KHÔNG commit .env.local
-npm run dev                             # mở http://localhost:3000
+npm run dev                             # mở http://localhost:8000
 ```
 
 Kiểm tra trước khi mở PR: `npm run lint` và `npm run build`.
