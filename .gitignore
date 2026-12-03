@@ -26,6 +26,12 @@ captures/
 node_modules/
 dist/
 
+# Website + API (web/)
+web/node_modules/
+web/.next/
+web/.env*.local
+web/next-env.d.ts
+
 # Python
 __pycache__/
 .venv/
