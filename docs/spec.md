@@ -73,7 +73,7 @@ Quan hệ: 1 Danh mục – n Bài viết; 1 Admin – n Bài viết (người t
 ## 6. Câu hỏi còn mở (cần Dũng quyết)
 | # | Câu hỏi | Đề xuất của Claude |
 |---|---|---|
-| Q1 | Đăng nhập: dùng **Supabase Auth** (có sẵn băm mật khẩu, phiên, token) hay tự viết bảng users + băm mật khẩu trong Next.js? | Supabase Auth + bảng hồ sơ riêng chứa vai trò. Khánh vẫn làm phần khó: kiểm tra phiên và phân quyền ở API (C08). Đang hỏi bằng thẻ quyết định. |
+| Q1 | Đăng nhập: dùng **Supabase Auth** (có sẵn băm mật khẩu, phiên, token) hay tự viết bảng users + băm mật khẩu trong Next.js? | **ĐÃ CHỐT 03/12 (Dũng):** Supabase Auth + bảng hồ sơ riêng chứa vai trò. Khánh làm kiểm tra phiên và phân quyền ở API (C08). |
 | Q2 | App/Web gọi database **qua API Next.js** hay gọi thẳng Supabase? | Mọi thứ qua API Next.js (đúng bảng phân công: mỗi người có phần Backend). Vẫn bật RLS trên mọi bảng để chặn truy cập thẳng bằng key công khai. |
 | Q3 | Tên bảng/cột trong database: tiếng Anh (`articles`, `categories`… như bảng phân công) hay tiếng Việt không dấu (`bai_viet`, `danh_muc`)? | Tiếng Anh cho bảng/cột (khớp bảng phân công, quen thuộc với Supabase); biến/hàm Java/TS vẫn tiếng Việt không dấu theo AGENTS.md. |
 | Q4 | Khóa/mở tài khoản (C06) có đưa vào MVP không? | Có, chỉ cần 1 cột trạng thái, chi phí nhỏ. |
