@@ -61,7 +61,63 @@ Sinh viên gõ "AI" vào ô tìm kiếm trên App:
 
 Mọi chức năng khác (lưu bài, gửi phản hồi, đăng nhập…) đều chạy theo đúng khuôn này, chỉ khác đường dẫn API. Các chức năng cần đăng nhập thì App gửi kèm header `Authorization: Bearer <token>`.
 
-## 5. Cách tổ chức code App Android
+## 5. Cách xử lý dữ liệu
+
+### 5.1. Vòng chung của mọi dữ liệu
+
+Mọi thao tác, dù là đọc hay ghi, đều đi theo một vòng duy nhất:
+
+**App / Web → API Next.js → Supabase → Next.js trả JSON → App / Web hiển thị**
+
+Dữ liệu thành công trả về dạng `{ "data": ... }`. Danh sách có phân trang thì kèm `meta` (trang, số bài mỗi trang, tổng số). Tên trường JSON giống tên cột database, ví dụ `published_at`. Ngày giờ là chuỗi giờ UTC, App/Web tự đổi sang giờ Việt Nam khi hiển thị.
+
+### 5.2. Luồng ghi dữ liệu (thêm, sửa, xóa)
+
+Ví dụ sinh viên bấm nút "Lưu bài" (`POST /api/me/favorites`) hoặc Admin bấm "Xuất bản" (`POST /api/admin/articles/:id/status`):
+
+1. **App / Web kiểm tra trước**: đã đăng nhập chưa, dữ liệu nhập có đủ không. Sau đó gửi yêu cầu kèm token.
+2. **Next.js kiểm tra đăng nhập**: không có token hoặc token hết hạn thì trả **401**, App chuyển sang màn Đăng nhập.
+3. **Next.js kiểm tra quyền**: tài khoản bị khóa, hoặc sinh viên gọi API của Admin, thì trả **403**. Mã người dùng lấy từ token, không lấy từ dữ liệu App gửi lên.
+4. **Next.js kiểm tra dữ liệu hợp lệ**: thiếu trường, sai định dạng thì trả **400**. Bài không tồn tại hoặc không công khai thì trả **404**.
+5. **Supabase ghi dữ liệu** và tự chặn lần cuối, ví dụ lưu trùng một bài hoặc xuất bản bài vào danh mục đang ẩn. Khi đó Next.js trả **409**.
+6. **Thành công**: Next.js trả JSON, App/Web cập nhật giao diện (đổi biểu tượng đã lưu, hiện thông báo "Đã xuất bản").
+
+### 5.3. Ba lớp bảo vệ dữ liệu
+
+| Lớp | Ở đâu | Kiểm tra gì | Vì sao cần |
+|---|---|---|---|
+| 1 | App / Web | Ô trống, email sai, mật khẩu ngắn | Báo lỗi nhanh cho người dùng, đỡ gọi mạng thừa |
+| 2 | Next.js | Đăng nhập, quyền (student/admin, bị khóa), quy tắc nghiệp vụ | App có thể bị sửa, nên máy chủ phải tự kiểm tra lại |
+| 3 | Supabase | Ràng buộc và trigger: không lưu trùng, đúng luồng trạng thái bài | Chốt chặn cuối, dù API viết sót cũng không lọt dữ liệu sai |
+
+### 5.4. Đồng bộ giữa Website và App
+
+Cả nhóm chỉ dùng **một database chung trên Supabase**. Khi Admin xuất bản hoặc ẩn bài trên Web, dữ liệu đổi ngay trong database. Sinh viên tải lại danh sách trên App (kéo xuống để làm mới, hoặc mở lại màn hình) là thấy thay đổi. Không cần bước đồng bộ riêng.
+
+**Nhóm đã chốt không dùng SQLite** (database trong điện thoại). Lý do: dữ liệu lưu trong máy sẽ không đồng bộ với Website, và mỗi máy một bản thì dễ lệch nhau. Mọi dữ liệu, kể cả danh sách bài đã lưu, đều đi qua API lên Supabase.
+
+### 5.5. Dạng lỗi chung
+
+Mọi lỗi đều trả cùng một dạng, để App và Web xử lý giống nhau:
+
+```
+{ "error": { "code": "DUPLICATE", "message": "Bạn đã lưu bài viết này rồi" } }
+```
+
+App chỉ cần hiện `message` cho người dùng. Riêng mã **401** thì chuyển sang màn Đăng nhập.
+
+| Mã HTTP | `code` | Khi nào |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Thiếu trường, sai định dạng, sai độ dài |
+| 401 | `UNAUTHENTICATED` | Chưa đăng nhập, token sai hoặc hết hạn |
+| 403 | `FORBIDDEN` / `ACCOUNT_LOCKED` | Không phải Admin, hoặc tài khoản bị khóa |
+| 404 | `NOT_FOUND` | Không có, hoặc không được phép thấy (bài nháp, phản hồi của người khác) |
+| 409 | `DUPLICATE` / `INVALID_STATE` | Dữ liệu trùng, hoặc đổi trạng thái sai luồng |
+| 500 | `INTERNAL_ERROR` | Lỗi bất ngờ ở máy chủ, không trả chi tiết kỹ thuật ra ngoài |
+
+Bảng mã lỗi đầy đủ nằm trong `docs/design.md` (PR #4).
+
+## 6. Cách tổ chức code App Android
 
 Code mỗi chức năng tách thành 4 lớp, để khi thầy bắt sửa một chi tiết nhỏ thì biết ngay sửa ở file nào:
 
@@ -79,7 +135,7 @@ Quy ước (theo `AGENTS.md`):
 - Mỗi màn hình = 1 Activity/Fragment + 1 file XML đặt tên rõ ràng. Không dồn nhiều màn hình vào một file.
 - Chỉ dùng dữ liệu mẫu, không dùng thông tin cá nhân thật.
 
-## 6. Ai làm phần nào
+## 7. Ai làm phần nào
 
 Mỗi người làm **trọn một module**, gồm cả màn hình App, trang Web Admin và API của phần đó.
 
@@ -91,7 +147,7 @@ Mỗi người làm **trọn một module**, gồm cả màn hình App, trang We
 
 Danh sách API của từng người nằm trong `docs/design.md`, mục API contract (đang chờ duyệt qua Pull Request #4). **Không tự đổi tên bảng, cột hay API đã chốt**; cần đổi thì báo nhóm trước.
 
-## 7. Làm việc với Git
+## 8. Làm việc với Git
 
 Repo: `https://github.com/DAOMANHDUNG17/TechNews`
 
@@ -121,7 +177,7 @@ git push origin dev/thinh
 
 Sau đó vào GitHub mở **Pull Request** từ `dev/<tên bạn>` vào `develop`, nhờ một bạn khác xem rồi mới gộp. Không ai push thẳng lên `main` hay `develop` (GitHub sẽ chặn).
 
-## 8. Thứ tự làm và việc cần làm ngay
+## 9. Thứ tự làm và việc cần làm ngay
 
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
@@ -136,7 +192,7 @@ Sau đó vào GitHub mở **Pull Request** từ `dev/<tên bạn>` vào `develop
 2. Nhận lời mời làm cộng tác viên **repo GitHub** (kiểm tra email hoặc thông báo GitHub).
 3. Clone repo, chuyển sang nhánh của mình, đọc `docs/spec.md` và phần module của mình trong `docs/design.md`.
 
-## 9. Quy tắc bảo mật
+## 10. Quy tắc bảo mật
 
 - **Không gửi key Supabase, mật khẩu, nội dung file .env qua Zalo, Messenger hay bất kỳ chat nào.** Mỗi người tự lấy key trong trang quản lý Supabase sau khi được mời.
 - File `.env` (chứa giá trị thật) **không bao giờ** được commit. Repo chỉ chứa `.env.example` với giá trị mẫu.
