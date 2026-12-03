@@ -1,7 +1,7 @@
 # Bước 3 — Thiết kế (Design) — TechNews 2
 
 > Trạng thái: phần **Database** đã merge (PR #2) và đã chạy trên Supabase chung (DB-CLOUD-01 PASS, 03/12/2026).
-> Phần **API / data contract**: bản nháp chờ Dũng duyệt (03/12/2026).
+> Phần **API / data contract**: **ĐÃ DUYỆT** (Dũng, 03/12/2026).
 > Dựa trên: docs/intent.md, docs/spec.md (đã duyệt 03/12/2026).
 
 ## Kiến trúc
@@ -69,7 +69,7 @@ auth.users 1──1 profiles 1──n articles (created_by)
 
 ## API / data contract
 
-> Trạng thái: **BẢN NHÁP chờ Dũng duyệt** (03/12/2026). Database đã chạy trên Supabase chung (DB-CLOUD-01 PASS); phần API chưa có code.
+> Trạng thái: **ĐÃ DUYỆT** (Dũng, 03/12/2026). Database đã chạy trên Supabase chung (DB-CLOUD-01 PASS).
 
 ### Quy ước chung (cả 3 người dùng giống nhau)
 - Đường dẫn gốc: `/api`. Dữ liệu gửi/nhận: JSON, UTF-8.
@@ -212,8 +212,8 @@ Ghi chú: `updated_by` (bài) và `replied_by` (phản hồi) do máy chủ đi�
 ## Cổng duyệt
 - [x] Dũng đồng ý 5 bảng, cột và ràng buộc (PR #2 đã merge 03/12/2026)
 - [x] Đã chạy SQL lên Supabase chung (DB-CLOUD-01 PASS)
-- [ ] Đồng ý quy ước chung và mã lỗi của API
-- [ ] Đồng ý danh sách API và người làm từng API
+- [x] Đồng ý quy ước chung và mã lỗi của API
+- [x] Đồng ý danh sách API và người làm từng API
 - [x] Q7: Website Admin chung project Next.js (Dũng chốt 03/12/2026)
 - [x] Q8: Retrofit + Gson (Dũng chốt 03/12/2026)
 - [ ] Thông báo Thịnh, Khánh trước khi bắt đầu code
