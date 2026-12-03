@@ -13,9 +13,10 @@
 
 ## Git
 - Không push thẳng lên `main` trong quá trình phát triển.
-- Mỗi thành viên làm trên nhánh `dev/<tên>` (dev/dung, dev/thinh, dev/khanh); xong task mở PR vào `develop`, 1 thành viên khác xem trước khi merge.
-- Mở PR xong bấm **Enable auto-merge**: PR tự merge vào `develop` khi check `kiem-tra-web` (npm ci, lint, build) PASS và có 1 người Approve. Check đỏ thì sửa trên nhánh của mình rồi push lại.
-- `main` là bản nộp: chỉ nhận PR từ `develop` khi chốt mốc/nộp bài.
+- Mỗi thành viên làm trên nhánh `dev/<tên>` (dev/dung, dev/thinh, dev/khanh), trước khi làm thì `git pull origin develop`.
+- Push lên `dev/<tên>` là GitHub tự mở PR vào `develop` (nếu chưa có) và nhờ Dũng duyệt; không cần tự mở PR.
+- PR tự merge vào `develop` khi check `kiem-tra-web` (npm ci, lint, build) PASS và Dũng Approve. Check đỏ thì sửa trên nhánh của mình rồi push lại.
+- `main` là bản nộp: không đụng tới cho đến cuối dự án, khi đó gộp từ `develop`.
 
 ## Cấu trúc thư mục web
 - `web/` là 1 project Next.js (App Router) chứa cả Website Admin và API.
