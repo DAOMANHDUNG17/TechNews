@@ -1,11 +1,12 @@
-import { Button, Card } from "antd";
+import { Result } from "antd";
 
-export default function TrangDangXayDung() {
+// Trang tạm cho các mục chưa làm. Khi module làm xong trang thật, sửa 1 dòng trong app/.../page.tsx.
+export default function TrangDangXayDung({ tieuDe }: { tieuDe: string }) {
   return (
-    <div style={{ padding: 24 }}>
-      <Card title="TechNews Admin — đang xây dựng">
-        <Button type="primary">Bắt đầu</Button>
-      </Card>
-    </div>
+    <Result
+      status="info"
+      title={`Trang ${tieuDe} đang xây dựng`}
+      subTitle="Chức năng này sẽ được bổ sung trong các task tiếp theo."
+    />
   );
 }
