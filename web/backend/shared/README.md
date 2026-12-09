@@ -18,6 +18,11 @@ Mọi file có dòng `import "server-only";`. Được import: `@/backend/shared
 
 Kiểu dữ liệu trả về (`ArticleCard`, `Category`, `MaLoi`…) nằm ở `@/shared/kieu-du-lieu`.
 
+## Tài liệu API (Swagger) — `openapi/` (W02b)
+
+Thêm API mới → mô tả trong `openapi.ts` **của module chủ sở hữu** (`backend/moduleX/openapi.ts`), xem tại http://localhost:8000/api-docs. Chưa có trên `/api-docs` thì task chưa PASS.
+`openapi/chung.ts`: thông tin chung, 9 schema, lỗi chung, `/api/health` · `tong-hop.ts`: gộp chung + A, B, C (trùng path + method → lỗi) · `bat-tat.ts`: chỉ bật khi dev hoặc `BAT_API_DOCS=true` · `api.ts`: `GET /api/openapi.json`.
+
 ## Xác thực — `xac-thuc.ts` (W03)
 
 Chốt chặn quyền cho mọi API. **Không** tự đọc header `Authorization`; luôn gọi 1 trong 2 hàm:
