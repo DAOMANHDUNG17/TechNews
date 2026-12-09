@@ -41,3 +41,12 @@ export default function TrangDanhMuc() {
   return <Table rowKey="id" loading={dangTai} dataSource={danhSach} columns={[{ title: "Tên", dataIndex: "name" }]} />;
 }
 ```
+
+## Bảo vệ trang Admin (W05)
+
+| File | Tên | Làm gì |
+|---|---|---|
+| `BaoVeAdmin.tsx` | `BaoVeAdmin` | Bọc khung Admin trong `app/admin/layout.tsx`. Mở `/admin/*` → không có token thì về `/login`; có token thì gọi `/api/me` **1 lần**: Admin đang hoạt động mới hiện trang; không phải Admin / bị khóa (403) → xóa token, về `/login`; mất mạng / 500 → màn "Không kết nối được máy chủ" + nút Thử lại. Trong lúc kiểm tra chỉ hiện `Spin`. |
+| | `useNguoiDungAdmin()` | Lấy `Profile` của Admin đang đăng nhập (không gọi lại `/api/me`): `const toi = useNguoiDungAdmin(); toi?.id` |
+
+Các trang `/admin/*` **không** cần tự kiểm tra đăng nhập. Chặn ở Web chỉ để tiện dùng; chốt chặn thật là `yeuCauAdmin` ở API (BR17).

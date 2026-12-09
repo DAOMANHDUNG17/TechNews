@@ -3,7 +3,7 @@
 // Khung chung của mọi trang /admin/*: menu trái + header (tên Admin, Đăng xuất) + nội dung.
 // Muốn thêm mục menu → báo Dũng (mỗi người chỉ sửa page.tsx của mình, không sửa khung).
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button, Layout, Menu, Space, Typography, theme } from "antd";
@@ -16,8 +16,8 @@ import {
   TeamOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { goiApi, LoiApi, xoaToken } from "@/frontend/shared/goi-api";
-import type { Profile } from "@/shared/kieu-du-lieu";
+import { useNguoiDungAdmin } from "@/frontend/shared/BaoVeAdmin";
+import { xoaToken } from "@/frontend/shared/goi-api";
 
 const { Sider, Header, Content } = Layout;
 
@@ -43,16 +43,9 @@ export default function KhungAdmin({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { token } = theme.useToken();
   const [thuGon, setThuGon] = useState(false);
-  const [tenAdmin, setTenAdmin] = useState("");
-
-  useEffect(() => {
-    goiApi<Profile>("GET", "/api/me")
-      .then((toi) => setTenAdmin(toi.full_name || toi.email))
-      .catch((loi) => {
-        // 401: goiApi đã tự chuyển /login. Lỗi khác: hiện "Admin", không báo lỗi.
-        if (!(loi instanceof LoiApi && loi.maHttp === 401)) setTenAdmin("Admin");
-      });
-  }, []);
+  // Tên Admin lấy từ BaoVeAdmin (đã gọi /api/me 1 lần), không tự gọi lại API
+  const nguoiDung = useNguoiDungAdmin();
+  const tenAdmin = nguoiDung ? nguoiDung.full_name || nguoiDung.email : "Admin";
 
   function dangXuat() {
     // TODO W19: gọi goiApi("POST", "/api/auth/logout") trước khi xóa token
