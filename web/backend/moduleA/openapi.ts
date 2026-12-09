@@ -263,5 +263,58 @@ export const duongDanModuleA: MoTaDuongDan = {
       },
     },
   },
+  // W09 (A06) — backend/moduleA/bang-bai/api.ts → layBangBaiAdminApi
+  "/api/admin/articles": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layBangBaiAdminApi",
+      summary: "Bảng bài viết (Admin): lọc, tìm, phân trang",
+      description: [
+        "Mọi bài, kể cả nháp và đã ẩn. Sắp sửa gần nhất trước (updated_at giảm, rồi id giảm).",
+        "Mỗi dòng là AdminArticle **không có content** (chi tiết bài ở API của Module B).",
+        "category_id không tồn tại → 200, `data: []`. Trang vượt quá → 200, `data: []`, `meta.total` vẫn đúng.",
+      ].join("\n\n"),
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: "status",
+          in: "query",
+          required: false,
+          schema: { type: "string", enum: ["draft", "published", "hidden"] },
+          description: "Lọc theo trạng thái. Không gửi = mọi trạng thái.",
+        },
+        {
+          name: "category_id",
+          in: "query",
+          required: false,
+          schema: { type: "integer", format: "int64", minimum: 1 },
+          description: "Lọc theo mã danh mục (id). Không gửi = mọi danh mục.",
+        },
+        {
+          name: "q",
+          in: "query",
+          required: false,
+          schema: { type: "string", maxLength: 100 },
+          description: "Từ khóa, tìm không phân biệt hoa/thường CHỈ trong title; % _ , ( ) được tìm đúng nghĩa đen.",
+        },
+        { $ref: "#/components/parameters/page" },
+        { $ref: "#/components/parameters/limit" },
+      ],
+      responses: {
+        "200": {
+          description: "Danh sách bài (không có content) + meta",
+          content: { "application/json": { schema: taoDanhSach(schema("AdminArticle")) } },
+        },
+        "400": moTaLoi(
+          "Tham số không hợp lệ (status, category_id, q, page, limit)",
+          "VALIDATION_ERROR",
+          "Trạng thái chỉ nhận draft, published hoặc hidden",
+        ),
+        "401": loi(401),
+        "403": loi(403),
+        "500": loi(500),
+      },
+    },
+  },
 };
 
