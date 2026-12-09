@@ -18,6 +18,19 @@ Mọi file có dòng `import "server-only";`. Được import: `@/backend/shared
 
 Kiểu dữ liệu trả về (`ArticleCard`, `Category`, `MaLoi`…) nằm ở `@/shared/kieu-du-lieu`.
 
+## Tìm kiếm — `tim-kiem.ts` (W06)
+
+Dùng cho mọi API có `?q=` (W06 bài công khai, W09 bảng bài Admin…). **Không** tự ghép `q` vào `.or(...)`.
+- `chuanHoaTuKhoa(searchParams.get("q"))`: bỏ khoảng trắng 2 đầu; rỗng → `{ tuKhoa: null }` (không lọc); quá 100 ký tự → `{ loi }` (400).
+- `taoBoLocTimKiem(tuKhoa, ["title", "summary"])`: trả chuỗi cho `.or(...)`, tìm ILIKE (không phân biệt hoa/thường) trong bất kỳ cột nào. Hàm đã thoát `%` `_` `\` và bọc nháy kép, nên gõ `50%`, `a,b`, `(test)` không làm sai hay vỡ bộ lọc. `thoatKyTuTimKiem(tuKhoa)` chỉ trả phần giá trị.
+- Hạn chế: PostgREST luôn coi `*` là ký tự đại diện trong ILIKE. Không gây lỗi, chỉ ra nhiều kết quả hơn.
+
+```ts
+const timKiem = chuanHoaTuKhoa(searchParams.get("q"));
+if ("loi" in timKiem) return timKiem.loi;                                    // 400
+if (timKiem.tuKhoa) truyVan = truyVan.or(taoBoLocTimKiem(timKiem.tuKhoa, ["title"]));
+```
+
 ## Tài liệu API (Swagger) — `openapi/` (W02b)
 
 Thêm API mới → mô tả trong `openapi.ts` **của module chủ sở hữu** (`backend/moduleX/openapi.ts`), xem tại http://localhost:8000/api-docs. Chưa có trên `/api-docs` thì task chưa PASS.
