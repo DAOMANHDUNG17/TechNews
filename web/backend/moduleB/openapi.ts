@@ -11,6 +11,33 @@ import { loi, moTaLoi, schema, taoDuLieu, type MoTaDuongDan } from "@/backend/sh
 
 export const TAG_MODULE_B = "Module B – Bài viết, Bài đã lưu (Thịnh)";
 
+/** Tham số đường dẫn {id} của bài. */
+const thamSoMaBai = {
+  name: "id",
+  in: "path",
+  required: true,
+  description: "Mã bài viết (số nguyên dương).",
+  schema: { type: "integer", format: "int64", minimum: 1 },
+  example: 1,
+};
+
+const linkHttps = { type: "string", nullable: true, pattern: "^https://", format: "uri" };
+
+/** Body thêm/sửa bài (W15). Không có status, created_by, updated_by, published_at (máy chủ tự quản). */
+const BaiVietGuiLen = {
+  type: "object",
+  properties: {
+    title: { type: "string", minLength: 1, maxLength: 200, example: "TEST-Bài mới" },
+    category_id: { type: "integer", format: "int64", minimum: 1, example: 1 },
+    image_url: { ...linkHttps, example: "https://example.com/anh.jpg" },
+    summary: { type: "string", nullable: true, maxLength: 500 },
+    content: { type: "string", nullable: true },
+    student_note: { type: "string", nullable: true },
+    source_name: { type: "string", nullable: true },
+    source_url: { ...linkHttps, example: "https://example.com/bai-goc" },
+  },
+};
+
 export const duongDanModuleB: MoTaDuongDan = {
   // W14 (B09) — backend/moduleB/chi-tiet-bai/api.ts → layChiTietBai
   "/api/articles/{id}": {
@@ -63,6 +90,116 @@ export const duongDanModuleB: MoTaDuongDan = {
       },
     },
   },
+
+  // W15 (B08) — backend/moduleB/quan-ly-bai/api.ts → themBaiAdmin
+  // (GET /api/admin/articles — bảng bài — do Module A mô tả.)
+  "/api/admin/articles": {
+    post: {
+      tags: [TAG_MODULE_B],
+      operationId: "themBaiAdmin",
+      summary: "Thêm bài mới (Admin) — luôn là nháp",
+      description:
+        "Chỉ Admin. Bài mới luôn `status: draft`, `published_at: null` (BR01). " +
+        "**Không** nhận `status` (gửi → 400; đổi trạng thái dùng `POST /api/admin/articles/{id}/status`). " +
+        "`created_by`, `updated_by` lấy từ token (BR18); các cột máy chủ tự quản (`id`, `created_by`, `updated_by`, " +
+        "`published_at`, `created_at`, `updated_at`) và trường lạ gửi lên bị bỏ qua. " +
+        "Chữ được cắt khoảng trắng 2 đầu, chuỗi rỗng → null. Danh mục đang ẩn vẫn hợp lệ (BR06).",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: { ...BaiVietGuiLen, required: ["title", "category_id"] },
+            example: {
+              title: "TEST-Bài mới",
+              category_id: 1,
+              summary: "Tóm tắt ngắn",
+              source_name: "Nguồn mẫu",
+              source_url: "https://example.com/bai-goc",
+            },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã thêm bài nháp, đủ cột (kể cả content)",
+          content: { "application/json": { schema: taoDuLieu(schema("AdminArticle")) } },
+        },
+        "400": moTaLoi(
+          "Sai dữ liệu (gom lỗi của mọi ô), gửi status, hoặc body không phải JSON",
+          "VALIDATION_ERROR",
+          "Vui lòng nhập tiêu đề. Link nguồn phải bắt đầu bằng https://",
+        ),
+        "401": loi(401),
+        "403": loi(403),
+        "404": moTaLoi("category_id không tồn tại", "NOT_FOUND", "Không tìm thấy danh mục"),
+        "500": loi(500),
+      },
+    },
+  },
+
+  // W15 (B08) — backend/moduleB/quan-ly-bai/api.ts → layBaiAdmin, suaBaiAdmin
+  "/api/admin/articles/{id}": {
+    get: {
+      tags: [TAG_MODULE_B],
+      operationId: "layBaiAdmin",
+      summary: "Chi tiết 1 bài (Admin)",
+      description: "Chỉ Admin. Mọi trạng thái (draft, published, hidden), đủ cột kể cả `content`.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBai],
+      responses: {
+        "200": {
+          description: "Bài đầy đủ, kể cả content",
+          content: { "application/json": { schema: taoDuLieu(schema("AdminArticle")) } },
+        },
+        "400": moTaLoi("Mã bài viết không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "401": loi(401),
+        "403": loi(403),
+        "404": moTaLoi("Không có bài với mã này", "NOT_FOUND", "Không tìm thấy bài viết"),
+        "500": loi(500),
+      },
+    },
+    patch: {
+      tags: [TAG_MODULE_B],
+      operationId: "suaBaiAdmin",
+      summary: "Sửa nội dung bài (Admin)",
+      description:
+        "Chỉ Admin. Các ô như khi thêm, đều tùy chọn; gửi `null` để xóa ô không bắt buộc " +
+        "(`title`, `category_id` không được null). **Không** nhận `status` (gửi → 400). " +
+        "`updated_by` lấy từ token (BR18); cột máy chủ tự quản và trường lạ bị bỏ qua. " +
+        "Bài đang published/hidden phải giữ đủ Mô tả ngắn, Nội dung giới thiệu, Tên nguồn, Link nguồn (BR03).",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBai],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: { ...BaiVietGuiLen, minProperties: 1 },
+            example: { summary: "Tóm tắt mới", image_url: null },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Bài sau khi sửa",
+          content: { "application/json": { schema: taoDuLieu(schema("AdminArticle")) } },
+        },
+        "400": moTaLoi(
+          "Sai dữ liệu, gửi status, body không có ô hợp lệ nào, hoặc bài published/hidden bị xóa ô bắt buộc",
+          "VALIDATION_ERROR",
+          "Bài đã xuất bản/ẩn phải giữ đủ: Link nguồn",
+        ),
+        "401": loi(401),
+        "403": loi(403),
+        "404": moTaLoi(
+          "Không có bài (\"Không tìm thấy bài viết\") hoặc category_id không tồn tại (\"Không tìm thấy danh mục\")",
+          "NOT_FOUND",
+          "Không tìm thấy bài viết",
+        ),
+        "500": loi(500),
+      },
+    },
+  },
 };
 
 /* ===== VÍ DỤ MẪU (chép vào duongDanModuleB khi đã có code API thật) =====
@@ -81,26 +218,6 @@ export const duongDanModuleB: MoTaDuongDan = {
         },
         "401": loi(401),
         "403": loi(403),
-        "500": loi(500),
-      },
-    },
-  },
-  // API Admin có tham số đường dẫn, cần Bearer token (W15)
-  "/api/admin/articles/{id}": {
-    get: {
-      tags: [TAG_MODULE_B],
-      operationId: "layBaiAdmin",
-      summary: "Chi tiết 1 bài (Admin)",
-      security: [{ bearerAuth: [] }],
-      parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer", format: "int64" } }],
-      responses: {
-        "200": {
-          description: "Bài đầy đủ, kể cả content",
-          content: { "application/json": { schema: taoDuLieu(schema("AdminArticle")) } },
-        },
-        "401": loi(401),
-        "403": loi(403),
-        "404": loi(404),
         "500": loi(500),
       },
     },

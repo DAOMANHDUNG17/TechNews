@@ -1,2 +1,2 @@
 export { layBangBaiAdminApi as GET } from "@/backend/moduleA/bang-bai/api";
-// POST (W15, moduleB — Thịnh) thêm 1 dòng export ở đây
+export { themBaiAdmin as POST } from "@/backend/moduleB/quan-ly-bai/api";
