@@ -1,5 +1,5 @@
 import "server-only";
-import { isAuthApiError } from "@supabase/supabase-js";
+import { isAuthApiError, isAuthSessionMissingError } from "@supabase/supabase-js";
 import { taoSupabaseQuanTri } from "@/backend/shared/supabase-may-chu";
 import { traVeLoi, xuLyLoiKhongLuongTruoc } from "@/backend/shared/phan-hoi";
 import type { Profile } from "@/shared/kieu-du-lieu";
@@ -34,9 +34,10 @@ export async function layNguoiDung(request: Request): Promise<Profile | null> {
   const supabase = taoSupabaseQuanTri();
   const { data: xacMinh, error: loiXacMinh } = await supabase.auth.getUser(token);
   if (loiXacMinh) {
-    // AuthApiError = Supabase Auth trả lời 4xx (token sai, hết hạn, phiên đã đăng xuất) → chưa đăng nhập.
+    // AuthApiError = Supabase Auth trả lời 4xx (token sai, hết hạn) → chưa đăng nhập.
+    // AuthSessionMissingError = phiên của token đã bị hủy (đã đăng xuất) → cũng là chưa đăng nhập.
     // Lỗi khác (mạng, 5xx) → ném ra cho nơi gọi trả 500.
-    if (isAuthApiError(loiXacMinh)) return null;
+    if (isAuthApiError(loiXacMinh) || isAuthSessionMissingError(loiXacMinh)) return null;
     throw loiXacMinh;
   }
 

@@ -5,7 +5,7 @@ Code API của Khánh: mỗi chức năng 1 thư mục gồm `api.ts` (export GE
 ## Chức năng
 | Thư mục | Task | Làm gì |
 |---|---|---|
-| `tai-khoan/` | W03 (C08 phần 1) | `POST /api/auth/login` (`dangNhap`: đăng nhập bằng Supabase Auth, trả token + `Profile`, tài khoản khóa → 403 không trả token) và `GET /api/me` (`layToiLa`: trả `Profile` người đang đăng nhập). `truy-van.ts`: `layProfileTheoId`. W19 thêm register, refresh, logout, `PATCH /api/me`. |
+| `tai-khoan/` | W03, W19 (C08) | 6 API: `POST /api/auth/login` (`dangNhap`), `POST /api/auth/register` (`dangKy`: luôn student — BR11, không trả token), `POST /api/auth/refresh` (`lamMoiPhien`), `POST /api/auth/logout` (`dangXuat`: hủy phiên hiện tại, tài khoản khóa vẫn đăng xuất được), `GET /api/me` (`layToiLa`), `PATCH /api/me` (`suaToiLa`: chỉ đổi `full_name`). Tài khoản khóa → 403 khi login/refresh/me (BR12). `truy-van.ts`: `layProfileTheoId`, `capNhatHoTen`. |
 
 ## Tài liệu API (Swagger)
 Thêm API mới → mô tả trong `backend/moduleC/openapi.ts` (cùng commit với code API), xem tại http://localhost:8000/api-docs.

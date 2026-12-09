@@ -13,6 +13,9 @@ export const TAG_MODULE_C = "Module C – Tài khoản, Phản hồi (Khánh)";
 
 const taiKhoanBiKhoa = moTaLoi("Tài khoản bị khóa (BR12)", "ACCOUNT_LOCKED", "Tài khoản đã bị khóa");
 
+/** Body { full_name } — dùng cho register (kèm email, password) và PATCH /api/me. */
+const hoTen = { type: "string", minLength: 1, maxLength: 100, example: "Nguyễn Văn A" };
+
 export const duongDanModuleC: MoTaDuongDan = {
   // W03 — backend/moduleC/tai-khoan/api.ts → dangNhap
   "/api/auth/login": {
@@ -66,6 +69,135 @@ export const duongDanModuleC: MoTaDuongDan = {
         },
         "401": loi(401),
         "403": taiKhoanBiKhoa,
+        "500": loi(500),
+      },
+    },
+    // W19 — backend/moduleC/tai-khoan/api.ts → suaToiLa
+    patch: {
+      tags: [TAG_MODULE_C],
+      operationId: "suaToiLa",
+      summary: "Đổi họ tên của tài khoản đang đăng nhập",
+      description:
+        "Chỉ đổi được full_name (cắt khoảng trắng 2 đầu, 1–100 ký tự). " +
+        "Các trường khác trong body (role, status, email…) bị bỏ qua, không ghi (BR11, BR18).",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: { type: "object", required: ["full_name"], properties: { full_name: hoTen } },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Profile sau khi đổi",
+          content: { "application/json": { schema: taoDuLieu(schema("Profile")) } },
+        },
+        "400": moTaLoi("Họ tên rỗng hoặc quá 100 ký tự", "VALIDATION_ERROR", "Vui lòng nhập họ tên"),
+        "401": loi(401),
+        "403": taiKhoanBiKhoa,
+        "500": loi(500),
+      },
+    },
+  },
+  // W19 — backend/moduleC/tai-khoan/api.ts → dangKy
+  "/api/auth/register": {
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "dangKy",
+      summary: "Đăng ký tài khoản sinh viên",
+      description:
+        "Luôn tạo tài khoản role student, status active (BR11) — role/status gửi lên bị bỏ qua. " +
+        "Dùng được ngay, không cần xác nhận email. Không trả token: gọi POST /api/auth/login sau khi đăng ký. " +
+        "Email cắt khoảng trắng 2 đầu và đổi chữ thường; mật khẩu 8–72 ký tự; họ tên 1–100 ký tự.",
+      security: [],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["email", "password", "full_name"],
+              properties: {
+                email: { type: "string", format: "email", example: "sv-moi@technews.test" },
+                password: { type: "string", format: "password", minLength: 8, maxLength: 72, example: "<mat-khau>" },
+                full_name: hoTen,
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã tạo tài khoản",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "object", required: ["user"], properties: { user: schema("Profile") } }),
+            },
+          },
+        },
+        "400": moTaLoi(
+          "Sai định dạng (gom lỗi của mọi ô)",
+          "VALIDATION_ERROR",
+          "Email không đúng định dạng. Mật khẩu phải có ít nhất 8 ký tự. Vui lòng nhập họ tên",
+        ),
+        "409": moTaLoi("Email đã có tài khoản", "DUPLICATE", "Email đã được đăng ký"),
+        "500": loi(500),
+      },
+    },
+  },
+  // W19 — backend/moduleC/tai-khoan/api.ts → lamMoiPhien
+  "/api/auth/refresh": {
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "lamMoiPhien",
+      summary: "Làm mới token bằng refresh_token",
+      description:
+        "Trả token mới giống đăng nhập. Mỗi refresh_token chỉ dùng 1 lần: lưu lại refresh_token mới. " +
+        "Token sai, hết hạn, đã dùng hoặc phiên đã đăng xuất → 401. Tài khoản bị khóa → 403, không trả token.",
+      security: [],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["refresh_token"],
+              properties: { refresh_token: { type: "string", example: "<refresh_token>" } },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Token mới",
+          content: { "application/json": { schema: taoDuLieu(schema("KetQuaDangNhap")) } },
+        },
+        "400": moTaLoi("Thiếu refresh_token", "VALIDATION_ERROR", "Vui lòng gửi refresh_token"),
+        "401": moTaLoi(
+          "refresh_token sai, hết hạn hoặc đã dùng",
+          "UNAUTHENTICATED",
+          "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+        ),
+        "403": taiKhoanBiKhoa,
+        "500": loi(500),
+      },
+    },
+  },
+  // W19 — backend/moduleC/tai-khoan/api.ts → dangXuat
+  "/api/auth/logout": {
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "dangXuat",
+      summary: "Đăng xuất (hủy phiên hiện tại)",
+      description:
+        "Hủy phiên của token đang gửi (chỉ thiết bị này, thiết bị khác vẫn đăng nhập): refresh_token của " +
+        "phiên không dùng được nữa. App/Web phải tự xóa token đang lưu. Tài khoản bị khóa vẫn đăng xuất được.",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "204": { description: "Đã đăng xuất (không có body)" },
+        "401": loi(401),
         "500": loi(500),
       },
     },

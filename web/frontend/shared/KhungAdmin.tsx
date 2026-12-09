@@ -17,7 +17,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { useNguoiDungAdmin } from "@/frontend/shared/BaoVeAdmin";
-import { xoaToken } from "@/frontend/shared/goi-api";
+import { goiApi, xoaToken } from "@/frontend/shared/goi-api";
 
 const { Sider, Header, Content } = Layout;
 
@@ -47,8 +47,14 @@ export default function KhungAdmin({ children }: { children: ReactNode }) {
   const nguoiDung = useNguoiDungAdmin();
   const tenAdmin = nguoiDung ? nguoiDung.full_name || nguoiDung.email : "Admin";
 
-  function dangXuat() {
-    // TODO W19: gọi goiApi("POST", "/api/auth/logout") trước khi xóa token
+  async function dangXuat() {
+    // Hủy phiên trên máy chủ (refresh_token không dùng lại được). Lỗi (mất mạng, token đã hết hạn)
+    // thì bỏ qua: phía Web vẫn xóa token và về trang Đăng nhập.
+    try {
+      await goiApi<null>("POST", "/api/auth/logout");
+    } catch {
+      // bỏ qua
+    }
     xoaToken();
     router.replace("/login");
   }
