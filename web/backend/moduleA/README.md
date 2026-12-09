@@ -11,3 +11,4 @@ Chỉ mô tả API đã có code; chưa có trên `/api-docs` thì task chưa PA
 | Thư mục | Task | API | Ghi chú |
 |---|---|---|---|
 | `tin-cong-khai/` | W06 (A08) | `GET /api/categories`, `GET /api/articles?category&q&page&limit` | Không cần đăng nhập, cho App Android. Chỉ đọc view `public_articles` và danh mục `is_visible` (BR05); trang vượt quá (PGRST103) → `data: []`, `total` đếm lại đúng. |
+| `danh-muc/` | W07 (A05) | `GET`, `POST /api/admin/categories`; `PATCH`, `DELETE /api/admin/categories/:id` | Chỉ Admin (`yeuCauAdmin`). GET gồm cả danh mục ẩn + `article_count` (truy vấn nhúng `articles(count)`, đếm mọi trạng thái bài). Không đổi `code`; trùng mã/tên → 409 (BR08); ẩn danh mục không đụng tới bài (BR06); còn bài → không xóa, 409 (BR07). |

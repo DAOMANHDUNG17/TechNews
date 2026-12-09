@@ -18,6 +18,15 @@ Mọi file có dòng `import "server-only";`. Được import: `@/backend/shared
 
 Kiểu dữ liệu trả về (`ArticleCard`, `Category`, `MaLoi`…) nằm ở `@/shared/kieu-du-lieu`.
 
+## Đọc mã số trên đường dẫn — `doc-ma-so.ts` (W07)
+
+`docMaSo(chuoi)`: đọc `:id` trên đường dẫn (bài, danh mục, phản hồi). Trả số nguyên dương an toàn, sai → `null` (`abc`, `0`, `-1`, `1.5`, số quá lớn). Dùng cho mọi API có `:id` từ W07.
+
+```ts
+const id = docMaSo((await params).id);
+if (id === null) return traVeLoi(400, "VALIDATION_ERROR", "Mã danh mục không hợp lệ");
+```
+
 ## Tìm kiếm — `tim-kiem.ts` (W06)
 
 Dùng cho mọi API có `?q=` (W06 bài công khai, W09 bảng bài Admin…). **Không** tự ghép `q` vào `.or(...)`.

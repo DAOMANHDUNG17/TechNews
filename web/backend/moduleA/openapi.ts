@@ -11,6 +11,18 @@ import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from 
 
 export const TAG_MODULE_A = "Module A – Tin tức, Danh mục, Thống kê (Dũng)";
 
+/** Tham số đường dẫn {id} của danh mục. */
+const thamSoMaDanhMuc = {
+  name: "id",
+  in: "path",
+  required: true,
+  description: "Mã danh mục (số nguyên dương).",
+  schema: { type: "integer", format: "int64", minimum: 1 },
+  example: 1,
+};
+
+const khongThayDanhMuc = moTaLoi("Không có danh mục này", "NOT_FOUND", "Không tìm thấy danh mục");
+
 export const duongDanModuleA: MoTaDuongDan = {
   // W06 (A08) — backend/moduleA/tin-cong-khai/api.ts → layDanhSachDanhMuc
   "/api/categories": {
@@ -106,24 +118,150 @@ export const duongDanModuleA: MoTaDuongDan = {
       },
     },
   },
-};
-
-/* ===== VÍ DỤ MẪU API Admin cần Bearer token (W07 — chép vào duongDanModuleA khi đã có code thật) =====
+  // W07 (A05) — backend/moduleA/danh-muc/api.ts → layDanhSachDanhMucAdmin, themDanhMucAdmin
   "/api/admin/categories": {
     get: {
       tags: [TAG_MODULE_A],
       operationId: "layDanhSachDanhMucAdmin",
-      summary: "Danh sách danh mục (gồm cả danh mục ẩn)",
+      summary: "Danh sách danh mục (Admin, gồm cả danh mục ẩn)",
+      description:
+        "Mọi danh mục, kể cả đang ẩn, sắp theo sort_order tăng rồi name tăng. " +
+        "Có is_visible và article_count (đếm mọi trạng thái bài: nháp, công khai, ẩn).",
       security: [{ bearerAuth: [] }],
       responses: {
         "200": {
-          description: "Danh mục + article_count",
-          content: { "application/json": { schema: taoDuLieu({ type: "array", items: schema("Category") }) } },
+          description: "Danh mục + is_visible, article_count",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "array", items: schema("Category") }),
+              example: {
+                data: [
+                  { id: 1, code: "ai", name: "Trí tuệ nhân tạo", description: "Tin về AI, học máy", sort_order: 1, is_visible: true, article_count: 2 },
+                  { id: 7, code: "blockchain", name: "Blockchain", description: null, sort_order: 7, is_visible: false, article_count: 1 },
+                ],
+              },
+            },
+          },
         },
         "401": loi(401),
         "403": loi(403),
         "500": loi(500),
       },
     },
+    post: {
+      tags: [TAG_MODULE_A],
+      operationId: "themDanhMucAdmin",
+      summary: "Thêm danh mục",
+      description:
+        "code: chữ thường không dấu, số, dấu gạch ngang (vd. lap-trinh), ≤ 50 ký tự, không đổi được sau này. " +
+        "name: 1–50 ký tự. Mã và tên không được trùng (không phân biệt hoa/thường, BR08). " +
+        "description rỗng → null. sort_order mặc định 0. Danh mục mới luôn đang hiển thị.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["code", "name"],
+              properties: {
+                code: { type: "string", maxLength: 50, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", example: "test-dm" },
+                name: { type: "string", minLength: 1, maxLength: 50, example: "TEST-Danh mục" },
+                description: { type: "string", nullable: true, example: "Mô tả ngắn" },
+                sort_order: { type: "integer", minimum: 0, default: 0, example: 99 },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã thêm (article_count = 0, is_visible = true)",
+          content: { "application/json": { schema: taoDuLieu(schema("Category")) } },
+        },
+        "400": moTaLoi(
+          "Sai định dạng (gom lỗi của mọi ô)",
+          "VALIDATION_ERROR",
+          "Mã danh mục chỉ gồm chữ thường không dấu, số và dấu gạch ngang. Vui lòng nhập tên danh mục",
+        ),
+        "401": loi(401),
+        "403": loi(403),
+        "409": {
+          description: "Trùng mã hoặc tên (BR08)",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                trungMa: { summary: "Trùng mã", value: { error: { code: "DUPLICATE", message: "Mã danh mục đã tồn tại" } } },
+                trungTen: { summary: "Trùng tên", value: { error: { code: "DUPLICATE", message: "Tên danh mục đã tồn tại" } } },
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
   },
-*/
+  // W07 (A05) — backend/moduleA/danh-muc/api.ts → suaDanhMucAdmin, xoaDanhMucAdmin
+  "/api/admin/categories/{id}": {
+    patch: {
+      tags: [TAG_MODULE_A],
+      operationId: "suaDanhMucAdmin",
+      summary: "Sửa danh mục / ẩn, hiện danh mục",
+      description:
+        "Gửi trường nào thì đổi trường đó. Không đổi được code (gửi code → 400). " +
+        "is_visible chỉ nhận true/false. Ẩn danh mục không đổi trạng thái các bài bên trong; " +
+        "bài chỉ tạm biến mất khỏi App (BR06).",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaDanhMuc],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              minProperties: 1,
+              properties: {
+                name: { type: "string", minLength: 1, maxLength: 50, example: "TEST-Đổi tên" },
+                description: { type: "string", nullable: true },
+                sort_order: { type: "integer", minimum: 0 },
+                is_visible: { type: "boolean", example: false },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Danh mục sau khi sửa",
+          content: { "application/json": { schema: taoDuLieu(schema("Category")) } },
+        },
+        "400": moTaLoi("Sai dữ liệu, gửi code, hoặc body rỗng", "VALIDATION_ERROR", "Không được đổi mã danh mục"),
+        "401": loi(401),
+        "403": loi(403),
+        "404": khongThayDanhMuc,
+        "409": moTaLoi("Trùng tên (BR08)", "DUPLICATE", "Tên danh mục đã tồn tại"),
+        "500": loi(500),
+      },
+    },
+    delete: {
+      tags: [TAG_MODULE_A],
+      operationId: "xoaDanhMucAdmin",
+      summary: "Xóa danh mục chưa có bài",
+      description:
+        "Chỉ xóa được danh mục chưa có bài nào (kể cả nháp/ẩn). Còn bài → 409, hãy ẩn danh mục thay vì xóa (BR07).",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaDanhMuc],
+      responses: {
+        "204": { description: "Đã xóa (không có body)" },
+        "400": moTaLoi("Mã danh mục không phải số nguyên dương", "VALIDATION_ERROR", "Mã danh mục không hợp lệ"),
+        "401": loi(401),
+        "403": loi(403),
+        "404": khongThayDanhMuc,
+        "409": moTaLoi("Danh mục đang có bài (BR07)", "INVALID_STATE", "Danh mục đang có bài viết, hãy ẩn thay vì xóa"),
+        "500": loi(500),
+      },
+    },
+  },
+};
+
