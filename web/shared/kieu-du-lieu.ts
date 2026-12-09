@@ -83,6 +83,14 @@ export type Profile = {
   created_at: string;
 };
 
+/** Kết quả POST /api/auth/login. expires_at: chuỗi ISO 8601 UTC (lúc access_token hết hạn). */
+export type KetQuaDangNhap = {
+  access_token: string;
+  refresh_token: string;
+  expires_at: string;
+  user: Profile;
+};
+
 export type Feedback = {
   id: number;
   type: LoaiPhanHoi;

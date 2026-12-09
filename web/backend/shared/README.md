@@ -18,6 +18,19 @@ Mọi file có dòng `import "server-only";`. Được import: `@/backend/shared
 
 Kiểu dữ liệu trả về (`ArticleCard`, `Category`, `MaLoi`…) nằm ở `@/shared/kieu-du-lieu`.
 
+## Xác thực — `xac-thuc.ts` (W03)
+
+Chốt chặn quyền cho mọi API. **Không** tự đọc header `Authorization`; luôn gọi 1 trong 2 hàm:
+- `yeuCauDangNhap(request)` — API "của tôi" (`/api/me/...`): thiếu/sai/hết hạn token → 401 `UNAUTHENTICATED`; tài khoản `locked` → 403 `ACCOUNT_LOCKED` (BR12).
+- `yeuCauAdmin(request)` — mọi API `/api/admin/...`: như trên + không phải admin → 403 `FORBIDDEN` (BR17).
+- `layNguoiDung(request)` — hàm nền, trả `Profile | null`. Supabase sập → 500 (không biến thành 401).
+
+```ts
+const kiemTra = await yeuCauAdmin(request);
+if (kiemTra.loi) return kiemTra.loi;     // Response 401/403 có sẵn
+const nguoiDung = kiemTra.nguoiDung;     // dùng nguoiDung.id cho created_by/updated_by (BR18)
+```
+
 ## Khuôn mẫu 1 API (copy rồi sửa)
 
 ```ts
