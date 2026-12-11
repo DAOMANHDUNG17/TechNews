@@ -1,3 +1,3 @@
 // W21-FE → frontend/moduleC/phan-hoi/TrangPhanHoi (Khánh)
-import TrangDangXayDung from "@/frontend/shared/TrangDangXayDung";
-export default function Page() { return <TrangDangXayDung tieuDe="Phản hồi" />; }
+import TrangPhanHoi from "@/frontend/moduleC/phan-hoi/TrangPhanHoi";
+export default function Page() { return <TrangPhanHoi />; }
