@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Trang chủ (moduleA – Dũng) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleA.TrangChuActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Nội dung -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Dòng kết quả kiểm tra kết nối API -->
+        <TextView
+            android:id="@+id/txtKetNoi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/a_dang_kiem_tra"
+            android:textColor="@color/mau_chu"
+            android:textSize="16sp" />
+
+
+        <!-- TẠM – Dũng xóa khi làm A01: nút thử mở Chi tiết bài 1 -->
+        <Button
+            android:id="@+id/btnThuChiTiet"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/a_nut_thu_chi_tiet" />
+    </LinearLayout>
+
+    <!-- Đường kẻ trên thanh tab -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/mau_vien" />
+
+    <!-- Thanh tab dưới -->
+    <include layout="@layout/thanh_tab_duoi" />
+
+</LinearLayout>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Tài khoản (moduleC – Khánh) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleC.TaiKhoanActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Nội dung giữ chỗ (C02 – Khánh thay) -->
+    <TextView
+        android:id="@+id/txtGiuCho"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:padding="16dp"
+        android:text="@string/c_giu_cho_tai_khoan"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="16sp" />
+
+    <!-- Đường kẻ trên thanh tab -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/mau_vien" />
+
+    <!-- Thanh tab dưới -->
+    <include layout="@layout/thanh_tab_duoi" />
+
+</LinearLayout>

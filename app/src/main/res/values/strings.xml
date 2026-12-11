@@ -1,3 +1,15 @@
 <resources>
+    <!-- Tên App -->
     <string name="app_name">TechNews</string>
+
+    <!-- Thanh tab dưới -->
+    <string name="tab_trang_chu">Trang chủ</string>
+    <string name="tab_tim_kiem">Tìm kiếm</string>
+    <string name="tab_da_luu">Đã lưu</string>
+    <string name="tab_tai_khoan">Tài khoản</string>
+
+    <!-- Chuỗi chung -->
+    <string name="nut_quay_lai">Quay lại</string>
+    <string name="nut_thu_lai">Thử lại</string>
+    <string name="dang_tai">Đang tải…</string>
 </resources>

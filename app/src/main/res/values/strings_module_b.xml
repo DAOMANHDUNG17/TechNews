@@ -1,0 +1,11 @@
+<!-- Chuỗi của moduleB (Thịnh): Chi tiết bài, link gốc, Đã lưu -->
+<resources>
+    <!-- Chi tiết bài -->
+    <string name="b_tieu_de_chi_tiet">Chi tiết bài</string>
+    <string name="b_giu_cho_chi_tiet">Chi tiết bài số %1$d (B01 – Thịnh)</string>
+    <string name="b_thieu_ma_bai">Không tìm thấy bài viết</string>
+
+    <!-- Đã lưu -->
+    <string name="b_tieu_de_da_luu">Đã lưu</string>
+    <string name="b_giu_cho_da_luu">Bài đã lưu (B03 – Thịnh)</string>
+</resources>

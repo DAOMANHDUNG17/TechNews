@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Đăng nhập (moduleC – Khánh). Không có thanh tab dưới -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleC.DangNhapActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Nội dung giữ chỗ (C01 – Khánh thay) -->
+    <TextView
+        android:id="@+id/txtGiuCho"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="16dp"
+        android:text="@string/c_giu_cho_dang_nhap"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="16sp" />
+
+    <!-- Nút quay lại màn trước -->
+    <Button
+        android:id="@+id/btnQuayLai"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="@string/nut_quay_lai" />
+
+</LinearLayout>

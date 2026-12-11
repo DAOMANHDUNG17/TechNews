@@ -1,0 +1,13 @@
+<!-- Chuỗi của moduleA (Dũng): Trang chủ, Danh mục, Tìm kiếm -->
+<resources>
+    <!-- Trang chủ -->
+    <string name="a_tieu_de_trang_chu">TechNews</string>
+    <string name="a_dang_kiem_tra">Đang kiểm tra kết nối API…</string>
+    <string name="a_ket_noi_ok">Kết nối API: OK</string>
+    <!-- TẠM – Dũng xóa khi làm A01 -->
+    <string name="a_nut_thu_chi_tiet">Thử mở Chi tiết bài 1</string>
+
+    <!-- Tìm kiếm -->
+    <string name="a_tieu_de_tim_kiem">Tìm kiếm</string>
+    <string name="a_giu_cho_tim_kiem">Tìm kiếm (A03 – Dũng)</string>
+</resources>

@@ -1,8 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.TechNews" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Giao diện chung của App: sáng, không thanh ActionBar (mỗi màn tự có thanh tiêu đề) -->
+    <style name="Base.Theme.TechNews" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/mau_chinh</item>
+        <item name="android:windowBackground">@color/mau_nen</item>
     </style>
 
     <style name="Theme.TechNews" parent="Base.Theme.TechNews" />
