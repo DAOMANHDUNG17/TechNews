@@ -104,6 +104,7 @@ export default function FormDanhMuc({ moTa, onXong, onDong, thongBao }: Props) {
       okText="Lưu"
       cancelText="Hủy"
       confirmLoading={dangLuu}
+      width={520}
       mask={{ closable: !dangLuu }}
       closable={!dangLuu}
       cancelButtonProps={{ disabled: dangLuu }}
@@ -121,7 +122,7 @@ export default function FormDanhMuc({ moTa, onXong, onDong, thongBao }: Props) {
           label="Mã"
           name="code"
           rules={laSua ? [] : [{ validator: kiemTraMa }]}
-          extra={laSua ? "Không đổi được mã danh mục" : "Chữ thường không dấu, số, dấu gạch ngang. Ví dụ: lap-trinh"}
+          extra={laSua ? "Không đổi được mã danh mục" : "Chữ thường, số, gạch ngang (vd. lap-trinh); không đổi được sau khi tạo"}
         >
           <Input disabled={laSua} placeholder="vd. lap-trinh" maxLength={60} />
         </Form.Item>

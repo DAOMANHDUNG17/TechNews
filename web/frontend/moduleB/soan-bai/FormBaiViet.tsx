@@ -4,8 +4,10 @@
 // Kiểm tra phía Web giống API W15 (backend/moduleB/quan-ly-bai/kiem-tra.ts) để lỗi hiện ngay dưới ô;
 // API vẫn kiểm tra lại. Khi nháp chỉ bắt buộc Tiêu đề + Danh mục; 4 ô "cần có để xuất bản" do W17 kiểm tra.
 
-import { Form, Image, Input, Select, Typography, type FormInstance } from "antd";
+import type { ReactNode } from "react";
+import { Card, Col, Flex, Form, Image, Input, Row, Select, Typography, theme, type FormInstance } from "antd";
 import type { Category } from "@/shared/kieu-du-lieu";
+import { MAU } from "@/frontend/shared/giao-dien";
 
 /** Giá trị trong form: ô chữ luôn là chuỗi (có thể rỗng), danh mục là số hoặc chưa chọn. */
 export type DuLieuFormBai = {
@@ -73,8 +75,8 @@ function boDau(chuoi: string): string {
 const ANH_LOI =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="135"><rect width="100%" height="100%" fill="#f0f0f0"/>' +
-      '<text x="50%" y="50%" fill="#999" font-family="sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle">Không tải được ảnh</text></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="135"><rect width="100%" height="100%" fill="' + MAU.nenTrang + '"/>' +
+      '<text x="50%" y="50%" fill="' + MAU.chuXamDam + '" font-family="sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle">Không tải được ảnh</text></svg>',
   );
 
 /** Nhãn ô cần có để xuất bản (BR03): thêm chữ nhỏ màu xám. */
@@ -101,9 +103,26 @@ type Props = {
   onLuu: (giaTri: DuLieuFormBai) => void;
   /** Mỗi lần người dùng gõ/chọn — trang dùng để biết còn thay đổi chưa lưu. */
   onDoi: () => void;
+  /** (W-UI) Khối đặt trên cùng cột phải, vd. Card "Thông tin bài" của trang. Không có → bỏ qua. */
+  khoiThongTin?: ReactNode;
 };
 
-export default function FormBaiViet({ form, giaTriDau, danhMuc, dangTaiDanhMuc, dangLuu, onLuu, onDoi }: Props) {
+/**
+ * Bố cục 2 cột (màn ≥ lg chia 16/8, màn nhỏ xếp dọc), vẫn là 1 Form duy nhất:
+ *   trái  = Card "Nội dung bài" (Tiêu đề, Mô tả ngắn, Nội dung giới thiệu, Dành cho sinh viên CNTT)
+ *   phải  = khoiThongTin + Card "Phân loại & ảnh" (Danh mục, Link ảnh) + Card "Nguồn".
+ */
+export default function FormBaiViet({
+  form,
+  giaTriDau,
+  danhMuc,
+  dangTaiDanhMuc,
+  dangLuu,
+  onLuu,
+  onDoi,
+  khoiThongTin,
+}: Props) {
+  const { token } = theme.useToken();
   const linkAnh = (Form.useWatch("image_url", form) ?? "").trim();
 
   return (
@@ -115,62 +134,100 @@ export default function FormBaiViet({ form, giaTriDau, danhMuc, dangTaiDanhMuc, 
       onValuesChange={onDoi}
       disabled={dangLuu}
       scrollToFirstError
-      style={{ maxWidth: 800 }}
     >
-      <Form.Item label="Tiêu đề" name="title" required rules={[{ validator: kiemTraTieuDe }]}>
-        <Input placeholder="Tiêu đề bài viết" count={{ show: true, max: TIEU_DE_TOI_DA, strategy: demKyTu }} />
-      </Form.Item>
+      <Row gutter={[20, 20]}>
+        <Col xs={24} lg={16}>
+          <Card title="Nội dung bài">
+            <Form.Item label="Tiêu đề" name="title" required rules={[{ validator: kiemTraTieuDe }]}>
+              <Input
+                size="large"
+                placeholder="Tiêu đề bài viết"
+                count={{ show: true, max: TIEU_DE_TOI_DA, strategy: demKyTu }}
+              />
+            </Form.Item>
 
-      <Form.Item label="Danh mục" name="category_id" rules={[{ required: true, message: "Vui lòng chọn danh mục" }]}>
-        <Select
-          placeholder="Chọn danh mục"
-          loading={dangTaiDanhMuc}
-          options={danhMuc.map((d) => ({
-            value: d.id,
-            label: d.is_visible === false ? `${d.name} (ẩn)` : d.name,
-          }))}
-          showSearch={{
-            filterOption: (chuGo, luaChon) => boDau(String(luaChon?.label ?? "")).includes(boDau(chuGo)),
-          }}
-        />
-      </Form.Item>
+            <Form.Item label={nhanXuatBan("Mô tả ngắn")} name="summary" rules={[{ validator: kiemTraMoTa }]}>
+              <Input.TextArea
+                placeholder="Tóm tắt 1–3 câu"
+                autoSize={{ minRows: 3, maxRows: 6 }}
+                count={{ show: true, max: MO_TA_TOI_DA, strategy: demKyTu }}
+              />
+            </Form.Item>
 
-      <Form.Item label="Link ảnh" name="image_url" rules={[{ validator: kiemTraLink("Link ảnh") }]}>
-        <Input placeholder="https://..." allowClear />
-      </Form.Item>
-      {linkAnh && (
-        <div style={{ marginTop: -8, marginBottom: 24 }}>
-          <Image src={linkAnh} width={240} alt="Ảnh xem thử" fallback={ANH_LOI} />
-        </div>
-      )}
+            <Form.Item label={nhanXuatBan("Nội dung giới thiệu")} name="content">
+              <Input.TextArea placeholder="Nội dung giới thiệu bài viết" autoSize={{ minRows: 10, maxRows: 28 }} />
+            </Form.Item>
 
-      <Form.Item label={nhanXuatBan("Mô tả ngắn")} name="summary" rules={[{ validator: kiemTraMoTa }]}>
-        <Input.TextArea
-          placeholder="Tóm tắt 1–3 câu"
-          autoSize={{ minRows: 2, maxRows: 6 }}
-          count={{ show: true, max: MO_TA_TOI_DA, strategy: demKyTu }}
-        />
-      </Form.Item>
+            <Form.Item
+              label="Dành cho sinh viên CNTT"
+              name="student_note"
+              extra="Không bắt buộc"
+              style={{ marginBottom: 0 }}
+            >
+              <Input.TextArea placeholder="Ghi chú, gợi ý đọc thêm cho sinh viên" autoSize={{ minRows: 3, maxRows: 8 }} />
+            </Form.Item>
+          </Card>
+        </Col>
 
-      <Form.Item label={nhanXuatBan("Nội dung giới thiệu")} name="content">
-        <Input.TextArea placeholder="Nội dung giới thiệu bài viết" autoSize={{ minRows: 8, maxRows: 24 }} />
-      </Form.Item>
+        <Col xs={24} lg={8}>
+          <Flex vertical gap={20}>
+            {khoiThongTin}
 
-      <Form.Item label="Dành cho sinh viên CNTT" name="student_note" extra="Không bắt buộc">
-        <Input.TextArea placeholder="Ghi chú, gợi ý đọc thêm cho sinh viên" autoSize={{ minRows: 2, maxRows: 8 }} />
-      </Form.Item>
+            <Card title="Phân loại & ảnh">
+              <Form.Item
+                label="Danh mục"
+                name="category_id"
+                rules={[{ required: true, message: "Vui lòng chọn danh mục" }]}
+              >
+                <Select
+                  placeholder="Chọn danh mục"
+                  loading={dangTaiDanhMuc}
+                  options={danhMuc.map((d) => ({
+                    value: d.id,
+                    label: d.is_visible === false ? `${d.name} (ẩn)` : d.name,
+                  }))}
+                  showSearch={{
+                    filterOption: (chuGo, luaChon) => boDau(String(luaChon?.label ?? "")).includes(boDau(chuGo)),
+                  }}
+                />
+              </Form.Item>
 
-      <Form.Item label={nhanXuatBan("Tên nguồn")} name="source_name">
-        <Input placeholder="vd. Tạp chí ABC" />
-      </Form.Item>
+              <Form.Item
+                label="Link ảnh"
+                name="image_url"
+                rules={[{ validator: kiemTraLink("Link ảnh") }]}
+                style={{ marginBottom: linkAnh ? 12 : 0 }}
+              >
+                <Input placeholder="https://..." allowClear />
+              </Form.Item>
+              {linkAnh && (
+                <Image
+                  src={linkAnh}
+                  width="100%"
+                  alt="Ảnh xem thử"
+                  fallback={ANH_LOI}
+                  style={{ borderRadius: token.borderRadiusLG, objectFit: "cover", maxHeight: 220 }}
+                />
+              )}
+            </Card>
 
-      <Form.Item
-        label={nhanXuatBan("Link nguồn")}
-        name="source_url"
-        rules={[{ validator: kiemTraLink("Link nguồn") }]}
-      >
-        <Input placeholder="https://..." allowClear />
-      </Form.Item>
+            <Card title="Nguồn">
+              <Form.Item label={nhanXuatBan("Tên nguồn")} name="source_name">
+                <Input placeholder="vd. Tạp chí ABC" />
+              </Form.Item>
+
+              <Form.Item
+                label={nhanXuatBan("Link nguồn")}
+                name="source_url"
+                rules={[{ validator: kiemTraLink("Link nguồn") }]}
+                style={{ marginBottom: 0 }}
+              >
+                <Input placeholder="https://..." allowClear />
+              </Form.Item>
+            </Card>
+          </Flex>
+        </Col>
+      </Row>
     </Form>
   );
 }

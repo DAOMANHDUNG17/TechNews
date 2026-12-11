@@ -5,10 +5,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Card, Form, Input } from "antd";
+import { Alert, Button, Card, Form, Input, Typography } from "antd";
 import { LockOutlined, MailOutlined } from "@ant-design/icons";
 import { goiApi, layToken, LoiApi, luuToken, xoaToken } from "@/frontend/shared/goi-api";
 import type { KetQuaDangNhap, Profile } from "@/shared/kieu-du-lieu";
+import { MAU } from "@/frontend/shared/giao-dien";
+import { LogoTechNews } from "@/frontend/shared/TieuDeTrang";
 
 type DuLieuForm = { email: string; password: string };
 
@@ -60,11 +62,21 @@ export default function TrangDangNhap() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#f5f5f5",
+        background: `linear-gradient(160deg, ${MAU.nenTrang} 0%, ${MAU.chinhNhat} 100%)`,
         padding: 16,
+        boxSizing: "border-box",
       }}
     >
-      <Card title="Đăng nhập quản trị TechNews" style={{ width: "100%", maxWidth: 400 }}>
+      <Card style={{ width: "100%", maxWidth: 400 }} styles={{ body: { padding: 32 } }}>
+        <div style={{ marginBottom: 8 }}>
+          <LogoTechNews coChu={20} />
+        </div>
+        <Typography.Title level={4} style={{ textAlign: "center", margin: "16px 0 4px" }}>
+          Đăng nhập quản trị
+        </Typography.Title>
+        <Typography.Paragraph type="secondary" style={{ textAlign: "center", marginBottom: 24 }}>
+          Dành cho tài khoản Admin của TechNews 2
+        </Typography.Paragraph>
         <Form<DuLieuForm>
           layout="vertical"
           onFinish={dangNhap}
@@ -85,8 +97,8 @@ export default function TrangDangNhap() {
           <Form.Item label="Mật khẩu" name="password" rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}>
             <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
           </Form.Item>
-          {loi && <Alert type="error" showIcon title={loi}style={{ marginBottom: 16 }} />}
-          <Button type="primary" htmlType="submit" block loading={dangGui}>
+          {loi && <Alert type="error" showIcon title={loi} style={{ marginBottom: 16 }} />}
+          <Button type="primary" htmlType="submit" block size="large" loading={dangGui}>
             Đăng nhập
           </Button>
         </Form>

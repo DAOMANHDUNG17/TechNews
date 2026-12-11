@@ -7,13 +7,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Flex, Form, message, Modal, Result, Spin, Tag, Typography } from "antd";
+import { Button, Card, Descriptions, Form, message, Modal, Result, Spin, Tag, Typography } from "antd";
 import { ArrowLeftOutlined, EyeOutlined, SaveOutlined } from "@ant-design/icons";
 import { goiApi, LoiApi } from "@/frontend/shared/goi-api";
 import { hienNgayGio, NHAN_TRANG_THAI_BAI } from "@/frontend/shared/dinh-dang";
 import type { AdminArticle, Category } from "@/shared/kieu-du-lieu";
 import FormBaiViet, { FORM_TRONG, type DuLieuFormBai } from "@/frontend/moduleB/soan-bai/FormBaiViet";
 import XemTruocBai from "@/frontend/moduleB/soan-bai/XemTruocBai";
+import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
 
 const DUONG_DAN_BANG_BAI = "/admin/bai-viet";
 
@@ -258,34 +259,29 @@ export default function TrangSoanBai({ id }: Props) {
   return (
     <>
       {contextHolder}
-      <Flex justify="space-between" align="center" wrap gap={8} style={{ marginBottom: 16 }}>
-        <Flex vertical gap={4}>
-          <Flex align="center" gap={8} wrap>
-            <Typography.Title level={3} style={{ margin: 0 }}>
-              {laBaiMoi ? "Viết bài mới" : "Sửa bài viết"}
-            </Typography.Title>
+      <TieuDeTrang
+        tieuDe={laBaiMoi ? "Viết bài mới" : "Sửa bài viết"}
+        phuTieuDe={
+          <>
             {bai && <Tag color={NHAN_TRANG_THAI_BAI[bai.status].mau}>{NHAN_TRANG_THAI_BAI[bai.status].nhan}</Tag>}
             {daDoi && <Typography.Text type="warning">• Chưa lưu</Typography.Text>}
-          </Flex>
-          {bai && (
-            <Typography.Text type="secondary">
-              Xuất bản lúc: {hienNgayGio(bai.published_at)} · Cập nhật lúc: {hienNgayGio(bai.updated_at)}
-            </Typography.Text>
-          )}
-        </Flex>
-        <Flex gap={8} wrap>
-          <Button icon={<ArrowLeftOutlined />} onClick={quayLai} disabled={dangLuu}>
-            Quay lại
-          </Button>
-          <Button icon={<EyeOutlined />} onClick={() => setBaiXem({ ...FORM_TRONG, ...form.getFieldsValue(true) })}>
-            Xem trước
-          </Button>
-          {/* W17-FE: NutTrangThai */}
-          <Button type="primary" icon={<SaveOutlined />} loading={dangLuu} onClick={() => form.submit()}>
-            {laNhap ? "Lưu nháp" : "Lưu"}
-          </Button>
-        </Flex>
-      </Flex>
+          </>
+        }
+        hanhDong={
+          <>
+            <Button icon={<ArrowLeftOutlined />} onClick={quayLai} disabled={dangLuu}>
+              Quay lại
+            </Button>
+            <Button icon={<EyeOutlined />} onClick={() => setBaiXem({ ...FORM_TRONG, ...form.getFieldsValue(true) })}>
+              Xem trước
+            </Button>
+            {/* W17-FE: NutTrangThai */}
+            <Button type="primary" icon={<SaveOutlined />} loading={dangLuu} onClick={() => form.submit()}>
+              {laNhap ? "Lưu nháp" : "Lưu"}
+            </Button>
+          </>
+        }
+      />
 
       <FormBaiViet
         form={form}
@@ -295,6 +291,29 @@ export default function TrangSoanBai({ id }: Props) {
         dangLuu={dangLuu}
         onLuu={luu}
         onDoi={kiemTraDaDoi}
+        khoiThongTin={
+          <Card title="Thông tin bài">
+            {bai ? (
+              <Descriptions
+                column={1}
+                size="small"
+                items={[
+                  {
+                    key: "trang-thai",
+                    label: "Trạng thái",
+                    children: (
+                      <Tag color={NHAN_TRANG_THAI_BAI[bai.status].mau}>{NHAN_TRANG_THAI_BAI[bai.status].nhan}</Tag>
+                    ),
+                  },
+                  { key: "xuat-ban", label: "Xuất bản lúc", children: hienNgayGio(bai.published_at) },
+                  { key: "cap-nhat", label: "Cập nhật lúc", children: hienNgayGio(bai.updated_at) },
+                ]}
+              />
+            ) : (
+              <Typography.Text type="secondary">Bài mới, chưa lưu. Bấm «Lưu nháp» để tạo bài ở trạng thái Nháp.</Typography.Text>
+            )}
+          </Card>
+        }
       />
 
       <XemTruocBai baiXem={baiXem} danhMuc={danhMuc} onDong={() => setBaiXem(null)} />

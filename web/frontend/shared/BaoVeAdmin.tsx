@@ -6,9 +6,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Result, Spin } from "antd";
+import { Button, Flex, Result, Spin } from "antd";
 import { goiApi, layToken, LoiApi, xoaToken } from "@/frontend/shared/goi-api";
 import type { Profile } from "@/shared/kieu-du-lieu";
+import { MAU } from "@/frontend/shared/giao-dien";
+import { LogoTechNews } from "@/frontend/shared/TieuDeTrang";
 
 const NguoiDungAdminContext = createContext<Profile | null>(null);
 
@@ -63,9 +65,10 @@ export default function BaoVeAdmin({ children }: { children: ReactNode }) {
   if (trangThai === "dang-kiem-tra") {
     // Chưa hiện nội dung Admin cho tới khi biết chắc là Admin (không "nháy" trang rồi mới đá ra)
     return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <Flex vertical align="center" justify="center" gap={24} style={{ minHeight: "100vh", background: MAU.nenTrang }}>
+        <LogoTechNews coChu={22} />
         <Spin size="large" />
-      </div>
+      </Flex>
     );
   }
   if (trangThai === "loi-may-chu") {

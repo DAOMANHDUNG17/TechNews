@@ -7,13 +7,14 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Button, Flex, message, Spin, Table, Tag, Typography } from "antd";
+import { Button, message, Spin, Table, Tag, Tooltip, Typography } from "antd";
 import type { TableColumnsType } from "antd";
 import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { goiApi, goiApiDanhSach, LoiApi } from "@/frontend/shared/goi-api";
 import { hienNgayGio, NHAN_TRANG_THAI_BAI } from "@/frontend/shared/dinh-dang";
 import type { AdminArticle, Category, TrangThaiBai } from "@/shared/kieu-du-lieu";
 import BoLocBai, { type GiaTriBoLoc } from "@/frontend/moduleA/bang-bai/BoLocBai";
+import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
 
 /** Các khóa trên URL = tham số của GET /api/admin/articles. */
 const CAC_KHOA = ["q", "category_id", "status", "page", "limit"] as const;
@@ -49,8 +50,28 @@ function cauLoi(loi: unknown): string {
   return loi instanceof LoiApi ? loi.message : "Có lỗi xảy ra, vui lòng thử lại";
 }
 
+/** Ngày giờ chữ xám nhỏ. */
+function oNgayGio(ngay: string | null) {
+  return (
+    <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+      {hienNgayGio(ngay)}
+    </Typography.Text>
+  );
+}
+
 const COT: TableColumnsType<AdminArticle> = [
-  { title: "Tiêu đề", dataIndex: "title", ellipsis: { showTitle: true } },
+  {
+    title: "Tiêu đề",
+    dataIndex: "title",
+    ellipsis: { showTitle: false },
+    render: (tieuDe: string, bai) => (
+      <Tooltip title={tieuDe} placement="topLeft">
+        <Link href={`/admin/bai-viet/${bai.id}`} style={{ fontWeight: 600 }}>
+          {tieuDe}
+        </Link>
+      </Tooltip>
+    ),
+  },
   { title: "Danh mục", dataIndex: "category_name", width: 170, ellipsis: true },
   {
     title: "Trạng thái",
@@ -60,8 +81,8 @@ const COT: TableColumnsType<AdminArticle> = [
       <Tag color={NHAN_TRANG_THAI_BAI[trangThai].mau}>{NHAN_TRANG_THAI_BAI[trangThai].nhan}</Tag>
     ),
   },
-  { title: "Ngày xuất bản", dataIndex: "published_at", width: 150, render: (ngay: string | null) => hienNgayGio(ngay) },
-  { title: "Cập nhật lúc", dataIndex: "updated_at", width: 150, render: (ngay: string) => hienNgayGio(ngay) },
+  { title: "Ngày xuất bản", dataIndex: "published_at", width: 150, render: oNgayGio },
+  { title: "Cập nhật lúc", dataIndex: "updated_at", width: 150, render: oNgayGio },
   {
     title: "Thao tác",
     key: "thao-tac",
@@ -141,14 +162,15 @@ function NoiDungBangBai() {
   return (
     <>
       {contextHolder}
-      <Flex justify="space-between" align="center" wrap gap={8} style={{ marginBottom: 16 }}>
-        <Typography.Title level={3} style={{ margin: 0 }}>
-          Quản lý bài viết
-        </Typography.Title>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => router.push("/admin/bai-viet/moi")}>
-          Viết bài mới
-        </Button>
-      </Flex>
+      <TieuDeTrang
+        tieuDe="Quản lý bài viết"
+        moTa="Tìm, lọc và mở bài để sửa"
+        hanhDong={
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => router.push("/admin/bai-viet/moi")}>
+            Viết bài mới
+          </Button>
+        }
+      />
       <BoLocBai
         giaTri={boLoc}
         danhMuc={danhMuc}
@@ -156,6 +178,7 @@ function NoiDungBangBai() {
       />
       <Table<AdminArticle>
         rowKey="id"
+        size="middle"
         loading={dangTai}
         dataSource={ketQua?.danhSach ?? []}
         columns={COT}

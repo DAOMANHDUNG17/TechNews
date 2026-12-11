@@ -4,12 +4,13 @@
 // Gọi API W07 qua goiApi; mọi thay đổi cập nhật bảng ngay bằng data API trả về (không cần F5).
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Flex, message, Popconfirm, Space, Switch, Table, Tooltip, Typography } from "antd";
+import { Button, message, Popconfirm, Space, Switch, Table, Tooltip, Typography } from "antd";
 import type { TableColumnsType } from "antd";
 import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { goiApi, LoiApi } from "@/frontend/shared/goi-api";
 import type { Category } from "@/shared/kieu-du-lieu";
 import FormDanhMuc, { type MoTaFormDanhMuc } from "@/frontend/moduleA/danh-muc/FormDanhMuc";
+import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
 
 const LOI_CHUNG = "Có lỗi xảy ra, vui lòng thử lại";
 const LOI_CON_BAI = "Danh mục đang có bài viết, hãy ẩn thay vì xóa";
@@ -92,12 +93,12 @@ export default function TrangDanhMuc() {
 
   const cot: TableColumnsType<Category> = [
     { title: "Mã", dataIndex: "code", width: 150, render: (ma: string) => <Typography.Text code>{ma}</Typography.Text> },
-    { title: "Tên", dataIndex: "name", width: 200 },
+    { title: "Tên", dataIndex: "name", width: 200, render: (ten: string) => <Typography.Text strong>{ten}</Typography.Text> },
     {
       title: "Mô tả",
       dataIndex: "description",
       ellipsis: { showTitle: true },
-      render: (moTa: string | null) => moTa || "—",
+      render: (moTa: string | null) => moTa || <Typography.Text type="secondary">—</Typography.Text>,
     },
     { title: "Thứ tự", dataIndex: "sort_order", width: 90, align: "right" },
     { title: "Số bài", dataIndex: "article_count", width: 90, align: "right", render: (so?: number) => so ?? 0 },
@@ -118,18 +119,18 @@ export default function TrangDanhMuc() {
     {
       title: "Thao tác",
       key: "thao-tac",
-      width: 200,
+      width: 170,
       render: (_, danhMuc) => {
         const conBai = (danhMuc.article_count ?? 0) > 0;
         return (
-          <Space>
-            <Button icon={<EditOutlined />} onClick={() => setMoTaForm({ cheDo: "sua", danhMuc })}>
+          <Space size={4}>
+            <Button type="text" size="small" icon={<EditOutlined />} onClick={() => setMoTaForm({ cheDo: "sua", danhMuc })}>
               Sửa
             </Button>
             {conBai ? (
               // BR07: còn bài (kể cả nháp/ẩn) thì không xóa được
               <Tooltip title={LOI_CON_BAI}>
-                <Button danger icon={<DeleteOutlined />} disabled>
+                <Button type="text" size="small" danger icon={<DeleteOutlined />} disabled>
                   Xóa
                 </Button>
               </Tooltip>
@@ -141,7 +142,7 @@ export default function TrangDanhMuc() {
                 okButtonProps={{ danger: true }}
                 onConfirm={() => xoa(danhMuc)}
               >
-                <Button danger icon={<DeleteOutlined />}>
+                <Button type="text" size="small" danger icon={<DeleteOutlined />}>
                   Xóa
                 </Button>
               </Popconfirm>
@@ -155,21 +156,23 @@ export default function TrangDanhMuc() {
   return (
     <>
       {contextHolder}
-      <Flex justify="space-between" align="center" wrap gap={8} style={{ marginBottom: 16 }}>
-        <Typography.Title level={3} style={{ margin: 0 }}>
-          Quản lý danh mục
-        </Typography.Title>
-        <Space>
-          <Button icon={<ReloadOutlined />} onClick={taiDanhSach} disabled={dangTai}>
-            Tải lại
-          </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setMoTaForm({ cheDo: "them" })}>
-            Thêm danh mục
-          </Button>
-        </Space>
-      </Flex>
+      <TieuDeTrang
+        tieuDe="Quản lý danh mục"
+        moTa="Nhóm bài theo chủ đề; danh mục ẩn không hiện trên app"
+        hanhDong={
+          <>
+            <Button icon={<ReloadOutlined />} onClick={taiDanhSach} disabled={dangTai}>
+              Tải lại
+            </Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setMoTaForm({ cheDo: "them" })}>
+              Thêm danh mục
+            </Button>
+          </>
+        }
+      />
       <Table<Category>
         rowKey="id"
+        size="middle"
         loading={dangTai}
         dataSource={danhSach}
         columns={cot}

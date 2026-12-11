@@ -14,7 +14,7 @@ Hàm và component giao diện dùng chung (`goiApi`, định dạng ngày giờ
 | | `NHAN_TRANG_THAI_BAI`, `NHAN_TRANG_THAI_PHAN_HOI` | `{ nhan, mau }` theo trạng thái: `<Tag color={x.mau}>{x.nhan}</Tag>` |
 | | `NHAN_LOAI_PHAN_HOI` | Nhãn tiếng Việt cho loại phản hồi |
 | `KhungAdmin.tsx` | `KhungAdmin` | Khung mọi trang `/admin/*` (gắn ở `app/admin/layout.tsx`): menu trái, header tên Admin + Đăng xuất. Thêm mục menu → báo Dũng |
-| `TrangDangXayDung.tsx` | `TrangDangXayDung` | Trang tạm `"Trang <tieuDe> đang xây dựng"` |
+| `TrangDangXayDung.tsx` | `TrangDangXayDung` | Trang tạm `"Trang <tieuDe> đang xây dựng"` + nút "Về Bài viết" |
 
 Gắn trang thật vào khung: chỉ sửa 1 dòng trong `app/admin/<trang>/page.tsx` (không sửa layout).
 
@@ -50,3 +50,31 @@ export default function TrangDanhMuc() {
 | | `useNguoiDungAdmin()` | Lấy `Profile` của Admin đang đăng nhập (không gọi lại `/api/me`): `const toi = useNguoiDungAdmin(); toi?.id` |
 
 Các trang `/admin/*` **không** cần tự kiểm tra đăng nhập. Chặn ở Web chỉ để tiện dùng; chốt chặn thật là `yeuCauAdmin` ở API (BR17).
+
+## Giao diện (W-UI)
+
+Tông **mận dịu – trắng**. Màu khai báo **1 chỗ** trong `giao-dien.ts` và gắn cho cả web ở `app/layout.tsx` (`<ConfigProvider theme={THEME_TECHNEWS}>`), nên mọi component Ant Design tự đổi màu.
+
+| File | Tên | Làm gì |
+|---|---|---|
+| `giao-dien.ts` | `MAU` | Bảng màu: `chinh` (mận `#9D3B56`), `chinhNhat`, `nenTrang`, `nguyHiem` (đỏ cam `#D4380D`)... |
+| | `THEME_TECHNEWS` | Theme Ant Design: `colorPrimary`/`colorLink` mận, `colorError` đỏ cam, nền xám hồng; menu trái và header trắng |
+| `TieuDeTrang.tsx` | `TieuDeTrang` (mặc định) | Đầu trang chung: `tieuDe`, `moTa?` (1 dòng xám), `phuTieuDe?` (Tag trạng thái, "• Chưa lưu"), `hanhDong?` (nút bên phải, tự xuống dòng khi màn hẹp) |
+| | `LogoTechNews` | Logo icon + "TechNews 2 **Admin**"; `chiIcon` khi menu thu gọn |
+| `KhungAdmin.tsx` | `KhungAdmin` | Menu trái trắng, header có breadcrumb + avatar, **tự bọc nội dung trang trong khối trắng bo góc** (trang không cần tự bọc) |
+
+Quy tắc cho trang mới:
+- **Không** tự ghi mã màu (`#...`). Cần màu thì `const { token } = theme.useToken();` (vd. `token.colorPrimary`, `token.colorFillQuaternary`) hoặc `MAU` nếu thật cần. Không viết CSS đè class `.ant-*`.
+- Nút nguy hiểm (Xóa, Ẩn) dùng `danger` → tự ra đỏ cam, khác màu chính.
+- Đầu mỗi trang dùng `TieuDeTrang`; nội dung chia khối bằng `Card` (form dài chia 2 cột bằng `Row`/`Col`, như trang soạn bài).
+- Màu Tag trạng thái giữ theo `NHAN_TRANG_THAI_BAI` (Nháp xám, Đã xuất bản xanh lá, Đã ẩn cam).
+
+```tsx
+import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
+
+<TieuDeTrang
+  tieuDe="Quản lý phản hồi"
+  moTa="Xem và trả lời góp ý từ người dùng app"
+  hanhDong={<Button icon={<ReloadOutlined />}>Tải lại</Button>}
+/>
+```

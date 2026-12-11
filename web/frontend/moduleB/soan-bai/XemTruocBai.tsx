@@ -5,7 +5,9 @@
 // KHÔNG dùng dangerouslySetInnerHTML (gõ <b>x</b> sẽ hiện nguyên chữ).
 
 import type { ReactNode } from "react";
-import { Drawer, Flex, Image, Tag, Typography } from "antd";
+import { Divider, Drawer, Flex, Image, Tag, Typography, theme } from "antd";
+import { BulbOutlined } from "@ant-design/icons";
+import { MAU } from "@/frontend/shared/giao-dien";
 import type { Category } from "@/shared/kieu-du-lieu";
 import type { DuLieuFormBai } from "@/frontend/moduleB/soan-bai/FormBaiViet";
 
@@ -25,6 +27,7 @@ type Props = {
 };
 
 export default function XemTruocBai({ baiXem, danhMuc, onDong }: Props) {
+  const { token } = theme.useToken();
   const anh = chu(baiXem?.image_url);
   const tenDanhMuc = danhMuc.find((d) => d.id === baiXem?.category_id)?.name ?? null;
   const tieuDe = chu(baiXem?.title);
@@ -48,24 +51,65 @@ export default function XemTruocBai({ baiXem, danhMuc, onDong }: Props) {
   }
 
   return (
-    <Drawer title="Xem trước" size={480} open={baiXem !== null} onClose={onDong} destroyOnHidden>
-      <Flex vertical gap={12}>
-        {anh && <Image src={anh} alt="Ảnh bài viết" style={{ width: "100%", borderRadius: 8 }} />}
-        <div>{tenDanhMuc ? <Tag color="blue">{tenDanhMuc}</Tag> : CHUA_NHAP}</div>
-        <Typography.Title level={4} style={{ margin: 0 }}>
+    <Drawer title="Xem trước" size={560} open={baiXem !== null} onClose={onDong} destroyOnHidden>
+      <Flex vertical gap={16}>
+        {anh && (
+          <Image
+            src={anh}
+            alt="Ảnh bài viết"
+            width="100%"
+            style={{ borderRadius: token.borderRadiusLG, objectFit: "cover", maxHeight: 300 }}
+          />
+        )}
+        <div>
+          {tenDanhMuc ? (
+            <Tag variant="filled" style={{ background: token.colorPrimaryBg, color: token.colorPrimary, fontWeight: 500 }}>
+              {tenDanhMuc}
+            </Tag>
+          ) : (
+            CHUA_NHAP
+          )}
+        </div>
+        <Typography.Title level={3} style={{ margin: 0, lineHeight: 1.35 }}>
           {tieuDe ?? CHUA_NHAP}
         </Typography.Title>
-        <Typography.Paragraph strong style={{ margin: 0, whiteSpace: "pre-wrap" }}>
-          {moTa ?? CHUA_NHAP}
+        <div
+          style={{
+            background: MAU.chinhNhat,
+            borderLeft: `3px solid ${token.colorPrimary}`,
+            borderRadius: token.borderRadius,
+            padding: "10px 14px",
+          }}
+        >
+          <Typography.Paragraph strong style={{ margin: 0, whiteSpace: "pre-wrap" }}>
+            {moTa ?? CHUA_NHAP}
+          </Typography.Paragraph>
+        </div>
+        <Typography.Paragraph style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: 15, lineHeight: 1.8 }}>
+          {noiDung ?? CHUA_NHAP}
         </Typography.Paragraph>
-        <Typography.Paragraph style={{ margin: 0, whiteSpace: "pre-wrap" }}>{noiDung ?? CHUA_NHAP}</Typography.Paragraph>
         {ghiChu && (
-          <div style={{ background: "#e6f4ff", border: "1px solid #91caff", borderRadius: 8, padding: 12 }}>
-            <Typography.Text strong>Dành cho sinh viên CNTT</Typography.Text>
-            <Typography.Paragraph style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>{ghiChu}</Typography.Paragraph>
+          <div
+            style={{
+              background: token.colorFillQuaternary,
+              border: `1px solid ${token.colorBorderSecondary}`,
+              borderRadius: token.borderRadiusLG,
+              padding: 14,
+            }}
+          >
+            <Typography.Text strong style={{ color: token.colorPrimary }}>
+              <BulbOutlined /> Dành cho sinh viên CNTT
+            </Typography.Text>
+            <Typography.Paragraph style={{ margin: "6px 0 0", whiteSpace: "pre-wrap", lineHeight: 1.7 }}>
+              {ghiChu}
+            </Typography.Paragraph>
           </div>
         )}
-        <Typography.Text>Nguồn: {nguon}</Typography.Text>
+        <div>
+          <Divider style={{ margin: "4px 0 12px" }} />
+          <Typography.Text type="secondary">Nguồn: </Typography.Text>
+          <Typography.Text>{nguon}</Typography.Text>
+        </div>
       </Flex>
     </Drawer>
   );
