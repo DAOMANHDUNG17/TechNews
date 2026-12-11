@@ -1,5 +1,5 @@
 import "server-only";
-import { loi, moTaLoi, schema, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
+import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
 // Mô tả OpenAPI (Swagger) cho API của Module B — Thịnh (chi tiết bài, soạn/sửa bài, trạng thái bài, bài đã lưu).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
@@ -37,6 +37,42 @@ const BaiVietGuiLen = {
     source_url: { ...linkHttps, example: "https://example.com/bai-goc" },
   },
 };
+
+/** W18: tham số đường dẫn {articleId}. */
+const thamSoMaBaiLuu = {
+  name: "articleId",
+  in: "path",
+  required: true,
+  description: "Mã bài viết (số nguyên dương).",
+  schema: { type: "integer", format: "int64", minimum: 1 },
+  example: 1,
+};
+
+/** W18: bài đã lưu = ArticleCard + saved_at. */
+const SavedArticle = {
+  title: "SavedArticle",
+  allOf: [
+    schema("ArticleCard"),
+    {
+      type: "object",
+      required: ["saved_at"],
+      properties: { saved_at: { type: "string", format: "date-time", description: "Thời điểm lưu (favorites.created_at)" } },
+    },
+  ],
+};
+
+/** W18: kết quả POST /api/me/favorites. */
+const KetQuaLuuBai = {
+  type: "object",
+  required: ["article_id", "saved_at"],
+  properties: {
+    article_id: { type: "integer", format: "int64", example: 1 },
+    saved_at: { type: "string", format: "date-time", example: "2026-12-11T08:00:00Z" },
+  },
+};
+
+/** W18: tài khoản bị khóa (BR12). */
+const taiKhoanKhoa = moTaLoi("Tài khoản bị khóa", "ACCOUNT_LOCKED", "Tài khoản đã bị khóa");
 
 export const duongDanModuleB: MoTaDuongDan = {
   // W14 (B09) — backend/moduleB/chi-tiet-bai/api.ts → layChiTietBai
@@ -279,26 +315,105 @@ export const duongDanModuleB: MoTaDuongDan = {
       },
     },
   },
-};
-
-/* ===== VÍ DỤ MẪU (chép vào duongDanModuleB khi đã có code API thật) =====
-  // GET cần đăng nhập, có phân trang (W18) — cần import thêm taoDanhSach
+  // W18 (B09) — backend/moduleB/bai-da-luu/api.ts → layDanhSachBaiDaLuu, luuBai
   "/api/me/favorites": {
     get: {
       tags: [TAG_MODULE_B],
-      operationId: "layBaiDaLuu",
+      operationId: "layDanhSachBaiDaLuu",
       summary: "Danh sách bài đã lưu của tôi",
+      description:
+        "Cần đăng nhập (student hoặc admin). Lưu mới nhất trước (`saved_at` giảm dần). " +
+        "Chỉ trả bài còn công khai (BR10): bài bị ẩn / về nháp / danh mục bị ẩn không hiện nhưng bản lưu vẫn giữ, " +
+        "công khai lại thì hiện lại. `total` chỉ đếm bài còn công khai. `page` quá số trang → `data: []`.",
       security: [{ bearerAuth: [] }],
       parameters: [{ $ref: "#/components/parameters/page" }, { $ref: "#/components/parameters/limit" }],
       responses: {
         "200": {
-          description: "Bài đã lưu, lưu mới nhất trước",
-          content: { "application/json": { schema: taoDanhSach(schema("ArticleCard")) } },
+          description: "Bài đã lưu còn công khai",
+          content: { "application/json": { schema: taoDanhSach(SavedArticle) } },
         },
+        "400": moTaLoi("page / limit sai", "VALIDATION_ERROR", "Tham số limit phải là số nguyên từ 1 đến 50"),
         "401": loi(401),
-        "403": loi(403),
+        "403": taiKhoanKhoa,
+        "500": loi(500),
+      },
+    },
+    post: {
+      tags: [TAG_MODULE_B],
+      operationId: "luuBai",
+      summary: "Lưu 1 bài",
+      description:
+        "Cần đăng nhập. `user_id` lấy từ token (BR18). Chỉ lưu được bài đang công khai. " +
+        "Mỗi bài chỉ lưu 1 lần (BR09) — lưu lại → 409.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["article_id"],
+              properties: { article_id: { type: "integer", format: "int64", minimum: 1, example: 1 } },
+            },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã lưu",
+          content: { "application/json": { schema: taoDuLieu(KetQuaLuuBai) } },
+        },
+        "400": moTaLoi("Body không phải JSON, thiếu article_id hoặc không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "404": moTaLoi("Bài không công khai hoặc không tồn tại", "NOT_FOUND", "Không tìm thấy bài viết"),
+        "409": moTaLoi("Đã lưu bài này rồi (BR09, TC04)", "DUPLICATE", "Bài viết đã có trong danh sách đã lưu"),
         "500": loi(500),
       },
     },
   },
-*/
+
+  // W18 (B09) — backend/moduleB/bai-da-luu/api.ts → layTrangThaiLuu, boLuuBai
+  "/api/me/favorites/{articleId}": {
+    get: {
+      tags: [TAG_MODULE_B],
+      operationId: "layTrangThaiLuu",
+      summary: "Bài này tôi đã lưu chưa",
+      description: "Cần đăng nhập. Dùng để App tô biểu tượng lưu ở màn chi tiết. Không kiểm tra bài có công khai.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBaiLuu],
+      responses: {
+        "200": {
+          description: "Trạng thái lưu",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "object", required: ["saved"], properties: { saved: { type: "boolean" } } }),
+              example: { data: { saved: true } },
+            },
+          },
+        },
+        "400": moTaLoi("articleId không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "500": loi(500),
+      },
+    },
+    delete: {
+      tags: [TAG_MODULE_B],
+      operationId: "boLuuBai",
+      summary: "Bỏ lưu 1 bài",
+      description: "Cần đăng nhập. Chỉ xóa bản lưu của chính mình (BR18). Bỏ lưu được cả khi bài đang bị ẩn.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBaiLuu],
+      responses: {
+        "204": { description: "Đã bỏ lưu (không có body)" },
+        "400": moTaLoi("articleId không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "404": moTaLoi("Chưa lưu bài này", "NOT_FOUND", "Bài viết chưa có trong danh sách đã lưu"),
+        "500": loi(500),
+      },
+    },
+  },
+};
+

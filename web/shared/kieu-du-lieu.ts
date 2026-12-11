@@ -41,6 +41,15 @@ export type ArticleDetail = ArticleCard & {
   source_url: string;
 };
 
+/** Bài đã lưu (GET /api/me/favorites) = ArticleCard + saved_at (thời điểm lưu, ISO 8601 UTC). */
+export type SavedArticle = ArticleCard & { saved_at: string };
+
+/** GET /api/me/favorites/:articleId — bài này đã được người gọi lưu chưa. */
+export type TrangThaiLuu = { saved: boolean };
+
+/** POST /api/me/favorites — kết quả lưu bài. */
+export type KetQuaLuuBai = { article_id: number; saved_at: string };
+
 /** Bài ở trang Admin: mọi cột của bảng articles + category_name. */
 export type AdminArticle = {
   id: number;
