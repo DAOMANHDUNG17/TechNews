@@ -2,10 +2,12 @@
 <resources>
     <!-- Trang chủ -->
     <string name="a_tieu_de_trang_chu">TechNews</string>
-    <string name="a_dang_kiem_tra">Đang kiểm tra kết nối API…</string>
-    <string name="a_ket_noi_ok">Kết nối API: OK</string>
-    <!-- TẠM – Dũng xóa khi làm A01 -->
-    <string name="a_nut_thu_chi_tiet">Thử mở Chi tiết bài 1</string>
+    <string name="a_goi_y_tim_kiem">Tìm bài viết…</string>
+    <string name="a_tin_moi_nhat">Tin mới nhất</string>
+    <string name="a_chua_co_bai">Chưa có bài viết nào</string>
+
+    <!-- Dòng bài viết -->
+    <string name="a_mo_ta_anh_bai">Ảnh bài viết</string>
 
     <!-- Tìm kiếm -->
     <string name="a_tieu_de_tim_kiem">Tìm kiếm</string>

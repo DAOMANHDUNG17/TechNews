@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn Trang chủ (moduleA – Dũng) -->
+<!-- Màn Trang chủ (moduleA – Dũng): ô tìm kiếm, danh sách tin mới nhất -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
@@ -12,31 +12,73 @@
     <!-- Thanh tiêu đề -->
     <include layout="@layout/thanh_tieu_de" />
 
-    <!-- Nội dung -->
+    <!-- Ô tìm kiếm (bấm để mở màn Tìm kiếm) -->
+    <TextView
+        android:id="@+id/txtOTimKiem"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="12dp"
+        android:background="@drawable/vien_o_tim_kiem"
+        android:drawableStart="@drawable/ic_tim_kiem"
+        android:drawablePadding="8dp"
+        android:gravity="center_vertical"
+        android:padding="12dp"
+        android:text="@string/a_goi_y_tim_kiem"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="15sp" />
+
+    <!-- Tiêu đề mục -->
+    <TextView
+        android:id="@+id/txtTieuDeMuc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="4dp"
+        android:text="@string/a_tin_moi_nhat"
+        android:textColor="@color/mau_chu"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <!-- Vùng nội dung: mỗi lúc chỉ hiện 1 thứ (đang tải / danh sách / thông báo) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:gravity="center"
+        android:orientation="vertical">
 
-        <!-- Dòng kết quả kiểm tra kết nối API -->
-        <TextView
-            android:id="@+id/txtKetNoi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/a_dang_kiem_tra"
-            android:textColor="@color/mau_chu"
-            android:textSize="16sp" />
-
-
-        <!-- TẠM – Dũng xóa khi làm A01: nút thử mở Chi tiết bài 1 -->
-        <Button
-            android:id="@+id/btnThuChiTiet"
+        <!-- Vòng xoay khi đang tải -->
+        <ProgressBar
+            android:id="@+id/pbDangTai"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/a_nut_thu_chi_tiet" />
+            android:visibility="gone" />
+
+        <!-- Danh sách bài viết -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/dsBaiViet"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- Câu thông báo: trống (chữ xám) hoặc lỗi (chữ đỏ) -->
+        <TextView
+            android:id="@+id/txtThongBao"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="16dp"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- Nút Thử lại (chỉ hiện khi lỗi) -->
+        <Button
+            android:id="@+id/btnThuLai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/nut_thu_lai"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Đường kẻ trên thanh tab -->
