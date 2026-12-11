@@ -29,6 +29,7 @@
 
         <!-- moduleA (Dũng) -->
         <activity android:name=".moduleA.TrangChuActivity" />
+        <activity android:name=".moduleA.DanhMucActivity" />
         <activity
             android:name=".moduleA.TimKiemActivity"
             android:windowSoftInputMode="adjustResize" />

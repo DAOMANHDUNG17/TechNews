@@ -2,8 +2,11 @@ package com.example.technews.moduleA;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -20,7 +23,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ArticleCard;
+import com.example.technews.chung.Category;
 import com.example.technews.chung.PhanHoiDanhSach;
+import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.ThanhTabDuoi;
 import com.example.technews.chung.XuLyLoi;
 
@@ -31,7 +36,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-// Màn Trang chủ (A01 – Dũng): ô tìm kiếm + danh sách tin mới nhất
+// Màn Trang chủ (A01, A02 – Dũng): ô tìm kiếm + hàng danh mục + danh sách tin mới nhất
 public class TrangChuActivity extends AppCompatActivity {
 
     // Số bài lấy mỗi lần
@@ -40,6 +45,8 @@ public class TrangChuActivity extends AppCompatActivity {
     // (1) Khai báo view
     private TextView txtTieuDeMan;
     private TextView txtOTimKiem;
+    private HorizontalScrollView cuonDanhMuc;
+    private LinearLayout khungDanhMuc;
     private ProgressBar pbDangTai;
     private RecyclerView dsBaiViet;
     private TextView txtThongBao;
@@ -59,10 +66,11 @@ public class TrangChuActivity extends AppCompatActivity {
         ganSuKien();
     }
 
-    // Mỗi lần quay lại Trang chủ thì tải lại để thấy bài mới xuất bản
+    // Mỗi lần quay lại Trang chủ thì tải lại để thấy bài mới xuất bản, danh mục mới hiện
     @Override
     protected void onResume() {
         super.onResume();
+        taiDanhMuc();
         taiDuLieu();
     }
 
@@ -80,6 +88,8 @@ public class TrangChuActivity extends AppCompatActivity {
         txtTieuDeMan = findViewById(R.id.txtTieuDeMan);
         txtTieuDeMan.setText(R.string.a_tieu_de_trang_chu);
         txtOTimKiem = findViewById(R.id.txtOTimKiem);
+        cuonDanhMuc = findViewById(R.id.cuonDanhMuc);
+        khungDanhMuc = findViewById(R.id.khungDanhMuc);
         pbDangTai = findViewById(R.id.pbDangTai);
         dsBaiViet = findViewById(R.id.dsBaiViet);
         txtThongBao = findViewById(R.id.txtThongBao);
@@ -94,7 +104,10 @@ public class TrangChuActivity extends AppCompatActivity {
     private void ganSuKien() {
         ThanhTabDuoi.gan(this, ThanhTabDuoi.TRANG_CHU);
         txtOTimKiem.setOnClickListener(v -> moTimKiem());
-        btnThuLai.setOnClickListener(v -> taiDuLieu());
+        btnThuLai.setOnClickListener(v -> {
+            taiDanhMuc();
+            taiDuLieu();
+        });
     }
 
     // Mở màn Tìm kiếm (giống bấm tab Tìm kiếm)
@@ -104,7 +117,27 @@ public class TrangChuActivity extends AppCompatActivity {
         startActivity(yDinh);
     }
 
-    // (3) Gọi API: lấy trang 1 danh sách bài mới nhất
+    // (3) Gọi API: lấy các danh mục đang hiện cho hàng danh mục nổi bật
+    private void taiDanhMuc() {
+        ApiClient.taoApi(ApiModuleA.class).layDanhMuc().enqueue(new Callback<PhanHoiDuLieu<List<Category>>>() {
+            @Override
+            public void onResponse(@NonNull Call<PhanHoiDuLieu<List<Category>>> call,
+                                   @NonNull Response<PhanHoiDuLieu<List<Category>>> phanHoi) {
+                if (phanHoi.isSuccessful() && phanHoi.body() != null) {
+                    hienDanhMuc(phanHoi.body().data);
+                } else {
+                    hienDanhMuc(null);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PhanHoiDuLieu<List<Category>>> call, @NonNull Throwable loi) {
+                hienDanhMuc(null); // câu lỗi chính do phần tải bài hiện
+            }
+        });
+    }
+
+    // Gọi API: lấy trang 1 danh sách bài mới nhất
     private void taiDuLieu() {
         if (dangTai) return;
         dangTai = true;
@@ -133,7 +166,24 @@ public class TrangChuActivity extends AppCompatActivity {
                 });
     }
 
-    // (4) Hiển thị: đang tải (chỉ hiện vòng xoay khi chưa có bài nào trên màn)
+    // (4) Hiển thị hàng danh mục: mỗi danh mục 1 nút (item_nut_danh_muc.xml); lỗi hoặc rỗng → ẩn cả hàng
+    private void hienDanhMuc(List<Category> danhSach) {
+        khungDanhMuc.removeAllViews();
+        if (danhSach == null || danhSach.isEmpty()) {
+            cuonDanhMuc.setVisibility(View.GONE);
+            return;
+        }
+        LayoutInflater boTaoView = LayoutInflater.from(this);
+        for (Category danhMuc : danhSach) {
+            TextView nut = (TextView) boTaoView.inflate(R.layout.item_nut_danh_muc, khungDanhMuc, false);
+            nut.setText(danhMuc.name);
+            nut.setOnClickListener(v -> DanhMucActivity.mo(this, danhMuc.code, danhMuc.name));
+            khungDanhMuc.addView(nut);
+        }
+        cuonDanhMuc.setVisibility(View.VISIBLE);
+    }
+
+    // Hiển thị: đang tải (chỉ hiện vòng xoay khi chưa có bài nào trên màn)
     private void hienDangTai() {
         txtThongBao.setVisibility(View.GONE);
         btnThuLai.setVisibility(View.GONE);

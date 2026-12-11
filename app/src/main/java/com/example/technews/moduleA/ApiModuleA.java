@@ -1,7 +1,11 @@
 package com.example.technews.moduleA;
 
 import com.example.technews.chung.ArticleCard;
+import com.example.technews.chung.Category;
 import com.example.technews.chung.PhanHoiDanhSach;
+import com.example.technews.chung.PhanHoiDuLieu;
+
+import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.http.GET;
@@ -19,4 +23,8 @@ public interface ApiModuleA {
                                                        @Query("q") String tuKhoa,
                                                        @Query("page") int trang,
                                                        @Query("limit") int soBai);
+
+    // GET /api/categories: các danh mục đang hiện, sắp theo sort_order rồi tên. Trả { data: [...] }, không có meta
+    @GET("api/categories")
+    Call<PhanHoiDuLieu<List<Category>>> layDanhMuc();
 }

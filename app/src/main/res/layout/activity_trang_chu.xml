@@ -27,6 +27,24 @@
         android:textColor="@color/mau_chu_phu"
         android:textSize="15sp" />
 
+    <!-- Hàng danh mục nổi bật: vuốt ngang, nút do Java thêm vào khungDanhMuc -->
+    <HorizontalScrollView
+        android:id="@+id/cuonDanhMuc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:scrollbars="none">
+
+        <!-- Khung chứa các nút danh mục (item_nut_danh_muc.xml) -->
+        <LinearLayout
+            android:id="@+id/khungDanhMuc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
+    </HorizontalScrollView>
+
     <!-- Tiêu đề mục -->
     <TextView
         android:id="@+id/txtTieuDeMuc"

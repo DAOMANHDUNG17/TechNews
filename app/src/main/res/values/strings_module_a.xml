@@ -6,6 +6,10 @@
     <string name="a_tin_moi_nhat">Tin mới nhất</string>
     <string name="a_chua_co_bai">Chưa có bài viết nào</string>
 
+    <!-- Danh mục -->
+    <string name="a_khong_tim_thay_danh_muc">Không tìm thấy danh mục</string>
+    <string name="a_danh_muc_chua_co_bai">Danh mục này chưa có bài viết</string>
+
     <!-- Dòng bài viết -->
     <string name="a_mo_ta_anh_bai">Ảnh bài viết</string>
 
