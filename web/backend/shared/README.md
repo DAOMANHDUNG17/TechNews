@@ -18,6 +18,46 @@ Mọi file có dòng `import "server-only";`. Được import: `@/backend/shared
 
 Kiểu dữ liệu trả về (`ArticleCard`, `Category`, `MaLoi`…) nằm ở `@/shared/kieu-du-lieu`.
 
+## Đọc mã số trên đường dẫn — `doc-ma-so.ts` (W07)
+
+`docMaSo(chuoi)`: đọc `:id` trên đường dẫn (bài, danh mục, phản hồi). Trả số nguyên dương an toàn, sai → `null` (`abc`, `0`, `-1`, `1.5`, số quá lớn). Dùng cho mọi API có `:id` từ W07.
+
+```ts
+const id = docMaSo((await params).id);
+if (id === null) return traVeLoi(400, "VALIDATION_ERROR", "Mã danh mục không hợp lệ");
+```
+
+## Tìm kiếm — `tim-kiem.ts` (W06)
+
+Dùng cho mọi API có `?q=` (W06 bài công khai, W09 bảng bài Admin…). **Không** tự ghép `q` vào `.or(...)`.
+- `chuanHoaTuKhoa(searchParams.get("q"))`: bỏ khoảng trắng 2 đầu; rỗng → `{ tuKhoa: null }` (không lọc); quá 100 ký tự → `{ loi }` (400).
+- `taoBoLocTimKiem(tuKhoa, ["title", "summary"])`: trả chuỗi cho `.or(...)`, tìm ILIKE (không phân biệt hoa/thường) trong bất kỳ cột nào. Hàm đã thoát `%` `_` `\` và bọc nháy kép, nên gõ `50%`, `a,b`, `(test)` không làm sai hay vỡ bộ lọc. `thoatKyTuTimKiem(tuKhoa)` chỉ trả phần giá trị.
+- Hạn chế: PostgREST luôn coi `*` là ký tự đại diện trong ILIKE. Không gây lỗi, chỉ ra nhiều kết quả hơn.
+
+```ts
+const timKiem = chuanHoaTuKhoa(searchParams.get("q"));
+if ("loi" in timKiem) return timKiem.loi;                                    // 400
+if (timKiem.tuKhoa) truyVan = truyVan.or(taoBoLocTimKiem(timKiem.tuKhoa, ["title"]));
+```
+
+## Tài liệu API (Swagger) — `openapi/` (W02b)
+
+Thêm API mới → mô tả trong `openapi.ts` **của module chủ sở hữu** (`backend/moduleX/openapi.ts`), xem tại http://localhost:8000/api-docs. Chưa có trên `/api-docs` thì task chưa PASS.
+`openapi/chung.ts`: thông tin chung, 9 schema, lỗi chung, `/api/health` · `tong-hop.ts`: gộp chung + A, B, C (trùng path + method → lỗi) · `bat-tat.ts`: chỉ bật khi dev hoặc `BAT_API_DOCS=true` · `api.ts`: `GET /api/openapi.json`.
+
+## Xác thực — `xac-thuc.ts` (W03)
+
+Chốt chặn quyền cho mọi API. **Không** tự đọc header `Authorization`; luôn gọi 1 trong 2 hàm:
+- `yeuCauDangNhap(request)` — API "của tôi" (`/api/me/...`): thiếu/sai/hết hạn token → 401 `UNAUTHENTICATED`; tài khoản `locked` → 403 `ACCOUNT_LOCKED` (BR12).
+- `yeuCauAdmin(request)` — mọi API `/api/admin/...`: như trên + không phải admin → 403 `FORBIDDEN` (BR17).
+- `layNguoiDung(request)` — hàm nền, trả `Profile | null`. Supabase sập → 500 (không biến thành 401).
+
+```ts
+const kiemTra = await yeuCauAdmin(request);
+if (kiemTra.loi) return kiemTra.loi;     // Response 401/403 có sẵn
+const nguoiDung = kiemTra.nguoiDung;     // dùng nguoiDung.id cho created_by/updated_by (BR18)
+```
+
 ## Khuôn mẫu 1 API (copy rồi sửa)
 
 ```ts

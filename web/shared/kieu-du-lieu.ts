@@ -41,6 +41,15 @@ export type ArticleDetail = ArticleCard & {
   source_url: string;
 };
 
+/** Bài đã lưu (GET /api/me/favorites) = ArticleCard + saved_at (thời điểm lưu, ISO 8601 UTC). */
+export type SavedArticle = ArticleCard & { saved_at: string };
+
+/** GET /api/me/favorites/:articleId — bài này đã được người gọi lưu chưa. */
+export type TrangThaiLuu = { saved: boolean };
+
+/** POST /api/me/favorites — kết quả lưu bài. */
+export type KetQuaLuuBai = { article_id: number; saved_at: string };
+
 /** Bài ở trang Admin: mọi cột của bảng articles + category_name. */
 export type AdminArticle = {
   id: number;
@@ -83,6 +92,14 @@ export type Profile = {
   created_at: string;
 };
 
+/** Kết quả POST /api/auth/login. expires_at: chuỗi ISO 8601 UTC (lúc access_token hết hạn). */
+export type KetQuaDangNhap = {
+  access_token: string;
+  refresh_token: string;
+  expires_at: string;
+  user: Profile;
+};
+
 export type Feedback = {
   id: number;
   type: LoaiPhanHoi;
@@ -99,6 +116,19 @@ export type Feedback = {
   user_email?: string;
   /** Chỉ có ở API Admin. */
   user_full_name?: string;
+};
+
+/** Số liệu trang Thống kê của Website Admin (GET /api/admin/stats). Mọi số đếm là number. */
+export type AdminStats = {
+  total_articles: number;
+  published_articles: number;
+  draft_articles: number;
+  hidden_articles: number;
+  total_categories: number;
+  /** Phản hồi chưa xử lý xong: new + in_progress. */
+  open_feedback: number;
+  /** Mọi danh mục (cả ẩn, cả 0 bài), thứ tự sort_order rồi name; count đếm mọi trạng thái bài. */
+  articles_by_category: { category_id: number; category_name: string; count: number }[];
 };
 
 // ===== Khung phản hồi của API =====
