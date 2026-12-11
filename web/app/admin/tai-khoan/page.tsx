@@ -1,3 +1,3 @@
 // W22-FE → frontend/moduleC/tai-khoan/TrangTaiKhoan (Khánh)
-import TrangDangXayDung from "@/frontend/shared/TrangDangXayDung";
-export default function Page() { return <TrangDangXayDung tieuDe="Tài khoản" />; }
+import TrangTaiKhoan from "@/frontend/moduleC/tai-khoan/TrangTaiKhoan";
+export default function Page() { return <TrangTaiKhoan />; }
