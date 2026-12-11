@@ -16,6 +16,39 @@ const taiKhoanBiKhoa = moTaLoi("Tài khoản bị khóa (BR12)", "ACCOUNT_LOCKED
 /** Body { full_name } — dùng cho register (kèm email, password) và PATCH /api/me. */
 const hoTen = { type: "string", minLength: 1, maxLength: 100, example: "Nguyễn Văn A" };
 
+/** 403 của API Admin: không phải Admin (FORBIDDEN) hoặc Admin bị khóa (ACCOUNT_LOCKED) — BR17. */
+const loiAdmin403 = {
+  description: "Không phải Admin, hoặc Admin bị khóa",
+  content: {
+    "application/json": {
+      schema: schema("Loi"),
+      examples: {
+        khongPhaiAdmin: { summary: "Không phải Admin", value: { error: { code: "FORBIDDEN", message: "Bạn không có quyền quản trị" } } },
+        biKhoa: { summary: "Tài khoản bị khóa", value: { error: { code: "ACCOUNT_LOCKED", message: "Tài khoản đã bị khóa" } } },
+      },
+    },
+  },
+};
+
+/** ?status= của danh sách phản hồi (dùng cho Admin). */
+const thamSoTrangThaiPhanHoi = {
+  name: "status",
+  in: "query",
+  required: false,
+  description: "Lọc theo trạng thái: new (Mới), in_progress (Đang xử lý), resolved (Đã xử lý). Bỏ trống = tất cả.",
+  schema: { type: "string", enum: ["new", "in_progress", "resolved"] },
+};
+
+/** :id của phản hồi. */
+const thamSoMaPhanHoi = {
+  name: "id",
+  in: "path",
+  required: true,
+  description: "Mã phản hồi (số nguyên dương).",
+  schema: { type: "integer", format: "int64", minimum: 1 },
+  example: 1,
+};
+
 export const duongDanModuleC: MoTaDuongDan = {
   // W03 — backend/moduleC/tai-khoan/api.ts → dangNhap
   "/api/auth/login": {
@@ -365,6 +398,147 @@ export const duongDanModuleC: MoTaDuongDan = {
         "401": loi(401),
         "403": taiKhoanBiKhoa,
         "404": moTaLoi("Không có, hoặc là phản hồi của người khác", "NOT_FOUND", "Không tìm thấy phản hồi"),
+        "500": loi(500),
+      },
+    },
+  },
+  // W21-BE (C05) — backend/moduleC/quan-ly-phan-hoi/api.ts → layDanhSachPhanHoiAdmin
+  "/api/admin/feedback": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layDanhSachPhanHoiAdmin",
+      summary: "Admin: danh sách phản hồi của mọi người dùng",
+      description:
+        "Chỉ Admin (BR17). Mới nhất trước (`created_at` giảm, trùng thì `id` giảm). Mỗi phản hồi kèm " +
+        "`user_email`, `user_full_name` của người gửi. Lọc `status` và `type` kết hợp được. " +
+        "`page` quá số trang → `data: []`, `total` vẫn đúng theo bộ lọc.",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        thamSoTrangThaiPhanHoi,
+        {
+          name: "type",
+          in: "query",
+          required: false,
+          description:
+            "Lọc theo loại: suggestion (Góp ý), app_bug (Báo lỗi ứng dụng), topic_request (Đề xuất chủ đề), " +
+            "broken_link (Báo link lỗi). Bỏ trống = tất cả.",
+          schema: { type: "string", enum: ["suggestion", "app_bug", "topic_request", "broken_link"] },
+        },
+        { $ref: "#/components/parameters/page" },
+        { $ref: "#/components/parameters/limit" },
+      ],
+      responses: {
+        "200": {
+          description: "Phản hồi (kèm email, họ tên người gửi)",
+          content: { "application/json": { schema: taoDanhSach(schema("Feedback")) } },
+        },
+        "400": {
+          description: "status / type / page / limit sai",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                trangThaiSai: {
+                  summary: "status không hợp lệ",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Trạng thái chỉ nhận new, in_progress hoặc resolved" } },
+                },
+                loaiSai: {
+                  summary: "type không hợp lệ",
+                  value: {
+                    error: { code: "VALIDATION_ERROR", message: "Loại phản hồi chỉ nhận suggestion, app_bug, topic_request hoặc broken_link" },
+                  },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "500": loi(500),
+      },
+    },
+  },
+
+  // W21-BE (C05, C09) — backend/moduleC/quan-ly-phan-hoi/api.ts → layPhanHoiAdmin, suaPhanHoiAdmin
+  "/api/admin/feedback/{id}": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layPhanHoiAdmin",
+      summary: "Admin: chi tiết 1 phản hồi",
+      description: "Chỉ Admin. Kèm `user_email`, `user_full_name` của người gửi.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaPhanHoi],
+      responses: {
+        "200": {
+          description: "Phản hồi",
+          content: { "application/json": { schema: taoDuLieu(schema("Feedback")) } },
+        },
+        "400": moTaLoi("id không phải số nguyên dương", "VALIDATION_ERROR", "Mã phản hồi không hợp lệ"),
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": moTaLoi("Không có phản hồi này", "NOT_FOUND", "Không tìm thấy phản hồi"),
+        "500": loi(500),
+      },
+    },
+    patch: {
+      tags: [TAG_MODULE_C],
+      operationId: "suaPhanHoiAdmin",
+      summary: "Admin: trả lời và/hoặc đổi trạng thái phản hồi",
+      description:
+        "Chỉ Admin. Chỉ đọc `status`, `admin_reply`; trường khác (`title`, `content`, `user_id`, `replied_by`…) bị bỏ qua — " +
+        "không sửa nội dung sinh viên gửi (BR15). `replied_by` = Admin lấy từ token (BR18), `replied_at` do database tự đặt. " +
+        "`admin_reply` được cắt khoảng trắng 2 đầu, 1–2000 ký tự; trả lời lại = sửa lời trả lời cũ (chỉ 1 lời trả lời), " +
+        "trả lời được ở mọi trạng thái. Luồng trạng thái (BR14): Mới → Đang xử lý, Mới → Đã xử lý, Đang xử lý → Đã xử lý; " +
+        "`status` trùng trạng thái hiện tại = không đổi (không lỗi). Gửi cả 2 ô → cập nhật trong 1 lần.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaPhanHoi],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                status: { type: "string", enum: ["new", "in_progress", "resolved"] },
+                admin_reply: { type: "string", minLength: 1, maxLength: 2000 },
+              },
+            },
+            examples: {
+              traLoi: { summary: "Chỉ trả lời", value: { admin_reply: "Cảm ơn bạn, nhóm đã ghi nhận góp ý." } },
+              doiTrangThai: { summary: "Chỉ đổi trạng thái", value: { status: "in_progress" } },
+              caHai: { summary: "Trả lời và đóng phản hồi", value: { status: "resolved", admin_reply: "Đã sửa link nguồn của bài." } },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Phản hồi sau khi sửa",
+          content: { "application/json": { schema: taoDuLieu(schema("Feedback")) } },
+        },
+        "400": {
+          description: "Dữ liệu sai",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                body: { summary: "Body không phải JSON object", value: { error: { code: "VALIDATION_ERROR", message: "Dữ liệu gửi lên không hợp lệ" } } },
+                rong: { summary: "Không có status lẫn admin_reply", value: { error: { code: "VALIDATION_ERROR", message: "Không có thông tin nào để cập nhật" } } },
+                trangThaiSai: {
+                  summary: "status không hợp lệ",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Trạng thái chỉ nhận new, in_progress hoặc resolved" } },
+                },
+                traLoiKieu: { summary: "admin_reply không phải chuỗi", value: { error: { code: "VALIDATION_ERROR", message: "Lời trả lời phải là chuỗi" } } },
+                traLoiRong: { summary: "admin_reply rỗng", value: { error: { code: "VALIDATION_ERROR", message: "Lời trả lời không được để trống" } } },
+                traLoiDai: { summary: "admin_reply quá 2000 ký tự", value: { error: { code: "VALIDATION_ERROR", message: "Lời trả lời tối đa 2000 ký tự" } } },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": moTaLoi("Không có phản hồi này", "NOT_FOUND", "Không tìm thấy phản hồi"),
+        "409": moTaLoi("Sai luồng trạng thái (BR14)", "INVALID_STATE", "Không thể chuyển phản hồi từ Đã xử lý sang Mới"),
         "500": loi(500),
       },
     },

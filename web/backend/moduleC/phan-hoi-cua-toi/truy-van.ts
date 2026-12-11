@@ -6,23 +6,24 @@ import type { Feedback, LoaiPhanHoi, TrangThaiPhanHoi } from "@/shared/kieu-du-l
 // Truy vấn database cho "Phản hồi của tôi" (C09). Không có logic HTTP ở đây.
 // Client quản trị bỏ qua RLS → MỌI câu truy vấn bảng feedback đều có .eq("user_id", maNguoiDung) (BR18).
 // Không trả user_id, replied_by, user_email, user_full_name (chỉ API Admin W21 có tên/email người gửi).
+// COT_PHAN_HOI, DongPhanHoi, doiDong, MA_TRANG_VUOT_QUA được export để quan-ly-phan-hoi/ (W21-BE) dùng lại.
 
 type KetQua<T> = ({ loi: null } & T) | { loi: PostgrestError };
 
 /** 10 cột của Feedback + tên bài qua khóa ngoại article_id (vẫn có tên kể cả khi bài đã bị ẩn sau khi gửi). */
-const COT_PHAN_HOI =
+export const COT_PHAN_HOI =
   "id, type, title, content, article_id, status, admin_reply, replied_at, created_at, updated_at, articles(title)";
 
 /** PostgREST: .range() bắt đầu sau dòng cuối → 416 "Requested range not satisfiable". */
-const MA_TRANG_VUOT_QUA = "PGRST103";
+export const MA_TRANG_VUOT_QUA = "PGRST103";
 
 /** Dòng Supabase trả về: tên bài nằm trong object articles: { title }. */
-type DongPhanHoi = Omit<Feedback, "article_title" | "user_email" | "user_full_name"> & {
+export type DongPhanHoi = Omit<Feedback, "article_title" | "user_email" | "user_full_name"> & {
   articles: { title: string } | null;
 };
 
 /** articles: { title } → article_title (không để lại object articles). */
-function doiDong({ articles, ...phanHoi }: DongPhanHoi): Feedback {
+export function doiDong({ articles, ...phanHoi }: DongPhanHoi): Feedback {
   return {
     ...phanHoi,
     id: Number(phanHoi.id),
