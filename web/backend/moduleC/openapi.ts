@@ -1,5 +1,5 @@
 import "server-only";
-import { loi, moTaLoi, schema, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
+import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
 // Mô tả OpenAPI (Swagger) cho API của Module C — Khánh (tài khoản, phản hồi, quản lý tài khoản).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
@@ -198,6 +198,173 @@ export const duongDanModuleC: MoTaDuongDan = {
       responses: {
         "204": { description: "Đã đăng xuất (không có body)" },
         "401": loi(401),
+        "500": loi(500),
+      },
+    },
+  },
+  // W20 (C09) — backend/moduleC/phan-hoi-cua-toi/api.ts → layDanhSachPhanHoiCuaToi, guiPhanHoi
+  "/api/me/feedback": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layDanhSachPhanHoiCuaToi",
+      summary: "Danh sách phản hồi của tôi",
+      description:
+        "Cần đăng nhập (student hoặc admin). Chỉ phản hồi của chính mình (BR18), mới nhất trước " +
+        "(`created_at` giảm, trùng thì `id` giảm). Có `admin_reply`, `replied_at` khi Admin đã trả lời. " +
+        "`page` quá số trang → `data: []`, `total` vẫn đúng.",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: "status",
+          in: "query",
+          required: false,
+          description: "Lọc theo trạng thái: new (Mới), in_progress (Đang xử lý), resolved (Đã xử lý). Bỏ trống = tất cả.",
+          schema: { type: "string", enum: ["new", "in_progress", "resolved"] },
+        },
+        { $ref: "#/components/parameters/page" },
+        { $ref: "#/components/parameters/limit" },
+      ],
+      responses: {
+        "200": {
+          description: "Phản hồi của tôi",
+          content: { "application/json": { schema: taoDanhSach(schema("Feedback")) } },
+        },
+        "400": {
+          description: "status / page / limit sai",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                trangThaiSai: {
+                  summary: "status không hợp lệ",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Trạng thái chỉ nhận new, in_progress hoặc resolved" } },
+                },
+                limitSai: {
+                  summary: "limit ngoài 1–50",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Tham số limit phải là số nguyên từ 1 đến 50" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": taiKhoanBiKhoa,
+        "500": loi(500),
+      },
+    },
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "guiPhanHoi",
+      summary: "Gửi phản hồi",
+      description:
+        "Cần đăng nhập. `user_id` lấy từ token (BR18). Chỉ nhận `type`, `title`, `content`, `article_id`; " +
+        "trường khác (`status`, `admin_reply`, `user_id`…) bị bỏ qua. Phản hồi mới luôn `status: new` (BR14). " +
+        "`title` (1–150 ký tự) và `content` (10–2000 ký tự) được cắt khoảng trắng 2 đầu trước khi kiểm tra và lưu. " +
+        "`broken_link` bắt buộc `article_id` (BR13); có `article_id` thì bài phải đang công khai. " +
+        "Gửi trùng `content` trong 1 phút → 409 (BR16). Không sửa / xóa được sau khi gửi (BR15).",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["type", "title", "content"],
+              properties: {
+                type: { type: "string", enum: ["suggestion", "app_bug", "topic_request", "broken_link"] },
+                title: { type: "string", minLength: 1, maxLength: 150 },
+                content: { type: "string", minLength: 10, maxLength: 2000 },
+                article_id: {
+                  type: "integer",
+                  format: "int64",
+                  minimum: 1,
+                  nullable: true,
+                  description: "Bắt buộc khi type = broken_link.",
+                },
+              },
+            },
+            examples: {
+              gopY: {
+                summary: "Góp ý (suggestion)",
+                value: { type: "suggestion", title: "Thêm chế độ tối", content: "Mong ứng dụng có chế độ tối để đọc buổi tối." },
+              },
+              baoLinkLoi: {
+                summary: "Báo link lỗi (broken_link) — gửi từ màn chi tiết bài",
+                value: { type: "broken_link", title: "Link nguồn không mở được", content: "Bấm vào link nguồn báo lỗi 404.", article_id: 1 },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã gửi (status: new)",
+          content: { "application/json": { schema: taoDuLieu(schema("Feedback")) } },
+        },
+        "400": {
+          description: "Dữ liệu sai — trả lỗi đầu tiên gặp",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                body: { summary: "Body không phải JSON object", value: { error: { code: "VALIDATION_ERROR", message: "Dữ liệu gửi lên không hợp lệ" } } },
+                loai: {
+                  summary: "type sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Loại phản hồi chỉ nhận suggestion, app_bug, topic_request hoặc broken_link" } },
+                },
+                tieuDe: { summary: "title rỗng / quá 150 ký tự", value: { error: { code: "VALIDATION_ERROR", message: "Tiêu đề phải từ 1 đến 150 ký tự" } } },
+                noiDung: { summary: "content dưới 10 / quá 2000 ký tự", value: { error: { code: "VALIDATION_ERROR", message: "Nội dung phải từ 10 đến 2000 ký tự" } } },
+                maBai: { summary: "article_id không phải số nguyên dương", value: { error: { code: "VALIDATION_ERROR", message: "Mã bài viết không hợp lệ" } } },
+                thieuBai: {
+                  summary: "broken_link thiếu article_id (BR13)",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Báo link lỗi phải gắn với một bài viết" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": taiKhoanBiKhoa,
+        "404": moTaLoi("Bài không công khai hoặc không tồn tại", "NOT_FOUND", "Không tìm thấy bài viết"),
+        "409": moTaLoi(
+          "Gửi trùng nội dung trong 1 phút (BR16, câu của trigger)",
+          "DUPLICATE",
+          "Phản hồi trùng nội dung vừa gửi, vui lòng đợi 1 phút (BR16)",
+        ),
+        "500": loi(500),
+      },
+    },
+  },
+
+  // W20 (C09) — backend/moduleC/phan-hoi-cua-toi/api.ts → layPhanHoiCuaToiChiTiet
+  "/api/me/feedback/{id}": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layPhanHoiCuaToiChiTiet",
+      summary: "Chi tiết 1 phản hồi của tôi",
+      description:
+        "Cần đăng nhập. Phản hồi của người khác → 404 cùng câu như không tồn tại (BR18). " +
+        "Có `admin_reply`, `replied_at` khi Admin đã trả lời.",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: "id",
+          in: "path",
+          required: true,
+          description: "Mã phản hồi (số nguyên dương).",
+          schema: { type: "integer", format: "int64", minimum: 1 },
+          example: 1,
+        },
+      ],
+      responses: {
+        "200": {
+          description: "Phản hồi",
+          content: { "application/json": { schema: taoDuLieu(schema("Feedback")) } },
+        },
+        "400": moTaLoi("id không phải số nguyên dương", "VALIDATION_ERROR", "Mã phản hồi không hợp lệ"),
+        "401": loi(401),
+        "403": taiKhoanBiKhoa,
+        "404": moTaLoi("Không có, hoặc là phản hồi của người khác", "NOT_FOUND", "Không tìm thấy phản hồi"),
         "500": loi(500),
       },
     },
