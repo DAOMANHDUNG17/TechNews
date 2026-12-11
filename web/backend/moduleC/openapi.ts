@@ -543,4 +543,136 @@ export const duongDanModuleC: MoTaDuongDan = {
       },
     },
   },
+  // W22-BE (C06) — backend/moduleC/quan-ly-tai-khoan/api.ts → layDanhSachTaiKhoan
+  "/api/admin/users": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layDanhSachTaiKhoan",
+      summary: "Admin: danh sách tài khoản",
+      description:
+        "Chỉ Admin (BR17). Mới tạo trước (`created_at` giảm, trùng thì `id` giảm). `q` tìm trong email hoặc họ tên " +
+        "(không phân biệt hoa/thường, tối đa 100 ký tự). Lọc `q`, `role`, `status` kết hợp được. " +
+        "`page` quá số trang → `data: []`, `total` vẫn đúng theo bộ lọc.",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: "q",
+          in: "query",
+          required: false,
+          description: "Từ khóa tìm trong email hoặc họ tên. Bỏ trống = không lọc.",
+          schema: { type: "string", maxLength: 100 },
+          example: "sv",
+        },
+        {
+          name: "role",
+          in: "query",
+          required: false,
+          description: "Lọc theo vai trò: student (Sinh viên), admin (Quản trị). Bỏ trống = tất cả.",
+          schema: { type: "string", enum: ["student", "admin"] },
+        },
+        {
+          name: "status",
+          in: "query",
+          required: false,
+          description: "Lọc theo trạng thái: active (Đang hoạt động), locked (Đã khóa). Bỏ trống = tất cả.",
+          schema: { type: "string", enum: ["active", "locked"] },
+        },
+        { $ref: "#/components/parameters/page" },
+        { $ref: "#/components/parameters/limit" },
+      ],
+      responses: {
+        "200": {
+          description: "Tài khoản",
+          content: { "application/json": { schema: taoDanhSach(schema("Profile")) } },
+        },
+        "400": {
+          description: "q / role / status / page / limit sai",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                vaiTroSai: { summary: "role không hợp lệ", value: { error: { code: "VALIDATION_ERROR", message: "Vai trò chỉ nhận student hoặc admin" } } },
+                trangThaiSai: {
+                  summary: "status không hợp lệ",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Trạng thái chỉ nhận active hoặc locked" } },
+                },
+                tuKhoaDai: { summary: "q quá 100 ký tự", value: { error: { code: "VALIDATION_ERROR", message: "Từ khóa tìm kiếm tối đa 100 ký tự" } } },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "500": loi(500),
+      },
+    },
+  },
+
+  // W22-BE (C06) — backend/moduleC/quan-ly-tai-khoan/api.ts → doiTrangThaiTaiKhoanAdmin
+  "/api/admin/users/{id}/status": {
+    patch: {
+      tags: [TAG_MODULE_C],
+      operationId: "doiTrangThaiTaiKhoanAdmin",
+      summary: "Admin: khóa / mở khóa tài khoản",
+      description:
+        "Chỉ Admin. Chỉ đọc `status`; `role`, `email`, `full_name`… gửi kèm bị bỏ qua — không có API đổi vai trò (BR11). " +
+        "Khóa chỉ đổi trạng thái, không xóa dữ liệu cũ (bài đã lưu, phản hồi — BR12). Tài khoản bị khóa bị chặn ngay ở " +
+        "request kế tiếp (403 `ACCOUNT_LOCKED`), kể cả đăng nhập và làm mới token. Khóa được cả Admin khác, " +
+        "nhưng không tự khóa được chính mình (409). `status` trùng trạng thái hiện tại → 200, không đổi gì.",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: "id",
+          in: "path",
+          required: true,
+          description: "Mã tài khoản (UUID).",
+          schema: { type: "string", format: "uuid" },
+          example: "00000000-0000-0000-0000-000000000000",
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["status"],
+              properties: { status: { type: "string", enum: ["active", "locked"] } },
+            },
+            examples: {
+              khoa: { summary: "Khóa tài khoản", value: { status: "locked" } },
+              moKhoa: { summary: "Mở khóa tài khoản", value: { status: "active" } },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Tài khoản sau khi đổi",
+          content: { "application/json": { schema: taoDuLieu(schema("Profile")) } },
+        },
+        "400": {
+          description: "id / body sai",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                maSai: { summary: "id không phải UUID", value: { error: { code: "VALIDATION_ERROR", message: "Mã tài khoản không hợp lệ" } } },
+                body: { summary: "Body không phải JSON object", value: { error: { code: "VALIDATION_ERROR", message: "Dữ liệu gửi lên không hợp lệ" } } },
+                trangThaiSai: {
+                  summary: "status thiếu hoặc sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Trạng thái chỉ nhận active hoặc locked" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": moTaLoi("Không có tài khoản này", "NOT_FOUND", "Không tìm thấy tài khoản"),
+        "409": moTaLoi("Admin tự khóa chính mình", "INVALID_STATE", "Không thể tự khóa tài khoản của chính mình"),
+        "500": loi(500),
+      },
+    },
+  },
 };
