@@ -3,7 +3,7 @@
 // Trang soạn bài mới (/admin/bai-viet/moi) và sửa bài (/admin/bai-viet/[id]) — B04, B05, W16.
 //   Không có id → "Viết bài mới": Lưu nháp = POST /api/admin/articles → chuyển sang /admin/bai-viet/<id mới>.
 //   Có id       → "Sửa bài viết": GET /api/admin/articles/<id> đổ vào form; Lưu = PATCH gửi đủ 8 ô.
-// Đổi trạng thái (Xuất bản / Ẩn / Đưa về nháp) là W17-FE, không làm ở đây.
+// Đổi trạng thái (Xuất bản / Ẩn / Hiện lại / Đưa về nháp): NutTrangThai.tsx (W17-FE), chỉ hiện ở trang Sửa.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -14,6 +14,7 @@ import { hienNgayGio, NHAN_TRANG_THAI_BAI } from "@/frontend/shared/dinh-dang";
 import type { AdminArticle, Category } from "@/shared/kieu-du-lieu";
 import FormBaiViet, { FORM_TRONG, type DuLieuFormBai } from "@/frontend/moduleB/soan-bai/FormBaiViet";
 import XemTruocBai from "@/frontend/moduleB/soan-bai/XemTruocBai";
+import NutTrangThai, { TEN_O_THEO_NHAN } from "@/frontend/moduleB/soan-bai/NutTrangThai";
 import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
 
 const DUONG_DAN_BANG_BAI = "/admin/bai-viet";
@@ -170,6 +171,19 @@ export default function TrangSoanBai({ id }: Props) {
     setDaDoi(vanTay(form.getFieldsValue(true)) !== banDaLuu.current);
   }, [form]);
 
+  /** Đổi trạng thái xong: chỉ thay bài (Tag, ngày giờ, nút); không đụng chữ trong form, không bật "chưa lưu". */
+  function capNhatTrangThai(baiMoi: AdminArticle) {
+    setTaiBai({ loai: "xong", bai: baiMoi });
+  }
+
+  /** Xuất bản bị 400 thiếu trường: tô đỏ đúng các ô thiếu rồi cuộn tới ô đầu tiên. Gõ vào ô → lỗi tự mất. */
+  function danhDauOThieu(cacNhan: string[]) {
+    const cacO = cacNhan.map((nhan) => TEN_O_THEO_NHAN[nhan]).filter((ten) => ten !== undefined);
+    if (cacO.length === 0) return;
+    form.setFields(cacO.map((ten) => ({ name: ten, errors: ["Cần có để xuất bản"] })));
+    form.scrollToField(cacO[0], { block: "center" });
+  }
+
   function veBangBai() {
     // Có lịch sử → Back để bảng W10 giữ đúng bộ lọc + trang trên URL; mở thẳng tab mới → về bảng
     if (window.history.length > 1) router.back();
@@ -275,7 +289,15 @@ export default function TrangSoanBai({ id }: Props) {
             <Button icon={<EyeOutlined />} onClick={() => setBaiXem({ ...FORM_TRONG, ...form.getFieldsValue(true) })}>
               Xem trước
             </Button>
-            {/* W17-FE: NutTrangThai */}
+            {bai && (
+              <NutTrangThai
+                bai={bai}
+                daDoi={daDoi}
+                onDaDoi={capNhatTrangThai}
+                onThieuTruong={danhDauOThieu}
+                thongBao={thongBao}
+              />
+            )}
             <Button type="primary" icon={<SaveOutlined />} loading={dangLuu} onClick={() => form.submit()}>
               {laNhap ? "Lưu nháp" : "Lưu"}
             </Button>
