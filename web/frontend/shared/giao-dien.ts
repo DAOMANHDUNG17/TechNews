@@ -20,7 +20,16 @@ export const MAU = {
   nguyHiem: "#D4380D",
   /** Chữ xám đậm trên nền trắng (nút thu gọn menu). */
   chuXamDam: "rgba(0, 0, 0, 0.65)",
+  /** Viền rất nhạt: header, menu trái (W-UI2). */
+  vien: "#EFE7EA",
+  /** Chữ nhãn nhóm menu (TỔNG QUAN, NỘI DUNG...). */
+  chuNhom: "#A59BA0",
+  /** Sọc chéo trang trí trên thẻ chào (màu chính, mờ ~13%). */
+  socTrangTri: "rgba(157, 59, 86, 0.13)",
 } as const;
+
+/** Bóng nhẹ của thẻ trắng (kiểu S-Link, W-UI2). */
+export const BONG_THE = "0 1px 2px rgba(60,20,35,0.04), 0 4px 16px rgba(60,20,35,0.06)";
 
 export const THEME_TECHNEWS: ThemeConfig = {
   token: {
@@ -29,6 +38,7 @@ export const THEME_TECHNEWS: ThemeConfig = {
     colorError: MAU.nguyHiem,
     colorBgLayout: MAU.nenTrang,
     borderRadius: 8,
+    borderRadiusLG: 14,
   },
   components: {
     Layout: {
@@ -47,6 +57,18 @@ export const THEME_TECHNEWS: ThemeConfig = {
       itemSelectedColor: MAU.chinh,
       itemHoverBg: MAU.chinhRatNhat,
       itemActiveBg: MAU.chinhNhat,
+      itemHeight: 46,
+      itemBorderRadius: 10,
+      iconSize: 17,
+      fontSize: 15,
+      groupTitleColor: MAU.chuNhom,
+    },
+    Card: {
+      boxShadowTertiary: BONG_THE,
+    },
+    Table: {
+      headerBg: MAU.chinhRatNhat,
+      headerSplitColor: "transparent",
     },
   },
 };

@@ -3,10 +3,12 @@
 // Trang /admin — Bảng điều khiển (A04, A09 — W12): trang đầu tiên Admin thấy sau khi đăng nhập.
 // Số liệu từ GET /api/admin/stats (W11). Mỗi thẻ / tên danh mục là link sang trang chi tiết đã lọc sẵn
 // (chỉ bằng URL, không import code module khác). Không thêm thư viện biểu đồ.
+// Khung W-UI2 (kiểu S-Link): hàng 1 = thẻ chào + thẻ Thông báo (phản hồi Mới); hàng 2 = 6 thẻ số liệu nhỏ;
+// hàng 3 = bảng số bài theo danh mục. Dũng chốt: bỏ mọi tỉ lệ %.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Alert, Button, Card, Col, Flex, message, Progress, Row, Skeleton, Table, Typography, theme } from "antd";
+import { Alert, Button, Card, Col, Flex, message, Row, Skeleton, Table, Typography, theme } from "antd";
 import type { TableColumnsType } from "antd";
 import {
   AppstoreOutlined,
@@ -19,7 +21,9 @@ import {
 } from "@ant-design/icons";
 import { goiApi, LoiApi } from "@/frontend/shared/goi-api";
 import { useNguoiDungAdmin } from "@/frontend/shared/BaoVeAdmin";
-import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
+import { DauMuc } from "@/frontend/shared/TieuDeTrang";
+import { KhoiThongBao, usePhanHoiMoi } from "@/frontend/shared/ThongBaoPhanHoi";
+import { MAU } from "@/frontend/shared/giao-dien";
 import type { AdminStats } from "@/shared/kieu-du-lieu";
 import TheThongKe from "@/frontend/moduleA/thong-ke/TheThongKe";
 
@@ -27,16 +31,11 @@ type DongDanhMuc = AdminStats["articles_by_category"][number];
 
 const LOI_MAC_DINH = "Không tải được số liệu thống kê. Kiểm tra kết nối rồi thử lại.";
 
-/** Lưới thẻ: màn rộng 3 / hàng, vừa 2, hẹp 1. */
-const COT_THE = { xs: 24, sm: 12, xl: 8 } as const;
+/** Lưới thẻ nhỏ: ≥1200px cả 6 trên 1 hàng, vừa 3, hẹp 2. */
+const COT_THE = { xs: 12, md: 8, xl: 4 } as const;
 
 function cauLoi(loi: unknown): string {
   return loi instanceof LoiApi ? loi.message : LOI_MAC_DINH;
-}
-
-/** Phần trăm làm tròn; tổng = 0 → null (không hiện %). */
-function tiLe(so: number, tong: number): number | null {
-  return tong > 0 ? Math.round((so / tong) * 100) : null;
 }
 
 /** Giờ:phút:giây hôm nay — để thấy đổi ngay sau khi bấm Làm mới. */
@@ -55,6 +54,8 @@ export default function TrangThongKe() {
   const [loi, setLoi] = useState<string | null>(null);
   const [dangTai, setDangTai] = useState(true);
   const daTaiLanDau = useRef(false);
+  const phanHoiMoi = usePhanHoiMoi();
+  const taiThongBao = phanHoiMoi.taiLai;
 
   /** Đã từng tải được số liệu chưa (đọc trong callback, không cần làm deps). */
   const coSoLieu = useRef(false);
@@ -82,20 +83,68 @@ export default function TrangThongKe() {
     if (daTaiLanDau.current) return;
     daTaiLanDau.current = true;
     void taiSoLieu();
-  }, [taiSoLieu]);
+    taiThongBao();
+  }, [taiSoLieu, taiThongBao]);
 
+  /** Làm mới: tải lại cả số liệu và khối Thông báo. */
   function lamMoi() {
     setDangTai(true);
     void taiSoLieu();
+    taiThongBao();
   }
 
   const tenAdmin = admin?.full_name?.trim() || admin?.email || "Admin";
-  const moTa = `Xin chào, ${tenAdmin}${capNhatLuc ? ` · Số liệu cập nhật lúc ${gioHienTai(capNhatLuc)}` : ""}`;
 
-  const dauTrang = (
-    <TieuDeTrang
-      tieuDe="Bảng điều khiển"
-      moTa={moTa}
+  // Hàng 1: thẻ chào gọn + thẻ Thông báo (cao bằng nhau)
+  const hangChao = (
+    <Row gutter={[20, 20]} style={{ marginBottom: 24 }}>
+      <Col xs={24} lg={14}>
+        <Card
+          variant="borderless"
+          style={{
+            height: "100%",
+            overflow: "hidden",
+            background: `linear-gradient(120deg, ${MAU.chinhNhat} 0%, ${MAU.chinhRatNhat} 55%, ${MAU.trang} 100%)`,
+          }}
+          styles={{ body: { padding: "22px 26px", position: "relative", height: "100%" } }}
+        >
+          {/* Sọc chéo trang trí ở góc trái */}
+          <div
+            aria-hidden
+            style={{
+              position: "absolute",
+              inset: "0 auto 0 0",
+              width: 150,
+              background: `repeating-linear-gradient(135deg, ${MAU.socTrangTri} 0 2px, transparent 2px 11px)`,
+              maskImage: "linear-gradient(90deg, black 0%, transparent 100%)",
+              WebkitMaskImage: "linear-gradient(90deg, black 0%, transparent 100%)",
+              pointerEvents: "none",
+            }}
+          />
+          <Flex vertical gap={4} style={{ position: "relative" }}>
+            <Typography.Text style={{ fontSize: 24, fontWeight: 700, color: token.colorPrimary, lineHeight: 1.3 }}>
+              Xin chào, {tenAdmin}
+            </Typography.Text>
+            <Typography.Title level={1} style={{ margin: 0, fontSize: 16, fontWeight: 600, color: token.colorPrimary }}>
+              Bảng điều khiển
+            </Typography.Title>
+            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+              {capNhatLuc ? `Số liệu cập nhật lúc ${gioHienTai(capNhatLuc)}` : "Đang tải số liệu…"}
+            </Typography.Text>
+          </Flex>
+        </Card>
+      </Col>
+      <Col xs={24} lg={10}>
+        <Card variant="borderless" style={{ height: "100%" }} styles={{ body: { padding: "16px 20px", height: "100%" } }}>
+          <KhoiThongBao phanHoiMoi={phanHoiMoi} />
+        </Card>
+      </Col>
+    </Row>
+  );
+
+  const dauSoLieu = (
+    <DauMuc
+      tieuDe="Số liệu"
       hanhDong={
         <Button icon={<ReloadOutlined />} onClick={lamMoi} loading={dangTai}>
           Làm mới
@@ -109,7 +158,8 @@ export default function TrangThongKe() {
     return (
       <>
         {contextHolder}
-        {dauTrang}
+        {hangChao}
+        {dauSoLieu}
         {loi && !dangTai ? (
           <Alert
             type="error"
@@ -129,112 +179,68 @@ export default function TrangThongKe() {
     );
   }
 
-  const tong = thongKe.total_articles;
-  const phanTram = (so: number) => {
-    const pt = tiLe(so, tong);
-    return pt === null ? undefined : `${pt}% tổng số bài`;
-  };
-  const conPhanHoi = thongKe.open_feedback > 0;
-
   const cotDanhMuc: TableColumnsType<DongDanhMuc> = [
     {
       title: "Danh mục",
       dataIndex: "category_name",
       render: (ten: string, dong) => <Link href={`/admin/bai-viet?category_id=${dong.category_id}`}>{ten}</Link>,
     },
-    { title: "Số bài", dataIndex: "count", width: 100, align: "right" },
     {
-      title: "Tỉ lệ",
-      key: "ti-le",
-      width: "45%",
-      render: (_, dong) => (
-        <Progress
-          percent={tiLe(dong.count, tong) ?? 0}
-          size="small"
-          format={(pt) => <span style={{ fontSize: 12 }}>{pt}%</span>}
-        />
-      ),
+      title: "Số bài",
+      dataIndex: "count",
+      width: 120,
+      align: "right",
+      render: (so: number) => <Typography.Text strong>{so}</Typography.Text>,
     },
   ];
 
   return (
     <>
       {contextHolder}
-      {dauTrang}
-      <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
+      {hangChao}
+      {dauSoLieu}
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col {...COT_THE}>
-          <TheThongKe
-            nhan="Tổng bài viết"
-            giaTri={tong}
-            icon={<FileTextOutlined />}
-            mauNhan={token.colorPrimary}
-            nenNhat={token.colorPrimaryBg}
-            href="/admin/bai-viet"
-            dongPhu="Mọi trạng thái"
-          />
+          <TheThongKe nhan="Tổng bài viết" giaTri={thongKe.total_articles} icon={<FileTextOutlined />} href="/admin/bai-viet" />
         </Col>
         <Col {...COT_THE}>
           <TheThongKe
             nhan="Đã xuất bản"
             giaTri={thongKe.published_articles}
             icon={<CheckCircleOutlined />}
-            mauNhan={token.colorSuccess}
-            nenNhat={token.colorSuccessBg}
             href="/admin/bai-viet?status=published"
-            dongPhu={phanTram(thongKe.published_articles)}
           />
         </Col>
         <Col {...COT_THE}>
-          <TheThongKe
-            nhan="Bản nháp"
-            giaTri={thongKe.draft_articles}
-            icon={<EditOutlined />}
-            mauNhan={token.colorTextSecondary}
-            nenNhat={token.colorFillSecondary}
-            href="/admin/bai-viet?status=draft"
-            dongPhu={phanTram(thongKe.draft_articles)}
-          />
+          <TheThongKe nhan="Bản nháp" giaTri={thongKe.draft_articles} icon={<EditOutlined />} href="/admin/bai-viet?status=draft" />
         </Col>
         <Col {...COT_THE}>
           <TheThongKe
             nhan="Đã ẩn"
             giaTri={thongKe.hidden_articles}
             icon={<EyeInvisibleOutlined />}
-            mauNhan={token.colorWarning}
-            nenNhat={token.colorWarningBg}
             href="/admin/bai-viet?status=hidden"
-            dongPhu={phanTram(thongKe.hidden_articles)}
           />
         </Col>
         <Col {...COT_THE}>
-          <TheThongKe
-            nhan="Danh mục"
-            giaTri={thongKe.total_categories}
-            icon={<AppstoreOutlined />}
-            mauNhan={token.colorInfo}
-            nenNhat={token.colorInfoBg}
-            href="/admin/danh-muc"
-            dongPhu="Gồm cả danh mục đang ẩn"
-          />
+          <TheThongKe nhan="Danh mục" giaTri={thongKe.total_categories} icon={<AppstoreOutlined />} href="/admin/danh-muc" />
         </Col>
         <Col {...COT_THE}>
           <TheThongKe
             nhan="Phản hồi chưa xử lý"
             giaTri={thongKe.open_feedback}
             icon={<MessageOutlined />}
-            mauNhan={conPhanHoi ? token.colorWarning : token.colorTextSecondary}
-            nenNhat={conPhanHoi ? token.colorWarningBg : token.colorFillSecondary}
             href="/admin/phan-hoi?status=new"
-            nhanManh={conPhanHoi}
-            dongPhu={conPhanHoi ? "Gồm Mới và Đang xử lý · Xem phản hồi mới →" : "Không có phản hồi cần xử lý"}
+            goiY="Gồm Mới và Đang xử lý"
           />
         </Col>
       </Row>
 
-      <Card title="Số bài theo danh mục">
+      <DauMuc tieuDe="Số bài theo danh mục" soLuong={thongKe.articles_by_category.length} />
+      <Card variant="borderless" styles={{ body: { padding: 8 } }}>
         <Table<DongDanhMuc>
           rowKey="category_id"
-          size="small"
+          size="middle"
           pagination={false}
           dataSource={thongKe.articles_by_category}
           columns={cotDanhMuc}
@@ -247,7 +253,6 @@ export default function TrangThongKe() {
               <Table.Summary.Cell index={1} align="right">
                 <Typography.Text strong>{dong.reduce((t, d) => t + d.count, 0)}</Typography.Text>
               </Table.Summary.Cell>
-              <Table.Summary.Cell index={2} />
             </Table.Summary.Row>
           )}
         />
@@ -256,23 +261,24 @@ export default function TrangThongKe() {
   );
 }
 
-/** Skeleton cùng bố cục trang (6 thẻ + bảng) — lần tải đầu không nháy số 0. */
+/** Skeleton cùng bố cục (6 thẻ nhỏ + bảng) — lần tải đầu không nháy số 0. */
 function KhungDangTai() {
   return (
     <div aria-busy="true">
-      <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         {Array.from({ length: 6 }, (_, i) => (
           <Col key={i} {...COT_THE}>
-            <Card styles={{ body: { padding: 20 } }}>
-              <Flex gap={16} align="center">
-                <Skeleton.Avatar active size={48} />
-                <Skeleton active title={false} paragraph={{ rows: 2, width: ["60%", "40%"] }} style={{ flex: 1 }} />
+            <Card variant="borderless" styles={{ body: { padding: "14px 16px" } }}>
+              <Flex gap={12} align="center">
+                <Skeleton.Avatar active shape="square" size={40} />
+                <Skeleton active title={false} paragraph={{ rows: 2, width: ["80%", "40%"] }} style={{ flex: 1 }} />
               </Flex>
             </Card>
           </Col>
         ))}
       </Row>
-      <Card title="Số bài theo danh mục">
+      <DauMuc tieuDe="Số bài theo danh mục" />
+      <Card variant="borderless">
         <Skeleton active title={false} paragraph={{ rows: 7 }} />
       </Card>
     </div>

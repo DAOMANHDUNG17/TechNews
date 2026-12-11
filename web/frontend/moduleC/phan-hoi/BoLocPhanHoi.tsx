@@ -3,7 +3,7 @@
 // Thanh lọc của trang phản hồi (C05, W21-FE). Không tự gọi API: chỉ báo bộ lọc mới cho trang (onDoi),
 // trang ghi lên URL rồi tải lại bảng.
 
-import { Button, Flex, Select, theme } from "antd";
+import { Button, Flex, Select } from "antd";
 import { ClearOutlined } from "@ant-design/icons";
 import { NHAN_LOAI_PHAN_HOI, NHAN_TRANG_THAI_PHAN_HOI } from "@/frontend/shared/dinh-dang";
 import type { LoaiPhanHoi, TrangThaiPhanHoi } from "@/shared/kieu-du-lieu";
@@ -38,13 +38,12 @@ type Props = {
 };
 
 export default function BoLocPhanHoi({ giaTri, onDoi }: Props) {
-  const { token } = theme.useToken();
   return (
     <Flex
       wrap
       gap={8}
       align="center"
-      style={{ marginBottom: 16, padding: 12, background: token.colorFillQuaternary, borderRadius: token.borderRadiusLG }}
+      style={{ padding: "16px 20px" }}
     >
       <Select<string>
         aria-label="Trạng thái"

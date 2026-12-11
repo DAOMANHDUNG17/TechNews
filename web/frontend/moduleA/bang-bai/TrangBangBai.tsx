@@ -7,7 +7,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Button, message, Spin, Table, Tag, Tooltip, Typography } from "antd";
+import { Button, Card, message, Spin, Table, Tag, Tooltip, Typography } from "antd";
 import type { TableColumnsType } from "antd";
 import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { goiApi, goiApiDanhSach, LoiApi } from "@/frontend/shared/goi-api";
@@ -164,6 +164,7 @@ function NoiDungBangBai() {
       {contextHolder}
       <TieuDeTrang
         tieuDe="Quản lý bài viết"
+        soLuong={ketQua?.tong}
         moTa="Tìm, lọc và mở bài để sửa"
         hanhDong={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => router.push("/admin/bai-viet/moi")}>
@@ -171,33 +172,37 @@ function NoiDungBangBai() {
           </Button>
         }
       />
-      <BoLocBai
-        giaTri={boLoc}
-        danhMuc={danhMuc}
-        onDoi={(moi) => doiUrl({ q: moi.q, category_id: moi.category_id, status: moi.status }, false)}
-      />
-      <Table<AdminArticle>
-        rowKey="id"
-        size="middle"
-        loading={dangTai}
-        dataSource={ketQua?.danhSach ?? []}
-        columns={COT}
-        locale={{ emptyText: "Không có bài viết phù hợp" }}
-        scroll={{ x: 900 }}
-        pagination={{
-          current: trang,
-          pageSize: soDong,
-          total: ketQua?.tong ?? 0,
-          showSizeChanger: true,
-          pageSizeOptions: [10, 20, 50],
-          showTotal: (tong) => `${tong} bài`,
-        }}
-        onChange={(phanTrang) => {
-          const soDongMoi = phanTrang.pageSize ?? soDong;
-          // Đổi số dòng → về trang 1; đổi trang → giữ số dòng. Bộ lọc luôn giữ nguyên.
-          doiUrl({ page: soDongMoi === soDong ? (phanTrang.current ?? 1) : 1, limit: soDongMoi }, true);
-        }}
-      />
+      <Card variant="borderless" style={{ marginBottom: 20 }} styles={{ body: { padding: 0 } }}>
+        <BoLocBai
+          giaTri={boLoc}
+          danhMuc={danhMuc}
+          onDoi={(moi) => doiUrl({ q: moi.q, category_id: moi.category_id, status: moi.status }, false)}
+        />
+      </Card>
+      <Card variant="borderless" styles={{ body: { padding: 8 } }}>
+        <Table<AdminArticle>
+          rowKey="id"
+          size="middle"
+          loading={dangTai}
+          dataSource={ketQua?.danhSach ?? []}
+          columns={COT}
+          locale={{ emptyText: "Không có bài viết phù hợp" }}
+          scroll={{ x: 900 }}
+          pagination={{
+            current: trang,
+            pageSize: soDong,
+            total: ketQua?.tong ?? 0,
+            showSizeChanger: true,
+            pageSizeOptions: [10, 20, 50],
+            showTotal: (tong) => `${tong} bài`,
+          }}
+          onChange={(phanTrang) => {
+            const soDongMoi = phanTrang.pageSize ?? soDong;
+            // Đổi số dòng → về trang 1; đổi trang → giữ số dòng. Bộ lọc luôn giữ nguyên.
+            doiUrl({ page: soDongMoi === soDong ? (phanTrang.current ?? 1) : 1, limit: soDongMoi }, true);
+          }}
+        />
+      </Card>
     </>
   );
 }

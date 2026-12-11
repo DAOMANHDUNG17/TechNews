@@ -58,15 +58,20 @@ Tông **mận dịu – trắng**. Màu khai báo **1 chỗ** trong `giao-dien.t
 | File | Tên | Làm gì |
 |---|---|---|
 | `giao-dien.ts` | `MAU` | Bảng màu: `chinh` (mận `#9D3B56`), `chinhNhat`, `nenTrang`, `nguyHiem` (đỏ cam `#D4380D`)... |
+| | `BONG_THE` | Bóng nhẹ của thẻ trắng (gắn vào `Card` qua theme) |
 | | `THEME_TECHNEWS` | Theme Ant Design: `colorPrimary`/`colorLink` mận, `colorError` đỏ cam, nền xám hồng; menu trái và header trắng |
 | `TieuDeTrang.tsx` | `TieuDeTrang` (mặc định) | Đầu trang chung: `tieuDe`, `moTa?` (1 dòng xám), `phuTieuDe?` (Tag trạng thái, "• Chưa lưu"), `hanhDong?` (nút bên phải, tự xuống dòng khi màn hẹp) |
 | | `LogoTechNews` | Logo icon + "TechNews" 2 tông ("Tech" màu chữ thường, "**News**" màu chính); `chiIcon` khi menu thu gọn |
-| `KhungAdmin.tsx` | `KhungAdmin` | Menu trái trắng, header có breadcrumb + avatar, **tự bọc nội dung trang trong khối trắng bo góc** (trang không cần tự bọc) |
+| | `DauMuc` | Tiêu đề 1 khối trong trang (18px) + `soLuong?` + `hanhDong?`; đặt **ngoài** thẻ, phía trên (W-UI2) |
+| `KhungAdmin.tsx` | `KhungAdmin` | Header trắng ngang hết màn (logo · chuông · Admin · Đăng xuất), menu trái chia nhóm (Tổng quan / Nội dung / Người dùng) có nút tròn thu gọn, breadcrumb ở đầu vùng nội dung. **Không** bọc trang trong khối trắng: trang tự chia khối bằng `Card` (W-UI2) |
+| `ThongBaoPhanHoi.tsx` | `usePhanHoiMoi`, `ChuongThongBao`, `KhoiThongBao`, `DongThongBao` | Thông báo = phản hồi trạng thái "Mới" (đọc `GET /api/admin/feedback?status=new&limit=5`). Chuông trên header (tải lại khi đổi trang / mở Popover, không polling); khối Thông báo trên trang Thống kê |
 
 Quy tắc cho trang mới:
 - **Không** tự ghi mã màu (`#...`). Cần màu thì `const { token } = theme.useToken();` (vd. `token.colorPrimary`, `token.colorFillQuaternary`) hoặc `MAU` nếu thật cần. Không viết CSS đè class `.ant-*`.
 - Nút nguy hiểm (Xóa, Ẩn) dùng `danger` → tự ra đỏ cam, khác màu chính.
-- Đầu mỗi trang dùng `TieuDeTrang`; nội dung chia khối bằng `Card` (form dài chia 2 cột bằng `Row`/`Col`, như trang soạn bài).
+- Đầu mỗi trang dùng `TieuDeTrang` (có `soLuong?` = ô đếm cạnh tiêu đề), nằm thẳng trên nền xám.
+- Nội dung chia khối bằng `<Card variant="borderless">` (thẻ trắng bo 14px, bóng nhẹ tự có từ theme), cách nhau 20px. Tiêu đề khối dùng `DauMuc` đặt ngoài thẻ; thẻ nhỏ ở cột phải (như trang soạn bài) giữ `title` trong thẻ.
+- Trang danh sách: bộ lọc 1 thẻ, bảng 1 thẻ (`styles={{ body: { padding: 8 } }}`).
 - Màu Tag trạng thái giữ theo `NHAN_TRANG_THAI_BAI` (Nháp xám, Đã xuất bản xanh lá, Đã ẩn cam).
 
 ```tsx
