@@ -21,6 +21,36 @@ const thamSoMaDanhMuc = {
   example: 1,
 };
 
+/** Schema AdminStats (W11) — số liệu trang Thống kê. */
+const AdminStats = {
+  type: "object",
+  required: [
+    "total_articles", "published_articles", "draft_articles", "hidden_articles",
+    "total_categories", "open_feedback", "articles_by_category",
+  ],
+  properties: {
+    total_articles: { type: "integer", description: "Tổng số bài (mọi trạng thái)." },
+    published_articles: { type: "integer", description: "Bài đang công khai." },
+    draft_articles: { type: "integer", description: "Bài nháp." },
+    hidden_articles: { type: "integer", description: "Bài đã ẩn." },
+    total_categories: { type: "integer", description: "Tổng số danh mục (cả danh mục ẩn)." },
+    open_feedback: { type: "integer", description: "Phản hồi chưa xử lý xong (Mới + Đang xử lý)." },
+    articles_by_category: {
+      type: "array",
+      description: "Mọi danh mục (cả ẩn, cả 0 bài), sắp sort_order rồi name; count đếm mọi trạng thái bài.",
+      items: {
+        type: "object",
+        required: ["category_id", "category_name", "count"],
+        properties: {
+          category_id: { type: "integer", format: "int64" },
+          category_name: { type: "string" },
+          count: { type: "integer" },
+        },
+      },
+    },
+  },
+};
+
 const khongThayDanhMuc = moTaLoi("Không có danh mục này", "NOT_FOUND", "Không tìm thấy danh mục");
 
 export const duongDanModuleA: MoTaDuongDan = {
@@ -310,6 +340,46 @@ export const duongDanModuleA: MoTaDuongDan = {
           "VALIDATION_ERROR",
           "Trạng thái chỉ nhận draft, published hoặc hidden",
         ),
+        "401": loi(401),
+        "403": loi(403),
+        "500": loi(500),
+      },
+    },
+  },
+  // W11 (A09) — backend/moduleA/thong-ke/api.ts → layThongKe
+  "/api/admin/stats": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layThongKe",
+      summary: "Số liệu thống kê cho trang đầu Website Admin",
+      description:
+        "Chỉ Admin. 6 số tổng đọc từ view admin_stats; open_feedback = phản hồi chưa xử lý xong (new + in_progress). " +
+        "articles_by_category gồm mọi danh mục (cả danh mục ẩn và 0 bài), cùng thứ tự trang Danh mục; " +
+        "tổng count = total_articles. Mọi số đếm là số (integer). Không có tham số.",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Số liệu thống kê",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(AdminStats),
+              example: {
+                data: {
+                  total_articles: 9,
+                  published_articles: 7,
+                  draft_articles: 1,
+                  hidden_articles: 1,
+                  total_categories: 7,
+                  open_feedback: 1,
+                  articles_by_category: [
+                    { category_id: 1, category_name: "Trí tuệ nhân tạo", count: 2 },
+                    { category_id: 7, category_name: "Blockchain", count: 1 },
+                  ],
+                },
+              },
+            },
+          },
+        },
         "401": loi(401),
         "403": loi(403),
         "500": loi(500),

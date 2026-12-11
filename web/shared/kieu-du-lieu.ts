@@ -118,6 +118,19 @@ export type Feedback = {
   user_full_name?: string;
 };
 
+/** Số liệu trang Thống kê của Website Admin (GET /api/admin/stats). Mọi số đếm là number. */
+export type AdminStats = {
+  total_articles: number;
+  published_articles: number;
+  draft_articles: number;
+  hidden_articles: number;
+  total_categories: number;
+  /** Phản hồi chưa xử lý xong: new + in_progress. */
+  open_feedback: number;
+  /** Mọi danh mục (cả ẩn, cả 0 bài), thứ tự sort_order rồi name; count đếm mọi trạng thái bài. */
+  articles_by_category: { category_id: number; category_name: string; count: number }[];
+};
+
 // ===== Khung phản hồi của API =====
 export type PhanTrangMeta = { page: number; limit: number; total: number };
 
