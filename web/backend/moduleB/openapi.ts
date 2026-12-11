@@ -200,6 +200,85 @@ export const duongDanModuleB: MoTaDuongDan = {
       },
     },
   },
+
+  // W17-BE (B06) — backend/moduleB/trang-thai-bai/api.ts → doiTrangThaiBaiAdmin
+  "/api/admin/articles/{id}/status": {
+    post: {
+      tags: [TAG_MODULE_B],
+      operationId: "doiTrangThaiBaiAdmin",
+      summary: "Xuất bản / Ẩn / Hiện lại / Đưa về nháp (Admin)",
+      description:
+        "Chỉ Admin. Luồng hợp lệ (BR02): `draft → published`, `published → hidden`, `hidden → published`, " +
+        "`hidden → draft`; không có xóa bài. Xuất bản cần đủ Mô tả ngắn, Nội dung giới thiệu, Tên nguồn, Link nguồn " +
+        "và danh mục đang hiển thị (BR03). `published_at` ghi ở lần xuất bản đầu tiên và giữ nguyên khi ẩn rồi hiện lại " +
+        "hoặc đưa về nháp rồi xuất bản lại (BR04). `updated_by` lấy từ token (BR18). Trường khác `status` trong body bị bỏ qua.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBai],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["status"],
+              properties: { status: { type: "string", enum: ["draft", "published", "hidden"] } },
+            },
+            example: { status: "published" },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Bài với trạng thái mới (published_at do máy chủ đặt/giữ)",
+          content: { "application/json": { schema: taoDuLieu(schema("AdminArticle")) } },
+        },
+        "400": {
+          description: "Mã bài / body / status sai, hoặc thiếu trường khi xuất bản (nêu nhãn ô thiếu theo thứ tự)",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                trangThaiSai: {
+                  summary: "status không hợp lệ",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Trạng thái chỉ nhận draft, published hoặc hidden" } },
+                },
+                thieuTruong: {
+                  summary: "Thiếu trường để xuất bản",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Chưa đủ thông tin để xuất bản: Tên nguồn, Link nguồn" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loi(403),
+        "404": moTaLoi("Không có bài với mã này", "NOT_FOUND", "Không tìm thấy bài viết"),
+        "409": {
+          description: "Trùng trạng thái hiện tại, sai luồng BR02, hoặc danh mục đang ẩn khi xuất bản",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                trungTrangThai: {
+                  summary: "Đã ở trạng thái này",
+                  value: { error: { code: "INVALID_STATE", message: "Bài đã ở trạng thái Đã xuất bản" } },
+                },
+                saiLuong: {
+                  summary: "Sai luồng BR02",
+                  value: { error: { code: "INVALID_STATE", message: "Không thể chuyển từ Nháp sang Đã ẩn" } },
+                },
+                danhMucAn: {
+                  summary: "Danh mục đang ẩn (câu của trigger)",
+                  value: { error: { code: "INVALID_STATE", message: "Không xuất bản được: danh mục đang bị ẩn (BR03)" } },
+                },
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
 };
 
 /* ===== VÍ DỤ MẪU (chép vào duongDanModuleB khi đã có code API thật) =====
