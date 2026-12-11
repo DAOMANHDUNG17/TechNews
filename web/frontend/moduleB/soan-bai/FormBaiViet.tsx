@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { Card, Col, Flex, Form, Image, Input, Row, Select, Typography, theme, type FormInstance } from "antd";
 import type { Category } from "@/shared/kieu-du-lieu";
 import { MAU } from "@/frontend/shared/giao-dien";
+import { DauMuc } from "@/frontend/shared/TieuDeTrang";
 
 /** Giá trị trong form: ô chữ luôn là chuỗi (có thể rỗng), danh mục là số hoặc chưa chọn. */
 export type DuLieuFormBai = {
@@ -137,7 +138,9 @@ export default function FormBaiViet({
     >
       <Row gutter={[20, 20]}>
         <Col xs={24} lg={16}>
-          <Card title="Nội dung bài">
+          {/* W-UI2: tiêu đề khối lớn đặt ngoài thẻ; các thẻ nhỏ cột phải giữ tiêu đề trong thẻ */}
+          <DauMuc tieuDe="Nội dung bài" />
+          <Card variant="borderless">
             <Form.Item label="Tiêu đề" name="title" required rules={[{ validator: kiemTraTieuDe }]}>
               <Input
                 size="large"
@@ -173,7 +176,7 @@ export default function FormBaiViet({
           <Flex vertical gap={20}>
             {khoiThongTin}
 
-            <Card title="Phân loại & ảnh">
+            <Card variant="borderless" title="Phân loại & ảnh">
               <Form.Item
                 label="Danh mục"
                 name="category_id"
@@ -211,7 +214,7 @@ export default function FormBaiViet({
               )}
             </Card>
 
-            <Card title="Nguồn">
+            <Card variant="borderless" title="Nguồn">
               <Form.Item label={nhanXuatBan("Tên nguồn")} name="source_name">
                 <Input placeholder="vd. Tạp chí ABC" />
               </Form.Item>

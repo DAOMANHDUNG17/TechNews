@@ -6,7 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Flex, Result, Spin } from "antd";
+import { Button, Card, Flex, Result, Spin } from "antd";
 import { goiApi, layToken, LoiApi, xoaToken } from "@/frontend/shared/goi-api";
 import type { Profile } from "@/shared/kieu-du-lieu";
 import { MAU } from "@/frontend/shared/giao-dien";
@@ -65,24 +65,33 @@ export default function BaoVeAdmin({ children }: { children: ReactNode }) {
   if (trangThai === "dang-kiem-tra") {
     // Chưa hiện nội dung Admin cho tới khi biết chắc là Admin (không "nháy" trang rồi mới đá ra)
     return (
-      <Flex vertical align="center" justify="center" gap={24} style={{ minHeight: "100vh", background: MAU.nenTrang }}>
-        <LogoTechNews coChu={22} />
-        <Spin size="large" />
+      <Flex align="center" justify="center" style={{ minHeight: "100vh", background: MAU.nenTrang, padding: 16 }}>
+        {/* Thẻ trắng không viền, bo 14, bóng nhẹ (theme Card — W-UI2) */}
+        <Card variant="borderless" styles={{ body: { padding: "36px 48px" } }}>
+          <Flex vertical align="center" gap={24}>
+            <LogoTechNews coChu={22} />
+            <Spin size="large" />
+          </Flex>
+        </Card>
       </Flex>
     );
   }
   if (trangThai === "loi-may-chu") {
     return (
-      <Result
-        status="error"
-        title="Không kết nối được máy chủ"
-        subTitle="Kiểm tra kết nối mạng hoặc máy chủ, rồi thử lại."
-        extra={
-          <Button type="primary" onClick={thuLai}>
-            Thử lại
-          </Button>
-        }
-      />
+      <Flex align="center" justify="center" style={{ minHeight: "100vh", background: MAU.nenTrang, padding: 16 }}>
+        <Card variant="borderless">
+          <Result
+            status="error"
+            title="Không kết nối được máy chủ"
+            subTitle="Kiểm tra kết nối mạng hoặc máy chủ, rồi thử lại."
+            extra={
+              <Button type="primary" onClick={thuLai}>
+                Thử lại
+              </Button>
+            }
+          />
+        </Card>
+      </Flex>
     );
   }
   return <NguoiDungAdminContext.Provider value={trangThai}>{children}</NguoiDungAdminContext.Provider>;

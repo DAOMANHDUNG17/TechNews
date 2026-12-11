@@ -7,7 +7,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Avatar, Button, Flex, message, Popconfirm, Spin, Table, Tag, Tooltip, Typography } from "antd";
+import { Avatar, Button, Card, Flex, message, Popconfirm, Spin, Table, Tag, Tooltip, Typography } from "antd";
 import type { TableColumnsType } from "antd";
 import { LockOutlined, ReloadOutlined, UnlockOutlined } from "@ant-design/icons";
 import { goiApi, goiApiDanhSach, LoiApi } from "@/frontend/shared/goi-api";
@@ -229,6 +229,7 @@ function NoiDungTrangTaiKhoan() {
       {contextHolder}
       <TieuDeTrang
         tieuDe="Quản lý tài khoản"
+        soLuong={ketQua?.tong}
         moTa="Xem tài khoản và khóa / mở khóa. Tài khoản bị khóa không đăng nhập được, dữ liệu cũ vẫn giữ."
         hanhDong={
           <Button icon={<ReloadOutlined />} onClick={taiLaiBang} loading={dangTai}>
@@ -236,32 +237,36 @@ function NoiDungTrangTaiKhoan() {
           </Button>
         }
       />
-      <BoLocTaiKhoan
-        giaTri={boLoc}
-        onDoi={(moi) => doiUrl({ q: moi.q, role: moi.role, status: moi.status }, false)}
-      />
-      <Table<Profile>
-        rowKey="id"
-        size="middle"
-        loading={dangTai}
-        dataSource={ketQua?.danhSach ?? []}
-        columns={cot}
-        locale={{ emptyText: "Không có tài khoản phù hợp" }}
-        scroll={{ x: 1000 }}
-        pagination={{
-          current: trang,
-          pageSize: soDong,
-          total: ketQua?.tong ?? 0,
-          showSizeChanger: true,
-          pageSizeOptions: [10, 20, 50],
-          showTotal: (tong) => `${tong} tài khoản`,
-        }}
-        onChange={(phanTrang) => {
-          const soDongMoi = phanTrang.pageSize ?? soDong;
-          // Đổi số dòng → về trang 1; đổi trang → giữ số dòng. Bộ lọc luôn giữ nguyên.
-          doiUrl({ page: soDongMoi === soDong ? (phanTrang.current ?? 1) : 1, limit: soDongMoi }, true);
-        }}
-      />
+      <Card variant="borderless" style={{ marginBottom: 20 }} styles={{ body: { padding: 0 } }}>
+        <BoLocTaiKhoan
+          giaTri={boLoc}
+          onDoi={(moi) => doiUrl({ q: moi.q, role: moi.role, status: moi.status }, false)}
+        />
+      </Card>
+      <Card variant="borderless" styles={{ body: { padding: 8 } }}>
+        <Table<Profile>
+          rowKey="id"
+          size="middle"
+          loading={dangTai}
+          dataSource={ketQua?.danhSach ?? []}
+          columns={cot}
+          locale={{ emptyText: "Không có tài khoản phù hợp" }}
+          scroll={{ x: 1000 }}
+          pagination={{
+            current: trang,
+            pageSize: soDong,
+            total: ketQua?.tong ?? 0,
+            showSizeChanger: true,
+            pageSizeOptions: [10, 20, 50],
+            showTotal: (tong) => `${tong} tài khoản`,
+          }}
+          onChange={(phanTrang) => {
+            const soDongMoi = phanTrang.pageSize ?? soDong;
+            // Đổi số dòng → về trang 1; đổi trang → giữ số dòng. Bộ lọc luôn giữ nguyên.
+            doiUrl({ page: soDongMoi === soDong ? (phanTrang.current ?? 1) : 1, limit: soDongMoi }, true);
+          }}
+        />
+      </Card>
     </>
   );
 }

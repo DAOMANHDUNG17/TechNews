@@ -4,7 +4,7 @@
 // trang ghi lên URL rồi tải lại bảng.
 
 import { useState } from "react";
-import { Button, Flex, Input, Select, theme } from "antd";
+import { Button, Flex, Input, Select } from "antd";
 import { ClearOutlined } from "@ant-design/icons";
 import type { TrangThaiTaiKhoan, VaiTro } from "@/shared/kieu-du-lieu";
 import { NHAN_TRANG_THAI_TAI_KHOAN, NHAN_VAI_TRO } from "@/frontend/moduleC/tai-khoan/nhan";
@@ -40,7 +40,6 @@ type Props = {
 };
 
 export default function BoLocTaiKhoan({ giaTri, onDoi }: Props) {
-  const { token } = theme.useToken();
   // Ô tìm giữ chữ đang gõ; chỉ báo lên trang khi Enter / bấm kính lúp (không gọi API mỗi phím).
   const [tuKhoa, setTuKhoa] = useState(giaTri.q ?? "");
   // URL đổi từ bên ngoài (Xóa bộ lọc, Back) → cập nhật lại ô tìm (cách React khuyên, không dùng effect)
@@ -55,7 +54,7 @@ export default function BoLocTaiKhoan({ giaTri, onDoi }: Props) {
       wrap
       gap={8}
       align="center"
-      style={{ marginBottom: 16, padding: 12, background: token.colorFillQuaternary, borderRadius: token.borderRadiusLG }}
+      style={{ padding: "16px 20px" }}
     >
       <Input.Search
         placeholder="Tìm theo email hoặc họ tên"

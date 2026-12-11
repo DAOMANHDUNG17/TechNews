@@ -67,7 +67,7 @@ export default function TrangDangNhap() {
         boxSizing: "border-box",
       }}
     >
-      <Card style={{ width: "100%", maxWidth: 400 }} styles={{ body: { padding: 32 } }}>
+      <Card variant="borderless" style={{ width: "100%", maxWidth: 400 }} styles={{ body: { padding: 32 } }}>
         <div style={{ marginBottom: 8 }}>
           <LogoTechNews coChu={20} />
         </div>

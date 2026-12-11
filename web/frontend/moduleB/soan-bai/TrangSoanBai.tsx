@@ -314,7 +314,7 @@ export default function TrangSoanBai({ id }: Props) {
         onLuu={luu}
         onDoi={kiemTraDaDoi}
         khoiThongTin={
-          <Card title="Thông tin bài">
+          <Card variant="borderless" title="Thông tin bài">
             {bai ? (
               <Descriptions
                 column={1}

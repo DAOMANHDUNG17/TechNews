@@ -4,7 +4,7 @@
 // Gọi API W07 qua goiApi; mọi thay đổi cập nhật bảng ngay bằng data API trả về (không cần F5).
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, message, Popconfirm, Space, Switch, Table, Tooltip, Typography } from "antd";
+import { Button, Card, message, Popconfirm, Space, Switch, Table, Tooltip, Typography } from "antd";
 import type { TableColumnsType } from "antd";
 import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { goiApi, LoiApi } from "@/frontend/shared/goi-api";
@@ -158,6 +158,7 @@ export default function TrangDanhMuc() {
       {contextHolder}
       <TieuDeTrang
         tieuDe="Quản lý danh mục"
+        soLuong={dangTai ? undefined : danhSach.length}
         moTa="Nhóm bài theo chủ đề; danh mục ẩn không hiện trên app"
         hanhDong={
           <>
@@ -170,15 +171,17 @@ export default function TrangDanhMuc() {
           </>
         }
       />
-      <Table<Category>
-        rowKey="id"
-        size="middle"
-        loading={dangTai}
-        dataSource={danhSach}
-        columns={cot}
-        pagination={false}
-        scroll={{ x: 960 }}
-      />
+      <Card variant="borderless" styles={{ body: { padding: 8 } }}>
+        <Table<Category>
+          rowKey="id"
+          size="middle"
+          loading={dangTai}
+          dataSource={danhSach}
+          columns={cot}
+          pagination={false}
+          scroll={{ x: 960 }}
+        />
+      </Card>
       <FormDanhMuc
         moTa={moTaForm}
         thongBao={thongBao}

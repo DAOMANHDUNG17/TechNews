@@ -6,7 +6,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Button, Flex, message, Spin, Table, Tag, Tooltip, Typography } from "antd";
+import { Button, Card, Flex, message, Spin, Table, Tag, Tooltip, Typography } from "antd";
 import type { TableColumnsType } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 import { goiApiDanhSach, LoiApi } from "@/frontend/shared/goi-api";
@@ -190,6 +190,7 @@ function NoiDungTrangPhanHoi() {
       {contextHolder}
       <TieuDeTrang
         tieuDe="Quản lý phản hồi"
+        soLuong={ketQua?.tong}
         moTa="Xem, trả lời và xử lý phản hồi từ sinh viên"
         hanhDong={
           <Button icon={<ReloadOutlined />} onClick={taiLaiBang} loading={dangTai}>
@@ -197,29 +198,33 @@ function NoiDungTrangPhanHoi() {
           </Button>
         }
       />
-      <BoLocPhanHoi giaTri={boLoc} onDoi={(moi) => doiUrl({ status: moi.status, type: moi.type }, false)} />
-      <Table<Feedback>
-        rowKey="id"
-        size="middle"
-        loading={dangTai}
-        dataSource={ketQua?.danhSach ?? []}
-        columns={cot}
-        locale={{ emptyText: "Không có phản hồi phù hợp" }}
-        scroll={{ x: 1000 }}
-        pagination={{
-          current: trang,
-          pageSize: soDong,
-          total: ketQua?.tong ?? 0,
-          showSizeChanger: true,
-          pageSizeOptions: [10, 20, 50],
-          showTotal: (tong) => `${tong} phản hồi`,
-        }}
-        onChange={(phanTrang) => {
-          const soDongMoi = phanTrang.pageSize ?? soDong;
-          // Đổi số dòng → về trang 1; đổi trang → giữ số dòng. Bộ lọc luôn giữ nguyên.
-          doiUrl({ page: soDongMoi === soDong ? (phanTrang.current ?? 1) : 1, limit: soDongMoi }, true);
-        }}
-      />
+      <Card variant="borderless" style={{ marginBottom: 20 }} styles={{ body: { padding: 0 } }}>
+        <BoLocPhanHoi giaTri={boLoc} onDoi={(moi) => doiUrl({ status: moi.status, type: moi.type }, false)} />
+      </Card>
+      <Card variant="borderless" styles={{ body: { padding: 8 } }}>
+        <Table<Feedback>
+          rowKey="id"
+          size="middle"
+          loading={dangTai}
+          dataSource={ketQua?.danhSach ?? []}
+          columns={cot}
+          locale={{ emptyText: "Không có phản hồi phù hợp" }}
+          scroll={{ x: 1000 }}
+          pagination={{
+            current: trang,
+            pageSize: soDong,
+            total: ketQua?.tong ?? 0,
+            showSizeChanger: true,
+            pageSizeOptions: [10, 20, 50],
+            showTotal: (tong) => `${tong} phản hồi`,
+          }}
+          onChange={(phanTrang) => {
+            const soDongMoi = phanTrang.pageSize ?? soDong;
+            // Đổi số dòng → về trang 1; đổi trang → giữ số dòng. Bộ lọc luôn giữ nguyên.
+            doiUrl({ page: soDongMoi === soDong ? (phanTrang.current ?? 1) : 1, limit: soDongMoi }, true);
+          }}
+        />
+      </Card>
       <ChiTietPhanHoi
         phanHoi={dangMo}
         thongBao={thongBao}
