@@ -60,7 +60,7 @@ Tông **mận dịu – trắng**. Màu khai báo **1 chỗ** trong `giao-dien.t
 | `giao-dien.ts` | `MAU` | Bảng màu: `chinh` (mận `#9D3B56`), `chinhNhat`, `nenTrang`, `nguyHiem` (đỏ cam `#D4380D`)... |
 | | `THEME_TECHNEWS` | Theme Ant Design: `colorPrimary`/`colorLink` mận, `colorError` đỏ cam, nền xám hồng; menu trái và header trắng |
 | `TieuDeTrang.tsx` | `TieuDeTrang` (mặc định) | Đầu trang chung: `tieuDe`, `moTa?` (1 dòng xám), `phuTieuDe?` (Tag trạng thái, "• Chưa lưu"), `hanhDong?` (nút bên phải, tự xuống dòng khi màn hẹp) |
-| | `LogoTechNews` | Logo icon + "TechNews 2 **Admin**"; `chiIcon` khi menu thu gọn |
+| | `LogoTechNews` | Logo icon + "TechNews" 2 tông ("Tech" màu chữ thường, "**News**" màu chính); `chiIcon` khi menu thu gọn |
 | `KhungAdmin.tsx` | `KhungAdmin` | Menu trái trắng, header có breadcrumb + avatar, **tự bọc nội dung trang trong khối trắng bo góc** (trang không cần tự bọc) |
 
 Quy tắc cho trang mới:

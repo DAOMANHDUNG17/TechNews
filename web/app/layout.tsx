@@ -6,7 +6,7 @@ import { THEME_TECHNEWS } from "@/frontend/shared/giao-dien";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TechNews 2 Admin",
+  title: "TechNews · Quản trị",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

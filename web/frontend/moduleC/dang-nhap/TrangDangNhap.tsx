@@ -75,7 +75,7 @@ export default function TrangDangNhap() {
           Đăng nhập quản trị
         </Typography.Title>
         <Typography.Paragraph type="secondary" style={{ textAlign: "center", marginBottom: 24 }}>
-          Dành cho tài khoản Admin của TechNews 2
+          Dành cho tài khoản quản trị TechNews
         </Typography.Paragraph>
         <Form<DuLieuForm>
           layout="vertical"
