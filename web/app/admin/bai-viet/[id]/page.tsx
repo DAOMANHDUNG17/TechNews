@@ -1,3 +1,3 @@
 // W16 → frontend/moduleB/soan-bai/TrangSoanBai (Thịnh)
-import TrangDangXayDung from "@/frontend/shared/TrangDangXayDung";
-export default function Page() { return <TrangDangXayDung tieuDe="Sửa bài viết" />; }
+import TrangSoanBai from "@/frontend/moduleB/soan-bai/TrangSoanBai";
+export default async function Page({ params }: PageProps<"/admin/bai-viet/[id]">) { const { id } = await params; return <TrangSoanBai id={id} />; }
