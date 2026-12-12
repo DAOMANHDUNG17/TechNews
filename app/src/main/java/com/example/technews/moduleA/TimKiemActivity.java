@@ -58,7 +58,6 @@ public class TimKiemActivity extends AppCompatActivity {
 
     private BaiVietAdapter adapterBai;
     private boolean dangTai = false;     // đang có 1 lần gọi API chưa xong
-    private boolean dangCoKetQua = false; // đang hiện danh sách kết quả
     private String tuKhoaDangTim;        // từ khóa của kết quả đang hiện
     private int trangDaTai = 0;          // đã tải tới trang nào
     private int trangBiLoi = 1;          // trang vừa gọi lỗi (để Thử lại gọi đúng trang đó)
@@ -154,7 +153,8 @@ public class TimKiemActivity extends AppCompatActivity {
         btnTaiThem.setOnClickListener(v -> taiThem());
     }
 
-    // Tìm từ khóa mới: kiểm tra ô, ẩn bàn phím, tải trang 1
+    // Bấm Tìm: kiểm tra ô, ẩn bàn phím, tải trang 1. Đang tải thì bỏ qua (tránh gọi thừa);
+    // đã tải xong thì luôn tìm lại, kể cả cùng từ khóa, để lấy dữ liệu mới nhất
     private void timMoi() {
         String tuKhoa = edtTuKhoa.getText().toString().trim();
         if (tuKhoa.isEmpty()) {
@@ -163,7 +163,6 @@ public class TimKiemActivity extends AppCompatActivity {
         }
         anBanPhim();
         if (dangTai) return;
-        if (dangCoKetQua && tuKhoa.equals(tuKhoaDangTim)) return; // đang hiện đúng kết quả này rồi
         tuKhoaDangTim = tuKhoa;
         trangDaTai = 0;
         adapterBai.datDanhSach(new ArrayList<>());
@@ -245,7 +244,6 @@ public class TimKiemActivity extends AppCompatActivity {
 
     // Hiển thị: đang tải trang 1
     private void hienDangTai() {
-        dangCoKetQua = false;
         txtKetQua.setVisibility(View.GONE);
         dsBaiViet.setVisibility(View.GONE);
         txtThongBao.setVisibility(View.GONE);
@@ -262,7 +260,6 @@ public class TimKiemActivity extends AppCompatActivity {
 
     // Hiển thị danh sách kết quả + dòng "Tìm thấy N bài"
     private void hienKetQua(int tongSo, boolean conTrangSau) {
-        dangCoKetQua = true;
         pbDangTai.setVisibility(View.GONE);
         txtThongBao.setVisibility(View.GONE);
         btnThuLai.setVisibility(View.GONE);
@@ -291,7 +288,6 @@ public class TimKiemActivity extends AppCompatActivity {
 
     // Hiện khối thông báo (ẩn vòng xoay, danh sách, dòng kết quả, nút Tải thêm)
     private void hienThongBao(String noiDung, int mauChu, boolean coNutThuLai) {
-        dangCoKetQua = false;
         adapterBai.datDanhSach(new ArrayList<>());
         pbDangTai.setVisibility(View.GONE);
         dsBaiViet.setVisibility(View.GONE);
