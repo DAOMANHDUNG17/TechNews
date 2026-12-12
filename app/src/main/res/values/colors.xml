@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Màu của cả App: đổi ở đây là đổi toàn bộ -->
 <resources>
+    <!-- Màu chính (mận, giống Website Admin): thanh tiêu đề, nút, tab đang chọn -->
+    <color name="mau_chinh">#9D3B56</color>
+    <!-- Nền màn hình -->
+    <color name="mau_nen">#FFFFFF</color>
+    <!-- Chữ chính -->
+    <color name="mau_chu">#212121</color>
+    <!-- Chữ phụ (ngày giờ, ghi chú, tab chưa chọn) -->
+    <color name="mau_chu_phu">#757575</color>
+    <!-- Đường viền, đường kẻ -->
+    <color name="mau_vien">#E0E0E0</color>
+    <!-- Chữ báo lỗi -->
+    <color name="mau_loi">#D32F2F</color>
+    <!-- Màu template cũ, giữ để icon launcher dùng -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

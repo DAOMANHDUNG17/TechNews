@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thanh tab dưới dùng chung: 4 ô bằng nhau. Sự kiện bấm gắn trong ThanhTabDuoi.gan(...) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/mau_nen"
+    android:orientation="horizontal">
+
+    <!-- Tab Trang chủ -->
+    <TextView
+        android:id="@+id/tabTrangChu"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_trang_chu"
+        android:gravity="center"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="@string/tab_trang_chu"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="12sp" />
+
+    <!-- Tab Tìm kiếm -->
+    <TextView
+        android:id="@+id/tabTimKiem"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_tim_kiem"
+        android:gravity="center"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="@string/tab_tim_kiem"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="12sp" />
+
+    <!-- Tab Đã lưu -->
+    <TextView
+        android:id="@+id/tabDaLuu"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_da_luu"
+        android:gravity="center"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="@string/tab_da_luu"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="12sp" />
+
+    <!-- Tab Tài khoản -->
+    <TextView
+        android:id="@+id/tabTaiKhoan"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_tai_khoan"
+        android:gravity="center"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:text="@string/tab_tai_khoan"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="12sp" />
+
+</LinearLayout>

@@ -1,0 +1,10 @@
+<!-- Chuỗi của moduleC (Khánh): Đăng nhập/Đăng ký, Hồ sơ, Phản hồi -->
+<resources>
+    <!-- Đăng nhập -->
+    <string name="c_tieu_de_dang_nhap">Đăng nhập</string>
+    <string name="c_giu_cho_dang_nhap">Đăng nhập (C01 – Khánh)</string>
+
+    <!-- Tài khoản -->
+    <string name="c_tieu_de_tai_khoan">Tài khoản</string>
+    <string name="c_giu_cho_tai_khoan">Tài khoản (C02 – Khánh)</string>
+</resources>

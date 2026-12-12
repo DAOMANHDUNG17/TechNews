@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ảnh mặc định khi bài không có ảnh hoặc tải ảnh lỗi: nền xám nhạt + icon ảnh ở giữa -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="72dp"
+    android:viewportWidth="96"
+    android:viewportHeight="72">
+    <!-- Nền xám nhạt -->
+    <path
+        android:fillColor="@color/mau_vien"
+        android:pathData="M0,0h96v72h-96z" />
+    <!-- Icon ảnh (núi + mặt trời), 24×24 đặt giữa -->
+    <path
+        android:fillColor="@color/mau_chu_phu"
+        android:pathData="M57,51V33c0,-1.1 -0.9,-2 -2,-2H41c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2zM44.5,41.5l2.5,3.01L50.5,40l4.5,6H41l3.5,-4.5z"
+        android:translateY="-2" />
+</vector>

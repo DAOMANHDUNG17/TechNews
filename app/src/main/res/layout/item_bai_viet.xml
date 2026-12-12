@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 dòng bài viết trong danh sách (dùng ở Trang chủ, Danh mục, Tìm kiếm) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="?android:attr/selectableItemBackground">
+
+    <!-- Nội dung dòng: ảnh bên trái, chữ bên phải -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <!-- Ảnh bài -->
+        <ImageView
+            android:id="@+id/imgAnhBai"
+            android:layout_width="96dp"
+            android:layout_height="72dp"
+            android:contentDescription="@string/a_mo_ta_anh_bai"
+            android:scaleType="centerCrop"
+            android:src="@drawable/anh_mac_dinh" />
+
+        <!-- Cột chữ: danh mục, tiêu đề, tóm tắt, ngày đăng -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- Tên danh mục -->
+            <TextView
+                android:id="@+id/txtDanhMuc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/mau_chinh"
+                android:textSize="12sp" />
+
+            <!-- Tiêu đề bài -->
+            <TextView
+                android:id="@+id/txtTieuDe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <!-- Tóm tắt -->
+            <TextView
+                android:id="@+id/txtTomTat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="14sp" />
+
+            <!-- Ngày đăng -->
+            <TextView
+                android:id="@+id/txtNgayDang"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Đường kẻ dưới mảnh -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/mau_vien" />
+</LinearLayout>

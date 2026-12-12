@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cho phép gọi API bằng HTTP thường (không https) chỉ với máy tính chạy "npm run dev".
+     Chạy trên điện thoại thật: thêm IP máy tính vào đây và sửa ApiClient.DIA_CHI_API -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- Máy ảo Android gọi máy tính -->
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <!-- Chính máy đang chạy -->
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
