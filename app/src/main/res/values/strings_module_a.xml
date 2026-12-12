@@ -15,5 +15,13 @@
 
     <!-- Tìm kiếm -->
     <string name="a_tieu_de_tim_kiem">Tìm kiếm</string>
-    <string name="a_giu_cho_tim_kiem">Tìm kiếm (A03 – Dũng)</string>
+    <string name="a_goi_y_tu_khoa">Nhập từ khóa…</string>
+    <string name="a_nut_tim">Tìm</string>
+    <string name="a_nut_tai_them">Tải thêm</string>
+    <string name="a_hay_nhap_tu_khoa">Hãy nhập từ khóa</string>
+    <string name="a_chua_tim">Nhập từ khóa để tìm bài viết</string>
+    <!-- %1$d = số bài (meta.total), %2$s = từ khóa -->
+    <string name="a_tim_thay">Tìm thấy %1$d bài cho \"%2$s\"</string>
+    <!-- %1$s = từ khóa -->
+    <string name="a_khong_tim_thay">Không tìm thấy bài nào cho \"%1$s\"</string>
 </resources>

@@ -6,15 +6,18 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/mau_nen"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
     android:orientation="vertical"
     tools:context=".moduleA.TrangChuActivity">
 
     <!-- Thanh tiêu đề -->
     <include layout="@layout/thanh_tieu_de" />
 
-    <!-- Ô tìm kiếm (bấm để mở màn Tìm kiếm) -->
-    <TextView
-        android:id="@+id/txtOTimKiem"
+    <!-- Ô tìm nhanh: gõ từ khóa rồi bấm tìm trên bàn phím để sang màn Tìm kiếm.
+         Gốc màn (main) nhận focus trước để bàn phím không tự bật khi vào Trang chủ -->
+    <EditText
+        android:id="@+id/edtTimNhanh"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="12dp"
@@ -22,9 +25,15 @@
         android:drawableStart="@drawable/ic_tim_kiem"
         android:drawablePadding="8dp"
         android:gravity="center_vertical"
+        android:hint="@string/a_goi_y_tim_kiem"
+        android:imeOptions="actionSearch"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLength="100"
+        android:maxLines="1"
         android:padding="12dp"
-        android:text="@string/a_goi_y_tim_kiem"
-        android:textColor="@color/mau_chu_phu"
+        android:textColor="@color/mau_chu"
+        android:textColorHint="@color/mau_chu_phu"
         android:textSize="15sp" />
 
     <!-- Hàng danh mục nổi bật: vuốt ngang, nút do Java thêm vào khungDanhMuc -->

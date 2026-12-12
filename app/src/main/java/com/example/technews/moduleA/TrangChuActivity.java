@@ -1,14 +1,19 @@
 package com.example.technews.moduleA;
 
-import android.content.Intent;
+import android.content.Context;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -44,7 +49,7 @@ public class TrangChuActivity extends AppCompatActivity {
 
     // (1) Khai báo view
     private TextView txtTieuDeMan;
-    private TextView txtOTimKiem;
+    private EditText edtTimNhanh;
     private HorizontalScrollView cuonDanhMuc;
     private LinearLayout khungDanhMuc;
     private ProgressBar pbDangTai;
@@ -87,7 +92,7 @@ public class TrangChuActivity extends AppCompatActivity {
     private void anhXa() {
         txtTieuDeMan = findViewById(R.id.txtTieuDeMan);
         txtTieuDeMan.setText(R.string.a_tieu_de_trang_chu);
-        txtOTimKiem = findViewById(R.id.txtOTimKiem);
+        edtTimNhanh = findViewById(R.id.edtTimNhanh);
         cuonDanhMuc = findViewById(R.id.cuonDanhMuc);
         khungDanhMuc = findViewById(R.id.khungDanhMuc);
         pbDangTai = findViewById(R.id.pbDangTai);
@@ -100,21 +105,37 @@ public class TrangChuActivity extends AppCompatActivity {
         dsBaiViet.setAdapter(adapterBai);
     }
 
-    // Gắn sự kiện: thanh tab dưới, ô tìm kiếm, nút Thử lại
+    // Gắn sự kiện: thanh tab dưới, ô tìm nhanh, nút Thử lại
     private void ganSuKien() {
         ThanhTabDuoi.gan(this, ThanhTabDuoi.TRANG_CHU);
-        txtOTimKiem.setOnClickListener(v -> moTimKiem());
+        edtTimNhanh.setOnEditorActionListener((v, hanhDong, suKien) -> {
+            boolean bamTim = hanhDong == EditorInfo.IME_ACTION_SEARCH;
+            boolean bamEnter = suKien != null && suKien.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && suKien.getAction() == KeyEvent.ACTION_DOWN;
+            if (bamTim || bamEnter) {
+                timNhanh();
+                return true;
+            }
+            return false;
+        });
         btnThuLai.setOnClickListener(v -> {
             taiDanhMuc();
             taiDuLieu();
         });
     }
 
-    // Mở màn Tìm kiếm (giống bấm tab Tìm kiếm)
-    private void moTimKiem() {
-        Intent yDinh = new Intent(this, TimKiemActivity.class);
-        yDinh.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-        startActivity(yDinh);
+    // Ô tìm nhanh: có từ khóa → sang màn Tìm kiếm (tìm luôn), rồi xóa ô và ẩn bàn phím
+    private void timNhanh() {
+        String tuKhoa = edtTimNhanh.getText().toString().trim();
+        if (tuKhoa.isEmpty()) {
+            Toast.makeText(this, R.string.a_hay_nhap_tu_khoa, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        TimKiemActivity.mo(this, tuKhoa);
+        edtTimNhanh.setText("");
+        InputMethodManager banPhim = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        banPhim.hideSoftInputFromWindow(edtTimNhanh.getWindowToken(), 0);
+        edtTimNhanh.clearFocus();
     }
 
     // (3) Gọi API: lấy các danh mục đang hiện cho hàng danh mục nổi bật
