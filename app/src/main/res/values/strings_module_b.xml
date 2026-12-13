@@ -2,8 +2,17 @@
 <resources>
     <!-- Chi tiết bài -->
     <string name="b_tieu_de_chi_tiet">Chi tiết bài</string>
-    <string name="b_giu_cho_chi_tiet">Chi tiết bài số %1$d (B01 – Thịnh)</string>
+    <string name="b_giu_cho_chi_tiet">Chi tiết bài số %1$d (đang chờ kết nối API)</string>
     <string name="b_thieu_ma_bai">Không tìm thấy bài viết</string>
+    <string name="b_mo_ta_anh_bai">Ảnh bài viết</string>
+    <string name="b_tieu_de_ghi_chu_sv">Dành cho sinh viên CNTT</string>
+    <!-- %1$s = tên nguồn (source_name) -->
+    <string name="b_nguon_bai">Nguồn: %1$s</string>
+    <string name="b_nut_doc_bai_goc">Đọc bài gốc</string>
+    <string name="b_nut_luu_bai">Lưu bài</string>
+    <string name="b_nut_bo_luu">Bỏ lưu</string>
+    <string name="b_nut_bao_link_loi">Báo link lỗi</string>
+    <string name="b_khong_co_noi_dung">Bài viết chưa có nội dung</string>
 
     <!-- Đã lưu -->
     <string name="b_tieu_de_da_luu">Đã lưu</string>
