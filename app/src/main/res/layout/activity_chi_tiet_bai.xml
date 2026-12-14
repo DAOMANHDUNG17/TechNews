@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn Chi tiết bài (moduleB – Thịnh). Không có thanh tab dưới -->
+<!-- Màn Chi tiết bài viết (B01 – Thịnh). Không có thanh tab dưới -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
@@ -12,14 +12,215 @@
     <!-- Thanh tiêu đề -->
     <include layout="@layout/thanh_tieu_de" />
 
-    <!-- Nội dung giữ chỗ (B01 – Thịnh thay): chữ đặt trong Java theo mã bài -->
-    <TextView
-        android:id="@+id/txtGiuCho"
+    <!-- Vùng trạng thái: đang tải, trống hoặc lỗi kèm nút Thử lại -->
+    <LinearLayout
+        android:id="@+id/vungTrangThai"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:gravity="center"
+        android:orientation="vertical"
         android:padding="16dp"
-        android:textColor="@color/mau_chu_phu"
-        android:textSize="16sp" />
+        android:visibility="gone">
+
+        <!-- Vòng xoay khi đang tải -->
+        <ProgressBar
+            android:id="@+id/pbDangTai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <!-- Câu thông báo: trống (chữ xám) hoặc lỗi (chữ đỏ) -->
+        <TextView
+            android:id="@+id/txtThongBao"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="12dp"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- Nút Thử lại (chỉ hiện khi lỗi) -->
+        <Button
+            android:id="@+id/btnThuLai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/mau_chinh"
+            android:text="@string/nut_thu_lai"
+            android:textColor="@color/white"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Vùng nội dung bài viết cuộn được -->
+    <ScrollView
+        android:id="@+id/vungNoiDung"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <!-- Khối chi tiết bài viết -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Ảnh bài viết -->
+            <ImageView
+                android:id="@+id/imgAnhBai"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:contentDescription="@string/b_mo_ta_anh_bai"
+                android:scaleType="centerCrop"
+                android:src="@drawable/anh_mac_dinh" />
+
+            <!-- Tên danh mục -->
+            <TextView
+                android:id="@+id/txtDanhMuc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/mau_chinh"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <!-- Tiêu đề bài viết -->
+            <TextView
+                android:id="@+id/txtTieuDe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Ngày đăng -->
+            <TextView
+                android:id="@+id/txtNgayDang"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="13sp" />
+
+            <!-- Đường kẻ ngăn cách tiêu đề và nội dung -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/mau_vien" />
+
+            <!-- Tóm tắt bài viết -->
+            <TextView
+                android:id="@+id/txtTomTat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Nội dung chi tiết -->
+            <TextView
+                android:id="@+id/txtNoiDung"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="15sp" />
+
+            <!-- Khung "Dành cho sinh viên CNTT" (chỉ hiện khi student_note có nội dung) -->
+            <LinearLayout
+                android:id="@+id/khungGhiChuSv"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/b_khung_ghi_chu"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <!-- Tiêu đề khung ghi chú sinh viên -->
+                <TextView
+                    android:id="@+id/txtTieuDeGhiChu"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/b_tieu_de_ghi_chu_sv"
+                    android:textColor="@color/mau_chinh"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <!-- Nội dung ghi chú dành cho sinh viên CNTT -->
+                <TextView
+                    android:id="@+id/txtGhiChuSv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Tên nguồn bài viết -->
+            <TextView
+                android:id="@+id/txtNguon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="13sp" />
+
+            <!-- Đường kẻ ngăn cách phần nút chức năng -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/mau_vien" />
+
+            <!-- Nút Đọc bài gốc -->
+            <Button
+                android:id="@+id/btnDocBaiGoc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/mau_chinh"
+                android:text="@string/b_nut_doc_bai_goc"
+                android:textColor="@color/white" />
+
+            <!-- Hàng nút Lưu/Bỏ lưu và Báo link lỗi -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <!-- Nút Lưu / Bỏ lưu -->
+                <Button
+                    android:id="@+id/btnLuuBai"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/mau_chinh"
+                    android:text="@string/b_nut_luu_bai"
+                    android:textColor="@color/white" />
+
+                <!-- Nút Báo link lỗi -->
+                <Button
+                    android:id="@+id/btnBaoLinkLoi"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/mau_chu_phu"
+                    android:text="@string/b_nut_bao_link_loi"
+                    android:textColor="@color/white" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>
