@@ -12,17 +12,32 @@
     <!-- Thanh tiêu đề -->
     <include layout="@layout/thanh_tieu_de" />
 
-    <!-- Nội dung giữ chỗ (C02 – Khánh thay) -->
-    <TextView
-        android:id="@+id/txtGiuCho"
+    <!-- Vùng nội dung: câu mời đăng nhập hoặc tài khoản đang đăng nhập (C02 làm tiếp phần hồ sơ) -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center"
-        android:padding="16dp"
-        android:text="@string/c_giu_cho_tai_khoan"
-        android:textColor="@color/mau_chu_phu"
-        android:textSize="16sp" />
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Câu mời đăng nhập / tên tài khoản đang đăng nhập -->
+        <TextView
+            android:id="@+id/txtTrangThai"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="16sp" />
+
+        <!-- Nút mở màn Đăng nhập (chỉ hiện khi chưa đăng nhập) -->
+        <Button
+            android:id="@+id/btnDangNhap"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/c_nut_dang_nhap" />
+    </LinearLayout>
 
     <!-- Đường kẻ trên thanh tab -->
     <View
