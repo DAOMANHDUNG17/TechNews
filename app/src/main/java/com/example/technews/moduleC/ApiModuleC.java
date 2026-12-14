@@ -1,0 +1,51 @@
+package com.example.technews.moduleC;
+
+import com.example.technews.chung.KetQuaDangNhap;
+import com.example.technews.chung.PhanHoiDuLieu;
+import com.example.technews.chung.Profile;
+
+import retrofit2.Call;
+import retrofit2.http.Body;
+import retrofit2.http.POST;
+
+// Các API module C (Tài khoản, Phản hồi) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleC.class)
+public interface ApiModuleC {
+
+    // POST /api/auth/login: đăng nhập. Sai email/mật khẩu → 401; tài khoản bị khóa → 403
+    @POST("api/auth/login")
+    Call<PhanHoiDuLieu<KetQuaDangNhap>> dangNhap(@Body ThongTinDangNhap thongTin);
+
+    // POST /api/auth/register: đăng ký tài khoản sinh viên → 201 { data: { user } }, KHÔNG trả token.
+    // Email trùng → 409; mật khẩu 8–72 ký tự
+    @POST("api/auth/register")
+    Call<PhanHoiDuLieu<KetQuaDangKy>> dangKy(@Body ThongTinDangKy thongTin);
+
+    // Body gửi lên khi đăng nhập: { email, password }
+    class ThongTinDangNhap {
+        public String email;
+        public String password;
+
+        public ThongTinDangNhap(String email, String password) {
+            this.email = email;
+            this.password = password;
+        }
+    }
+
+    // Body gửi lên khi đăng ký: { email, password, full_name }
+    class ThongTinDangKy {
+        public String email;
+        public String password;
+        public String full_name;
+
+        public ThongTinDangKy(String email, String password, String hoTen) {
+            this.email = email;
+            this.password = password;
+            this.full_name = hoTen;
+        }
+    }
+
+    // Kết quả đăng ký: { user: Profile }
+    class KetQuaDangKy {
+        public Profile user;
+    }
+}
