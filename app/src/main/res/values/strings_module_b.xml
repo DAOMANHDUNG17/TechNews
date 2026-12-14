@@ -31,4 +31,6 @@
     <!-- Đã lưu -->
     <string name="b_tieu_de_da_luu">Đã lưu</string>
     <string name="b_giu_cho_da_luu">Bài đã lưu (B03 – Thịnh)</string>
+    <!-- %1$s = thời gian lưu đã định dạng -->
+    <string name="b_thoi_gian_luu">Đã lưu: %1$s</string>
 </resources>
