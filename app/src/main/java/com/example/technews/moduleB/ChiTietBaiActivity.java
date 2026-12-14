@@ -11,6 +11,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -18,7 +19,15 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.technews.R;
+import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
+import com.example.technews.chung.NgayGio;
+import com.example.technews.chung.PhanHoiDuLieu;
+import com.example.technews.chung.XuLyLoi;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 // Màn Chi tiết bài viết (B01 – Thịnh)
 public class ChiTietBaiActivity extends AppCompatActivity {
@@ -45,6 +54,8 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private Button btnBaoLinkLoi;
 
     private long maBai;
+    private ArticleDetail baiHienTai;
+    private boolean dangTai = false; // tránh gọi API trùng khi đang tải
 
     // (2) Mở màn
     @Override
@@ -104,12 +115,99 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         btnThuLai.setOnClickListener(v -> taiDuLieu());
     }
 
-    // (3) Tải dữ liệu bài viết — sẽ gọi GET /api/articles/{id} ở bước kế tiếp
+    // (3) Gọi API GET /api/articles/{id} lấy chi tiết bài viết
     private void taiDuLieu() {
-        hienTrong(getString(R.string.b_giu_cho_chi_tiet, maBai));
+        if (dangTai) return;
+        dangTai = true;
+        hienDangTai();
+        ApiClient.taoApi(ApiModuleB.class)
+                .layChiTietBai(maBai)
+                .enqueue(new Callback<PhanHoiDuLieu<ArticleDetail>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiDuLieu<ArticleDetail>> call,
+                                           @NonNull Response<PhanHoiDuLieu<ArticleDetail>> phanHoi) {
+                        dangTai = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        if (!phanHoi.isSuccessful() || phanHoi.body() == null) {
+                            // Lỗi từ API (kể cả 404 bài nháp/ẩn/không tồn tại) -> hiện câu tiếng Việt của API
+                            hienLoi(XuLyLoi.layThongBao(phanHoi));
+                        } else if (phanHoi.body().data == null) {
+                            hienTrong(getString(R.string.b_thieu_ma_bai));
+                        } else {
+                            baiHienTai = phanHoi.body().data;
+                            hienBaiViet(baiHienTai);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiDuLieu<ArticleDetail>> call,
+                                          @NonNull Throwable loi) {
+                        dangTai = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        hienLoi(XuLyLoi.thongBaoMatMang());
+                    }
+                });
     }
 
-    // (4) Hiện trạng thái đang tải
+    // (4) Đổ dữ liệu bài viết lên màn hình
+    private void hienBaiViet(ArticleDetail bai) {
+        // Ảnh bài giữ ảnh mặc định ở bước B01 (tải ảnh Glide sẽ làm ở B02)
+        imgAnhBai.setImageResource(R.drawable.anh_mac_dinh);
+
+        if (coNoiDung(bai.category_name)) {
+            txtDanhMuc.setText(bai.category_name.trim());
+            txtDanhMuc.setVisibility(View.VISIBLE);
+        } else {
+            txtDanhMuc.setVisibility(View.GONE);
+        }
+
+        txtTieuDe.setText(coNoiDung(bai.title) ? bai.title.trim() : "");
+
+        String ngayDang = NgayGio.hienThi(bai.published_at);
+        if (coNoiDung(ngayDang)) {
+            txtNgayDang.setText(ngayDang);
+            txtNgayDang.setVisibility(View.VISIBLE);
+        } else {
+            txtNgayDang.setVisibility(View.GONE);
+        }
+
+        if (coNoiDung(bai.summary)) {
+            txtTomTat.setText(bai.summary.trim());
+            txtTomTat.setVisibility(View.VISIBLE);
+        } else {
+            txtTomTat.setVisibility(View.GONE);
+        }
+
+        if (coNoiDung(bai.content)) {
+            txtNoiDung.setText(bai.content.trim());
+        } else {
+            txtNoiDung.setText(R.string.b_khong_co_noi_dung);
+        }
+
+        // Khung "Dành cho sinh viên CNTT" chỉ hiện khi student_note có nội dung
+        if (coNoiDung(bai.student_note)) {
+            txtGhiChuSv.setText(bai.student_note.trim());
+            khungGhiChuSv.setVisibility(View.VISIBLE);
+        } else {
+            khungGhiChuSv.setVisibility(View.GONE);
+        }
+
+        if (coNoiDung(bai.source_name)) {
+            txtNguon.setText(getString(R.string.b_nguon_bai, bai.source_name.trim()));
+            txtNguon.setVisibility(View.VISIBLE);
+        } else {
+            txtNguon.setVisibility(View.GONE);
+        }
+
+        hienNoiDung();
+    }
+
+    // Kiểm tra chuỗi có chữ thật (không null và không toàn khoảng trắng)
+    private boolean coNoiDung(String chuoi) {
+        return chuoi != null && !chuoi.trim().isEmpty();
+    }
+
+    // Hiện trạng thái đang tải
     private void hienDangTai() {
         vungNoiDung.setVisibility(View.GONE);
         vungTrangThai.setVisibility(View.VISIBLE);
