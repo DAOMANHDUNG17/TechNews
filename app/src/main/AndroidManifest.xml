@@ -42,6 +42,9 @@
         <activity
             android:name=".moduleC.DangNhapActivity"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".moduleC.DangKyActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".moduleC.TaiKhoanActivity" />
     </application>
 

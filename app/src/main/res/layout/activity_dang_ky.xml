@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Đăng ký (moduleC – Khánh). Không có thanh tab dưới -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleC.DangKyActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Cuộn được để bàn phím không che ô nhập -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <!-- Khung form đăng ký: căn giữa màn hình theo chiều dọc -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <!-- Tên app phía trên form -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="32dp"
+                android:gravity="center"
+                android:text="@string/app_name"
+                android:textColor="@color/mau_chinh"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+            <!-- Ô họ tên -->
+            <EditText
+                android:id="@+id/edtHoTen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:hint="@string/c_goi_y_ho_ten"
+                android:importantForAutofill="no"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="100"
+                android:maxLines="1"
+                android:padding="12dp"
+                android:textColor="@color/mau_chu"
+                android:textColorHint="@color/mau_chu_phu"
+                android:textSize="16sp" />
+
+            <!-- Ô email -->
+            <EditText
+                android:id="@+id/edtEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:hint="@string/c_goi_y_email"
+                android:importantForAutofill="no"
+                android:inputType="textEmailAddress"
+                android:maxLines="1"
+                android:padding="12dp"
+                android:textColor="@color/mau_chu"
+                android:textColorHint="@color/mau_chu_phu"
+                android:textSize="16sp" />
+
+            <!-- Ô mật khẩu (ẩn ký tự) -->
+            <EditText
+                android:id="@+id/edtMatKhau"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:hint="@string/c_goi_y_mat_khau_moi"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLength="72"
+                android:maxLines="1"
+                android:padding="12dp"
+                android:textColor="@color/mau_chu"
+                android:textColorHint="@color/mau_chu_phu"
+                android:textSize="16sp" />
+
+            <!-- Ô nhập lại mật khẩu (ẩn ký tự) -->
+            <EditText
+                android:id="@+id/edtNhapLaiMatKhau"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:hint="@string/c_goi_y_nhap_lai_mat_khau"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLength="72"
+                android:maxLines="1"
+                android:padding="12dp"
+                android:textColor="@color/mau_chu"
+                android:textColorHint="@color/mau_chu_phu"
+                android:textSize="16sp" />
+
+            <!-- Câu báo lỗi (chữ đỏ, chỉ hiện khi có lỗi) -->
+            <TextView
+                android:id="@+id/txtLoi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/mau_loi"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <!-- Nút Đăng ký (khóa trong lúc đang gửi) -->
+            <Button
+                android:id="@+id/btnDangKy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/c_nut_dang_ky" />
+
+            <!-- Vòng xoay khi đang gửi -->
+            <ProgressBar
+                android:id="@+id/pbDangGui"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+
+            <!-- Dòng quay về màn Đăng nhập -->
+            <TextView
+                android:id="@+id/txtMoDangNhap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:padding="12dp"
+                android:text="@string/c_da_co_tai_khoan"
+                android:textColor="@color/mau_chinh"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

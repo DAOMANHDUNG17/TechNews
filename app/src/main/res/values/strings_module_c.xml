@@ -2,9 +2,34 @@
 <resources>
     <!-- Đăng nhập -->
     <string name="c_tieu_de_dang_nhap">Đăng nhập</string>
-    <string name="c_giu_cho_dang_nhap">Đăng nhập (C01 – Khánh)</string>
+    <string name="c_goi_y_email">Email</string>
+    <string name="c_goi_y_mat_khau">Mật khẩu</string>
+    <string name="c_nut_dang_nhap">Đăng nhập</string>
+    <string name="c_chua_co_tai_khoan">Chưa có tài khoản? Đăng ký</string>
+    <string name="c_hay_nhap_email">Vui lòng nhập email</string>
+    <string name="c_hay_nhap_mat_khau">Vui lòng nhập mật khẩu</string>
+    <string name="c_dang_nhap_thanh_cong">Đăng nhập thành công</string>
+
+    <!-- Đăng ký -->
+    <string name="c_tieu_de_dang_ky">Đăng ký</string>
+    <string name="c_goi_y_ho_ten">Họ tên</string>
+    <string name="c_goi_y_mat_khau_moi">Mật khẩu (ít nhất 8 ký tự)</string>
+    <string name="c_goi_y_nhap_lai_mat_khau">Nhập lại mật khẩu</string>
+    <string name="c_nut_dang_ky">Đăng ký</string>
+    <string name="c_da_co_tai_khoan">Đã có tài khoản? Đăng nhập</string>
+    <string name="c_hay_nhap_ho_ten">Vui lòng nhập họ tên</string>
+    <string name="c_mat_khau_qua_ngan">Mật khẩu phải có ít nhất 8 ký tự</string>
+    <string name="c_hay_nhap_lai_mat_khau">Vui lòng nhập lại mật khẩu</string>
+    <string name="c_mat_khau_khong_khop">Mật khẩu nhập lại không khớp</string>
+    <string name="c_dang_ky_thanh_cong">Đăng ký thành công</string>
+    <string name="c_dang_ky_xong_hay_dang_nhap">Đăng ký thành công, vui lòng đăng nhập</string>
 
     <!-- Tài khoản -->
     <string name="c_tieu_de_tai_khoan">Tài khoản</string>
+    <string name="c_moi_dang_nhap">Đăng nhập để lưu bài và gửi phản hồi</string>
+    <!-- %1$s = họ tên, %2$s = email -->
+    <string name="c_dang_dang_nhap">Đang đăng nhập: %1$s\n%2$s</string>
+    <!-- Giữ chỗ (sẽ bỏ ở các commit sau) -->
+    <string name="c_giu_cho_dang_nhap">Đăng nhập (C01 – Khánh)</string>
     <string name="c_giu_cho_tai_khoan">Tài khoản (C02 – Khánh)</string>
 </resources>
