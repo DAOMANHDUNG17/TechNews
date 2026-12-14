@@ -13,6 +13,8 @@
     <string name="b_nut_bo_luu">Bỏ lưu</string>
     <string name="b_nut_bao_link_loi">Báo link lỗi</string>
     <string name="b_khong_co_noi_dung">Bài viết chưa có nội dung</string>
+    <string name="b_link_goc_khong_hop_le">Đường dẫn bài gốc không hợp lệ</string>
+    <string name="b_khong_mo_duoc_link">Không tìm thấy ứng dụng để mở liên kết</string>
 
     <!-- Đã lưu -->
     <string name="b_tieu_de_da_luu">Đã lưu</string>

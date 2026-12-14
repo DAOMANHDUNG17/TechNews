@@ -1,5 +1,8 @@
 package com.example.technews.moduleB;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -18,6 +21,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
@@ -113,6 +117,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     // Gắn sự kiện cho các nút
     private void ganSuKien() {
         btnThuLai.setOnClickListener(v -> taiDuLieu());
+        btnDocBaiGoc.setOnClickListener(v -> moBaiGoc());
     }
 
     // (3) Gọi API GET /api/articles/{id} lấy chi tiết bài viết
@@ -151,8 +156,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
 
     // (4) Đổ dữ liệu bài viết lên màn hình
     private void hienBaiViet(ArticleDetail bai) {
-        // Ảnh bài giữ ảnh mặc định ở bước B01 (tải ảnh Glide sẽ làm ở B02)
-        imgAnhBai.setImageResource(R.drawable.anh_mac_dinh);
+        hienAnh(bai.image_url);
 
         if (coNoiDung(bai.category_name)) {
             txtDanhMuc.setText(bai.category_name.trim());
@@ -200,6 +204,40 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         }
 
         hienNoiDung();
+    }
+
+    // Tải ảnh bài viết bằng Glide; không có ảnh hoặc lỗi -> ảnh mặc định
+    private void hienAnh(String duongDanAnh) {
+        if (!coNoiDung(duongDanAnh)) {
+            Glide.with(this).clear(imgAnhBai);
+            imgAnhBai.setImageResource(R.drawable.anh_mac_dinh);
+            return;
+        }
+        Glide.with(this)
+                .load(duongDanAnh.trim())
+                .placeholder(R.drawable.anh_mac_dinh)
+                .error(R.drawable.anh_mac_dinh)
+                .into(imgAnhBai);
+    }
+
+    // Mở trang nguồn bài viết; chỉ cho phép đường dẫn bắt đầu bằng https://
+    private void moBaiGoc() {
+        if (baiHienTai == null || !coNoiDung(baiHienTai.source_url)) {
+            Toast.makeText(this, R.string.b_link_goc_khong_hop_le, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String duongDan = baiHienTai.source_url.trim();
+        Uri uri = Uri.parse(duongDan);
+        if (!duongDan.startsWith("https://") || !coNoiDung(uri.getHost())) {
+            Toast.makeText(this, R.string.b_link_goc_khong_hop_le, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            Intent yDinh = new Intent(Intent.ACTION_VIEW, uri);
+            startActivity(yDinh);
+        } catch (ActivityNotFoundException loi) {
+            Toast.makeText(this, R.string.b_khong_mo_duoc_link, Toast.LENGTH_SHORT).show();
+        }
     }
 
     // Kiểm tra chuỗi có chữ thật (không null và không toàn khoảng trắng)
