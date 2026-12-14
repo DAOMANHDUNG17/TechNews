@@ -25,6 +25,8 @@
     <!-- %1$s = đường dẫn source_url -->
     <string name="b_noi_dung_bao_loi">Đường dẫn bài gốc bị lỗi: %1$s</string>
     <string name="b_noi_dung_bao_loi_khong_link">Bài viết không có đường dẫn bài gốc hợp lệ.</string>
+    <string name="b_da_luu_bai">Đã lưu bài viết</string>
+    <string name="b_da_bo_luu_bai">Đã bỏ lưu bài viết</string>
 
     <!-- Đã lưu -->
     <string name="b_tieu_de_da_luu">Đã lưu</string>

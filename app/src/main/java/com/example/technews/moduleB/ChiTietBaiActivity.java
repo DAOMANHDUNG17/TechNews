@@ -63,6 +63,8 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private ArticleDetail baiHienTai;
     private boolean dangTai = false; // tránh gọi API trùng khi đang tải
     private boolean dangGuiBaoLoi = false; // khóa nút Báo link lỗi trong lúc gửi
+    private boolean daLuu = false; // bài hiện tại đã được lưu hay chưa
+    private boolean dangXuLyLuu = false; // khóa nút Lưu/Bỏ lưu trong lúc gọi API
 
     // (2) Mở màn
     @Override
@@ -81,6 +83,15 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         anhXa();
         ganSuKien();
         taiDuLieu();
+    }
+
+    // Mỗi lần quay lại màn Chi tiết (vd. sau khi đăng nhập) thì kiểm tra lại trạng thái đã lưu
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (maBai > 0) {
+            kiemTraTrangThaiLuu();
+        }
     }
 
     // Không để thanh trạng thái / thanh điều hướng che nội dung
@@ -121,6 +132,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private void ganSuKien() {
         btnThuLai.setOnClickListener(v -> taiDuLieu());
         btnDocBaiGoc.setOnClickListener(v -> moBaiGoc());
+        btnLuuBai.setOnClickListener(v -> xuLyLuuBai());
         btnBaoLinkLoi.setOnClickListener(v -> xuLyBaoLinkLoi());
     }
 
@@ -242,6 +254,151 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         } catch (ActivityNotFoundException loi) {
             Toast.makeText(this, R.string.b_khong_mo_duoc_link, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    // Gọi API GET /api/me/favorites/{id} kiểm tra bài này đã lưu chưa để cập nhật chữ nút
+    private void kiemTraTrangThaiLuu() {
+        String token = PhienDangNhap.layToken(this);
+        if (token == null) {
+            daLuu = false;
+            capNhatNutLuu();
+            return;
+        }
+        ApiClient.taoApi(ApiModuleB.class)
+                .kiemTraDaLuu(token, maBai)
+                .enqueue(new Callback<PhanHoiDuLieu<TrangThaiLuu>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiDuLieu<TrangThaiLuu>> call,
+                                           @NonNull Response<PhanHoiDuLieu<TrangThaiLuu>> phanHoi) {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().data != null) {
+                            daLuu = phanHoi.body().data.saved;
+                            capNhatNutLuu();
+                        } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                            PhienDangNhap.xoa(ChiTietBaiActivity.this);
+                            daLuu = false;
+                            capNhatNutLuu();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiDuLieu<TrangThaiLuu>> call,
+                                          @NonNull Throwable loi) {
+                        // Mất mạng khi kiểm tra trạng thái lưu -> giữ nguyên nút, không văng app
+                    }
+                });
+    }
+
+    // Xử lý bấm nút Lưu / Bỏ lưu: chưa đăng nhập -> mở Đăng nhập; đã đăng nhập -> gọi API
+    private void xuLyLuuBai() {
+        if (baiHienTai == null || dangXuLyLuu) return;
+        if (!PhienDangNhap.daDangNhap(this)) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        if (daLuu) {
+            boLuuBai();
+        } else {
+            luuBai();
+        }
+    }
+
+    // Gọi API POST /api/me/favorites lưu bài viết (409 coi như đã lưu)
+    private void luuBai() {
+        String token = PhienDangNhap.layToken(this);
+        if (token == null) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        dangXuLyLuu = true;
+        btnLuuBai.setEnabled(false);
+
+        ApiClient.taoApi(ApiModuleB.class)
+                .luuBai(token, new YeuCauLuuBai(maBai))
+                .enqueue(new Callback<PhanHoiDuLieu<Object>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiDuLieu<Object>> call,
+                                           @NonNull Response<PhanHoiDuLieu<Object>> phanHoi) {
+                        dangXuLyLuu = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnLuuBai.setEnabled(true);
+                        if (phanHoi.isSuccessful() || phanHoi.code() == 409) {
+                            // 201 thành công hoặc 409 đã lưu rồi -> coi như đã lưu
+                            daLuu = true;
+                            capNhatNutLuu();
+                            Toast.makeText(ChiTietBaiActivity.this, R.string.b_da_luu_bai, Toast.LENGTH_SHORT).show();
+                        } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                            xuLyHetPhienLuu(phanHoi);
+                        } else {
+                            Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.layThongBao(phanHoi), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiDuLieu<Object>> call,
+                                          @NonNull Throwable loi) {
+                        dangXuLyLuu = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnLuuBai.setEnabled(true);
+                        Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.thongBaoMatMang(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    // Gọi API DELETE /api/me/favorites/{id} bỏ lưu bài viết
+    private void boLuuBai() {
+        String token = PhienDangNhap.layToken(this);
+        if (token == null) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        dangXuLyLuu = true;
+        btnLuuBai.setEnabled(false);
+
+        ApiClient.taoApi(ApiModuleB.class)
+                .boLuuBai(token, maBai)
+                .enqueue(new Callback<Void>() {
+                    @Override
+                    public void onResponse(@NonNull Call<Void> call,
+                                           @NonNull Response<Void> phanHoi) {
+                        dangXuLyLuu = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnLuuBai.setEnabled(true);
+                        if (phanHoi.isSuccessful() || phanHoi.code() == 404) {
+                            // 204 bỏ lưu xong hoặc 404 chưa lưu -> đồng bộ về chưa lưu
+                            daLuu = false;
+                            capNhatNutLuu();
+                            Toast.makeText(ChiTietBaiActivity.this, R.string.b_da_bo_luu_bai, Toast.LENGTH_SHORT).show();
+                        } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                            xuLyHetPhienLuu(phanHoi);
+                        } else {
+                            Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.layThongBao(phanHoi), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<Void> call,
+                                          @NonNull Throwable loi) {
+                        dangXuLyLuu = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnLuuBai.setEnabled(true);
+                        Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.thongBaoMatMang(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    // Xử lý lỗi 401 khi lưu / bỏ lưu: xóa phiên, đặt lại nút và mở màn Đăng nhập
+    private void xuLyHetPhienLuu(Response<?> phanHoi) {
+        PhienDangNhap.xoa(this);
+        daLuu = false;
+        capNhatNutLuu();
+        Toast.makeText(this, XuLyLoi.layThongBao(phanHoi), Toast.LENGTH_SHORT).show();
+        ChuyenMan.moDangNhap(this);
+    }
+
+    // Đổi chữ nút theo trạng thái đã lưu / chưa lưu
+    private void capNhatNutLuu() {
+        btnLuuBai.setText(daLuu ? R.string.b_nut_bo_luu : R.string.b_nut_luu_bai);
     }
 
     // Xử lý bấm nút Báo link lỗi: chưa đăng nhập -> mở Đăng nhập; đã đăng nhập -> hỏi xác nhận
