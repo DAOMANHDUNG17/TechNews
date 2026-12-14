@@ -15,6 +15,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -27,6 +28,7 @@ import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
 import com.example.technews.chung.NgayGio;
 import com.example.technews.chung.PhanHoiDuLieu;
+import com.example.technews.chung.PhienDangNhap;
 import com.example.technews.chung.XuLyLoi;
 
 import retrofit2.Call;
@@ -60,6 +62,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private long maBai;
     private ArticleDetail baiHienTai;
     private boolean dangTai = false; // tránh gọi API trùng khi đang tải
+    private boolean dangGuiBaoLoi = false; // khóa nút Báo link lỗi trong lúc gửi
 
     // (2) Mở màn
     @Override
@@ -118,6 +121,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private void ganSuKien() {
         btnThuLai.setOnClickListener(v -> taiDuLieu());
         btnDocBaiGoc.setOnClickListener(v -> moBaiGoc());
+        btnBaoLinkLoi.setOnClickListener(v -> xuLyBaoLinkLoi());
     }
 
     // (3) Gọi API GET /api/articles/{id} lấy chi tiết bài viết
@@ -238,6 +242,81 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         } catch (ActivityNotFoundException loi) {
             Toast.makeText(this, R.string.b_khong_mo_duoc_link, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    // Xử lý bấm nút Báo link lỗi: chưa đăng nhập -> mở Đăng nhập; đã đăng nhập -> hỏi xác nhận
+    private void xuLyBaoLinkLoi() {
+        if (baiHienTai == null || dangGuiBaoLoi) return;
+        if (!PhienDangNhap.daDangNhap(this)) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.b_xac_nhan_bao_loi_tieu_de)
+                .setMessage(R.string.b_xac_nhan_bao_loi_noi_dung)
+                .setNegativeButton(R.string.b_nut_huy, null)
+                .setPositiveButton(R.string.b_nut_gui_bao_loi, (hopThoai, nut) -> guiBaoLinkLoi())
+                .show();
+    }
+
+    // Gọi API POST /api/me/feedback gửi báo link lỗi, khóa nút trong lúc gửi
+    private void guiBaoLinkLoi() {
+        String token = PhienDangNhap.layToken(this);
+        if (token == null) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        String tieuDeBai = coNoiDung(baiHienTai.title) ? baiHienTai.title.trim() : String.valueOf(maBai);
+        String tieuDeGui = catChuoi(getString(R.string.b_tieu_de_bao_loi, tieuDeBai), 150);
+        String noiDungGui;
+        if (coNoiDung(baiHienTai.source_url)) {
+            noiDungGui = catChuoi(getString(R.string.b_noi_dung_bao_loi, baiHienTai.source_url.trim()), 2000);
+        } else {
+            noiDungGui = getString(R.string.b_noi_dung_bao_loi_khong_link);
+        }
+
+        dangGuiBaoLoi = true;
+        btnBaoLinkLoi.setEnabled(false);
+
+        YeuCauBaoLoi yeuCau = new YeuCauBaoLoi(tieuDeGui, noiDungGui, maBai);
+        ApiClient.taoApi(ApiModuleB.class)
+                .baoLinkLoi(token, yeuCau)
+                .enqueue(new Callback<PhanHoiDuLieu<Object>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiDuLieu<Object>> call,
+                                           @NonNull Response<PhanHoiDuLieu<Object>> phanHoi) {
+                        dangGuiBaoLoi = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnBaoLinkLoi.setEnabled(true);
+                        if (phanHoi.isSuccessful()) {
+                            Toast.makeText(ChiTietBaiActivity.this, R.string.b_da_gui_bao_loi, Toast.LENGTH_SHORT).show();
+                        } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                            PhienDangNhap.xoa(ChiTietBaiActivity.this);
+                            Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.layThongBao(phanHoi), Toast.LENGTH_SHORT).show();
+                            ChuyenMan.moDangNhap(ChiTietBaiActivity.this);
+                        } else {
+                            Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.layThongBao(phanHoi), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiDuLieu<Object>> call,
+                                          @NonNull Throwable loi) {
+                        dangGuiBaoLoi = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnBaoLinkLoi.setEnabled(true);
+                        Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.thongBaoMatMang(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    // Cắt chuỗi không vượt quá số ký tự Unicode tối đa (khớp char_length của máy chủ)
+    private String catChuoi(String chuoi, int toiDa) {
+        if (chuoi == null) return "";
+        String daTrim = chuoi.trim();
+        if (daTrim.codePointCount(0, daTrim.length()) <= toiDa) return daTrim;
+        int viTri = daTrim.offsetByCodePoints(0, toiDa);
+        return daTrim.substring(0, viTri).trim();
     }
 
     // Kiểm tra chuỗi có chữ thật (không null và không toàn khoảng trắng)
