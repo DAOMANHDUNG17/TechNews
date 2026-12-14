@@ -30,7 +30,10 @@
 
     <!-- Đã lưu -->
     <string name="b_tieu_de_da_luu">Đã lưu</string>
-    <string name="b_giu_cho_da_luu">Bài đã lưu (B03 – Thịnh)</string>
     <!-- %1$s = thời gian lưu đã định dạng -->
     <string name="b_thoi_gian_luu">Đã lưu: %1$s</string>
+    <string name="b_moi_dang_nhap_da_luu">Đăng nhập để xem bài đã lưu</string>
+    <string name="b_nut_dang_nhap">Đăng nhập</string>
+    <string name="b_chua_luu_bai_nao">Bạn chưa lưu bài nào</string>
+    <string name="b_nut_tai_them">Tải thêm</string>
 </resources>
