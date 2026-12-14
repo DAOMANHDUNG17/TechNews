@@ -29,7 +29,6 @@
     <string name="c_moi_dang_nhap">Đăng nhập để lưu bài và gửi phản hồi</string>
     <!-- %1$s = họ tên, %2$s = email -->
     <string name="c_dang_dang_nhap">Đang đăng nhập: %1$s\n%2$s</string>
-    <!-- Giữ chỗ (sẽ bỏ ở các commit sau) -->
-    <string name="c_giu_cho_dang_nhap">Đăng nhập (C01 – Khánh)</string>
+    <!-- Giữ chỗ (sẽ bỏ ở commit sau) -->
     <string name="c_giu_cho_tai_khoan">Tài khoản (C02 – Khánh)</string>
 </resources>
