@@ -8,6 +8,7 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 
 // Các API module C (Tài khoản, Phản hồi) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleC.class)
@@ -30,6 +31,10 @@ public interface ApiModuleC {
     @GET("api/me")
     Call<PhanHoiDuLieu<Profile>> layHoSo(@Header("Authorization") String token);
 
+    // PATCH /api/me: đổi họ tên (1–100 ký tự) → hồ sơ sau khi đổi
+    @PATCH("api/me")
+    Call<PhanHoiDuLieu<Profile>> doiHoTen(@Header("Authorization") String token, @Body ThongTinDoiTen thongTin);
+
     // Body gửi lên khi đăng nhập: { email, password }
     class ThongTinDangNhap {
         public String email;
@@ -50,6 +55,15 @@ public interface ApiModuleC {
         public ThongTinDangKy(String email, String password, String hoTen) {
             this.email = email;
             this.password = password;
+            this.full_name = hoTen;
+        }
+    }
+
+    // Body gửi lên khi đổi họ tên: { full_name }
+    class ThongTinDoiTen {
+        public String full_name;
+
+        public ThongTinDoiTen(String hoTen) {
             this.full_name = hoTen;
         }
     }
