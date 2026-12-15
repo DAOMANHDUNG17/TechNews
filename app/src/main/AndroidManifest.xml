@@ -49,6 +49,7 @@
         <activity
             android:name=".moduleC.GuiPhanHoiActivity"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".moduleC.ChiTietPhanHoiActivity" />
     </application>
 
 </manifest>
