@@ -1,5 +1,6 @@
 package com.example.technews.moduleC;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -32,7 +33,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-// Màn Tài khoản (C02 – Khánh): xem hồ sơ, đổi họ tên, đăng xuất. Chưa đăng nhập thì mời đăng nhập.
+// Màn Tài khoản (C02 – Khánh): xem hồ sơ, mở phần phản hồi, đổi họ tên, đăng xuất. Chưa đăng nhập thì mời đăng nhập.
 public class TaiKhoanActivity extends AppCompatActivity {
 
     // (1) Khai báo view
@@ -47,6 +48,8 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private TextView txtEmail;
     private Button btnDangNhap;
     private Button btnThuLai;
+    private TextView btnGuiPhanHoi;
+    private TextView btnPhanHoiCuaToi;
     private TextView btnDoiTen;
     private TextView btnDangXuat;
 
@@ -103,6 +106,8 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail = findViewById(R.id.txtEmail);
         btnDangNhap = findViewById(R.id.btnDangNhap);
         btnThuLai = findViewById(R.id.btnThuLai);
+        btnGuiPhanHoi = findViewById(R.id.btnGuiPhanHoi);
+        btnPhanHoiCuaToi = findViewById(R.id.btnPhanHoiCuaToi);
         btnDoiTen = findViewById(R.id.btnDoiTen);
         btnDangXuat = findViewById(R.id.btnDangXuat);
     }
@@ -112,6 +117,8 @@ public class TaiKhoanActivity extends AppCompatActivity {
         ThanhTabDuoi.gan(this, ThanhTabDuoi.TAI_KHOAN);
         btnDangNhap.setOnClickListener(v -> ChuyenMan.moDangNhap(this));
         btnThuLai.setOnClickListener(v -> taiDuLieu());
+        btnGuiPhanHoi.setOnClickListener(v -> startActivity(new Intent(this, GuiPhanHoiActivity.class)));
+        btnPhanHoiCuaToi.setOnClickListener(v -> startActivity(new Intent(this, PhanHoiCuaToiActivity.class)));
         btnDoiTen.setOnClickListener(v -> moHopThoaiDoiTen());
         btnDangXuat.setOnClickListener(v -> dangXuat());
     }
@@ -240,7 +247,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private void anTatCa() {
         khungNoiDung.setGravity(Gravity.CENTER);
         View[] cacView = {pbDangTai, imgChuaDangNhap, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen, txtEmail,
-                btnDangNhap, btnThuLai, btnDoiTen, btnDangXuat};
+                btnDangNhap, btnThuLai, btnGuiPhanHoi, btnPhanHoiCuaToi, btnDoiTen, btnDangXuat};
         for (View v : cacView) v.setVisibility(View.GONE);
     }
 
@@ -269,6 +276,8 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail.setText(hoSo.email);
         txtHoTen.setVisibility(View.VISIBLE);
         txtEmail.setVisibility(View.VISIBLE);
+        btnGuiPhanHoi.setVisibility(View.VISIBLE);
+        btnPhanHoiCuaToi.setVisibility(View.VISIBLE);
         btnDoiTen.setVisibility(View.VISIBLE);
         btnDangXuat.setVisibility(View.VISIBLE);
     }
