@@ -46,4 +46,14 @@
     <string name="c_trang_thai_moi">Mới</string>
     <string name="c_trang_thai_dang_xu_ly">Đang xử lý</string>
     <string name="c_trang_thai_da_xu_ly">Đã xử lý</string>
+
+    <!-- Gửi phản hồi -->
+    <string name="c_gui_phan_hoi">Gửi phản hồi</string>
+    <string name="c_loai_phan_hoi">Loại phản hồi</string>
+    <string name="c_goi_y_tieu_de">Tiêu đề</string>
+    <string name="c_goi_y_noi_dung">Nội dung (ít nhất 10 ký tự)</string>
+    <string name="c_nut_gui">Gửi</string>
+    <string name="c_hay_nhap_tieu_de">Vui lòng nhập tiêu đề</string>
+    <string name="c_noi_dung_qua_ngan">Nội dung phải có ít nhất 10 ký tự</string>
+    <string name="c_gui_phan_hoi_thanh_cong">Đã gửi phản hồi</string>
 </resources>
