@@ -22,6 +22,10 @@ public interface ApiModuleC {
     @POST("api/auth/register")
     Call<PhanHoiDuLieu<KetQuaDangKy>> dangKy(@Body ThongTinDangKy thongTin);
 
+    // POST /api/auth/logout: hủy phiên trên máy chủ → 204, không có nội dung trả về
+    @POST("api/auth/logout")
+    Call<Void> dangXuat(@Header("Authorization") String token);
+
     // GET /api/me: hồ sơ của người đang đăng nhập. Hết phiên → 401; tài khoản bị khóa → 403
     @GET("api/me")
     Call<PhanHoiDuLieu<Profile>> layHoSo(@Header("Authorization") String token);
