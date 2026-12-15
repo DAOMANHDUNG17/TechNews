@@ -36,4 +36,14 @@
     <string name="c_nut_luu">Lưu</string>
     <string name="c_nut_huy">Hủy</string>
     <string name="c_doi_ten_thanh_cong">Đã đổi họ tên</string>
+
+    <!-- Loại và trạng thái phản hồi -->
+    <string name="c_loai_gop_y">Góp ý</string>
+    <string name="c_loai_loi_app">Báo lỗi app</string>
+    <string name="c_loai_de_xuat">Đề xuất chủ đề</string>
+    <string name="c_loai_link_loi">Báo link lỗi</string>
+    <string name="c_loai_khac">Phản hồi</string>
+    <string name="c_trang_thai_moi">Mới</string>
+    <string name="c_trang_thai_dang_xu_ly">Đang xử lý</string>
+    <string name="c_trang_thai_da_xu_ly">Đã xử lý</string>
 </resources>
