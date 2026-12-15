@@ -6,6 +6,8 @@ import com.example.technews.chung.Profile;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 
 // Các API module C (Tài khoản, Phản hồi) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleC.class)
@@ -19,6 +21,10 @@ public interface ApiModuleC {
     // Email trùng → 409; mật khẩu 8–72 ký tự
     @POST("api/auth/register")
     Call<PhanHoiDuLieu<KetQuaDangKy>> dangKy(@Body ThongTinDangKy thongTin);
+
+    // GET /api/me: hồ sơ của người đang đăng nhập. Hết phiên → 401; tài khoản bị khóa → 403
+    @GET("api/me")
+    Call<PhanHoiDuLieu<Profile>> layHoSo(@Header("Authorization") String token);
 
     // Body gửi lên khi đăng nhập: { email, password }
     class ThongTinDangNhap {
