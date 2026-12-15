@@ -27,6 +27,46 @@
     <!-- Tài khoản -->
     <string name="c_tieu_de_tai_khoan">Tài khoản</string>
     <string name="c_moi_dang_nhap">Đăng nhập để lưu bài và gửi phản hồi</string>
-    <!-- %1$s = họ tên, %2$s = email -->
-    <string name="c_dang_dang_nhap">Đang đăng nhập: %1$s\n%2$s</string>
+    <string name="c_het_phien">Phiên đăng nhập đã hết, vui lòng đăng nhập lại</string>
+    <string name="c_nut_dang_xuat">Đăng xuất</string>
+    <string name="c_da_dang_xuat">Đã đăng xuất</string>
+
+    <!-- Đổi họ tên -->
+    <string name="c_nut_doi_ten">Đổi họ tên</string>
+    <string name="c_nut_luu">Lưu</string>
+    <string name="c_nut_huy">Hủy</string>
+    <string name="c_doi_ten_thanh_cong">Đã đổi họ tên</string>
+
+    <!-- Loại và trạng thái phản hồi -->
+    <string name="c_loai_gop_y">Góp ý</string>
+    <string name="c_loai_loi_app">Báo lỗi app</string>
+    <string name="c_loai_de_xuat">Đề xuất chủ đề</string>
+    <string name="c_loai_link_loi">Báo link lỗi</string>
+    <string name="c_loai_khac">Phản hồi</string>
+    <string name="c_trang_thai_moi">Mới</string>
+    <string name="c_trang_thai_dang_xu_ly">Đang xử lý</string>
+    <string name="c_trang_thai_da_xu_ly">Đã xử lý</string>
+
+    <!-- Gửi phản hồi -->
+    <string name="c_gui_phan_hoi">Gửi phản hồi</string>
+    <string name="c_loai_phan_hoi">Loại phản hồi</string>
+    <string name="c_goi_y_tieu_de">Tiêu đề</string>
+    <string name="c_goi_y_noi_dung">Nội dung (ít nhất 10 ký tự)</string>
+    <string name="c_nut_gui">Gửi</string>
+    <string name="c_hay_nhap_tieu_de">Vui lòng nhập tiêu đề</string>
+    <string name="c_noi_dung_qua_ngan">Nội dung phải có ít nhất 10 ký tự</string>
+    <string name="c_gui_phan_hoi_thanh_cong">Đã gửi phản hồi</string>
+
+    <!-- Phản hồi của tôi -->
+    <string name="c_phan_hoi_cua_toi">Phản hồi của tôi</string>
+    <string name="c_chua_co_phan_hoi">Bạn chưa gửi phản hồi nào</string>
+    <string name="c_nut_tai_them">Tải thêm</string>
+
+    <!-- Chi tiết phản hồi -->
+    <string name="c_tieu_de_chi_tiet_phan_hoi">Chi tiết phản hồi</string>
+    <string name="c_ngay_gui">Gửi lúc %1$s</string>
+    <string name="c_trang_thai">Trạng thái: %1$s</string>
+    <string name="c_bai_lien_quan">Bài viết liên quan: %1$s</string>
+    <string name="c_tra_loi_cua_admin">Trả lời của Admin</string>
+    <string name="c_chua_co_tra_loi">Chưa có trả lời</string>
 </resources>

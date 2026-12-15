@@ -1,12 +1,18 @@
 package com.example.technews.moduleC;
 
 import com.example.technews.chung.KetQuaDangNhap;
+import com.example.technews.chung.PhanHoiDanhSach;
 import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.Profile;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.GET;
+import retrofit2.http.Header;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
+import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 // Các API module C (Tài khoản, Phản hồi) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleC.class)
 public interface ApiModuleC {
@@ -19,6 +25,31 @@ public interface ApiModuleC {
     // Email trùng → 409; mật khẩu 8–72 ký tự
     @POST("api/auth/register")
     Call<PhanHoiDuLieu<KetQuaDangKy>> dangKy(@Body ThongTinDangKy thongTin);
+
+    // POST /api/auth/logout: hủy phiên trên máy chủ → 204, không có nội dung trả về
+    @POST("api/auth/logout")
+    Call<Void> dangXuat(@Header("Authorization") String token);
+
+    // GET /api/me: hồ sơ của người đang đăng nhập. Hết phiên → 401; tài khoản bị khóa → 403
+    @GET("api/me")
+    Call<PhanHoiDuLieu<Profile>> layHoSo(@Header("Authorization") String token);
+
+    // PATCH /api/me: đổi họ tên (1–100 ký tự) → hồ sơ sau khi đổi
+    @PATCH("api/me")
+    Call<PhanHoiDuLieu<Profile>> doiHoTen(@Header("Authorization") String token, @Body ThongTinDoiTen thongTin);
+
+    // POST /api/me/feedback: gửi phản hồi → 201. Gửi trùng nội dung trong 1 phút → 409
+    @POST("api/me/feedback")
+    Call<PhanHoiDuLieu<Feedback>> guiPhanHoi(@Header("Authorization") String token, @Body ThongTinPhanHoi thongTin);
+
+    // GET /api/me/feedback: các phản hồi mình đã gửi, mới nhất trước
+    @GET("api/me/feedback")
+    Call<PhanHoiDanhSach<Feedback>> layDanhSachPhanHoi(@Header("Authorization") String token,
+                                                       @Query("page") int trang, @Query("limit") int soDong);
+
+    // GET /api/me/feedback/{id}: 1 phản hồi của mình. Của người khác hoặc không có → 404
+    @GET("api/me/feedback/{id}")
+    Call<PhanHoiDuLieu<Feedback>> layChiTietPhanHoi(@Header("Authorization") String token, @Path("id") long maPhanHoi);
 
     // Body gửi lên khi đăng nhập: { email, password }
     class ThongTinDangNhap {
@@ -41,6 +72,28 @@ public interface ApiModuleC {
             this.email = email;
             this.password = password;
             this.full_name = hoTen;
+        }
+    }
+
+    // Body gửi lên khi đổi họ tên: { full_name }
+    class ThongTinDoiTen {
+        public String full_name;
+
+        public ThongTinDoiTen(String hoTen) {
+            this.full_name = hoTen;
+        }
+    }
+
+    // Body gửi lên khi gửi phản hồi: { type, title, content }
+    class ThongTinPhanHoi {
+        public String type;
+        public String title;
+        public String content;
+
+        public ThongTinPhanHoi(String loai, String tieuDe, String noiDung) {
+            this.type = loai;
+            this.title = tieuDe;
+            this.content = noiDung;
         }
     }
 

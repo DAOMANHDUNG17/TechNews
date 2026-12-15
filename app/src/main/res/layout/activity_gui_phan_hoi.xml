@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Gửi phản hồi (moduleC – Khánh) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleC.GuiPhanHoiActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Form, cuộn được khi bàn phím mở -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <!-- Nhãn loại phản hồi -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/c_loai_phan_hoi"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <!-- Chọn 1 trong 3 loại, mặc định là Góp ý -->
+            <RadioGroup
+                android:id="@+id/nhomLoai"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:checkedButton="@+id/rdoGopY">
+
+                <!-- Góp ý -->
+                <RadioButton
+                    android:id="@id/rdoGopY"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/c_loai_gop_y"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="16sp" />
+
+                <!-- Báo lỗi app -->
+                <RadioButton
+                    android:id="@+id/rdoLoiApp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/c_loai_loi_app"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="16sp" />
+
+                <!-- Đề xuất chủ đề -->
+                <RadioButton
+                    android:id="@+id/rdoDeXuat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/c_loai_de_xuat"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="16sp" />
+            </RadioGroup>
+
+            <!-- Ô tiêu đề -->
+            <EditText
+                android:id="@+id/edtTieuDe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:hint="@string/c_goi_y_tieu_de"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences"
+                android:maxLength="150"
+                android:padding="12dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp" />
+
+            <!-- Ô nội dung nhiều dòng -->
+            <EditText
+                android:id="@+id/edtNoiDung"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:gravity="top|start"
+                android:hint="@string/c_goi_y_noi_dung"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLength="2000"
+                android:minLines="6"
+                android:padding="12dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp" />
+
+            <!-- Câu báo lỗi (ẩn khi không có lỗi) -->
+            <TextView
+                android:id="@+id/txtLoi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/mau_loi"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <!-- Nút Gửi -->
+            <Button
+                android:id="@+id/btnGui"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/c_nut_gui" />
+
+            <!-- Vòng xoay khi đang gửi -->
+            <ProgressBar
+                android:id="@+id/pbDangGui"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

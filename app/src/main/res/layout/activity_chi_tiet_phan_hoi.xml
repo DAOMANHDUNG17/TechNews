@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Chi tiết phản hồi (moduleC – Khánh) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleC.ChiTietPhanHoiActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Nội dung phản hồi (hiện khi tải xong) -->
+    <ScrollView
+        android:id="@+id/khungNoiDung"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <!-- Loại phản hồi -->
+            <TextView
+                android:id="@+id/txtLoai"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/mau_chinh"
+                android:textSize="14sp" />
+
+            <!-- Tiêu đề -->
+            <TextView
+                android:id="@+id/txtTieuDe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Ngày gửi -->
+            <TextView
+                android:id="@+id/txtNgayGui"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="14sp" />
+
+            <!-- Trạng thái xử lý -->
+            <TextView
+                android:id="@+id/txtTrangThai"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- Nội dung đã gửi -->
+            <TextView
+                android:id="@+id/txtNoiDung"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp" />
+
+            <!-- Bài viết liên quan, bấm để mở (chỉ hiện khi phản hồi có gắn bài) -->
+            <TextView
+                android:id="@+id/txtBaiLienQuan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:drawableEnd="@drawable/c_ic_mui_ten"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:textColor="@color/mau_chinh"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <!-- Nhãn phần trả lời -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/c_tra_loi_cua_admin"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <!-- Lời trả lời của Admin hoặc "Chưa có trả lời" -->
+            <TextView
+                android:id="@+id/txtTraLoi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="16sp" />
+
+            <!-- Ngày trả lời (ẩn khi chưa có trả lời) -->
+            <TextView
+                android:id="@+id/txtNgayTraLoi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Vùng thay nội dung khi đang tải / lỗi / hết phiên -->
+    <LinearLayout
+        android:id="@+id/khungTrangThai"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Vòng xoay khi đang tải -->
+        <ProgressBar
+            android:id="@+id/pbDangTai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <!-- Câu thông báo: hết phiên (chữ xám) hoặc lỗi (chữ đỏ) -->
+        <TextView
+            android:id="@+id/txtThongBao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:gravity="center"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- Nút Đăng nhập (khi hết phiên) -->
+        <Button
+            android:id="@+id/btnDangNhap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/c_nut_dang_nhap"
+            android:visibility="gone" />
+
+        <!-- Nút Thử lại (khi lỗi) -->
+        <Button
+            android:id="@+id/btnThuLai"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nut_thu_lai"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</LinearLayout>

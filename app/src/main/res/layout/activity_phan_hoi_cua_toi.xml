@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Phản hồi của tôi (moduleC – Khánh) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleC.PhanHoiCuaToiActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Danh sách phản hồi -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/dsPhanHoi"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp"
+        android:visibility="gone" />
+
+    <!-- Nút Tải thêm (chỉ hiện khi còn trang sau) -->
+    <Button
+        android:id="@+id/btnTaiThem"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/c_nut_tai_them"
+        android:visibility="gone" />
+
+    <!-- Vùng thay danh sách khi đang tải / trống / lỗi / hết phiên -->
+    <LinearLayout
+        android:id="@+id/khungTrangThai"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Vòng xoay khi đang tải -->
+        <ProgressBar
+            android:id="@+id/pbDangTai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <!-- Câu thông báo: trống, hết phiên (chữ xám) hoặc lỗi (chữ đỏ) -->
+        <TextView
+            android:id="@+id/txtThongBao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:gravity="center"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- Nút Đăng nhập (khi hết phiên) -->
+        <Button
+            android:id="@+id/btnDangNhap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/c_nut_dang_nhap"
+            android:visibility="gone" />
+
+        <!-- Nút Thử lại (khi lỗi) -->
+        <Button
+            android:id="@+id/btnThuLai"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nut_thu_lai"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</LinearLayout>
