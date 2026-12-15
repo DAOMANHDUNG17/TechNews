@@ -121,6 +121,21 @@
                 android:layout_marginBottom="8dp"
                 android:text="@string/nut_thu_lai"
                 android:visibility="gone" />
+
+            <!-- Dòng Đăng xuất (hiện cả khi tải hồ sơ bị lỗi) -->
+            <TextView
+                android:id="@+id/btnDangXuat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:drawableStart="@drawable/c_ic_dang_xuat"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:padding="16dp"
+                android:text="@string/c_nut_dang_xuat"
+                android:textColor="@color/mau_loi"
+                android:textSize="16sp"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 

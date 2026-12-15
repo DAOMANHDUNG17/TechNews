@@ -8,6 +8,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -29,7 +30,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-// Màn Tài khoản (C02 – Khánh): xem hồ sơ. Chưa đăng nhập thì mời đăng nhập.
+// Màn Tài khoản (C02 – Khánh): xem hồ sơ, đăng xuất. Chưa đăng nhập thì mời đăng nhập.
 public class TaiKhoanActivity extends AppCompatActivity {
 
     // (1) Khai báo view
@@ -44,9 +45,10 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private TextView txtEmail;
     private Button btnDangNhap;
     private Button btnThuLai;
+    private TextView btnDangXuat;
 
     private ApiModuleC api;
-    // Lần gọi GET /api/me gần nhất, giữ lại để hủy khi tải lại hoặc rời màn
+    // Lần gọi GET /api/me gần nhất, giữ lại để hủy khi tải lại, đăng xuất hoặc rời màn
     private Call<PhanHoiDuLieu<Profile>> lanGoiHoSo;
 
     // (2) Mở màn
@@ -98,6 +100,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail = findViewById(R.id.txtEmail);
         btnDangNhap = findViewById(R.id.btnDangNhap);
         btnThuLai = findViewById(R.id.btnThuLai);
+        btnDangXuat = findViewById(R.id.btnDangXuat);
     }
 
     // Gắn sự kiện: thanh tab dưới và các nút
@@ -105,6 +108,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         ThanhTabDuoi.gan(this, ThanhTabDuoi.TAI_KHOAN);
         btnDangNhap.setOnClickListener(v -> ChuyenMan.moDangNhap(this));
         btnThuLai.setOnClickListener(v -> taiDuLieu());
+        btnDangXuat.setOnClickListener(v -> dangXuat());
     }
 
     // (3) Tải dữ liệu: có phiên thì gọi GET /api/me, chưa có thì mời đăng nhập
@@ -143,6 +147,25 @@ public class TaiKhoanActivity extends AppCompatActivity {
         if (lanGoiHoSo != null) lanGoiHoSo.cancel();
     }
 
+    // Đăng xuất: báo máy chủ hủy phiên, còn trong máy thì xóa luôn dù API có lỗi
+    private void dangXuat() {
+        huyTaiHoSo();
+        api.dangXuat(PhienDangNhap.layToken(this)).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> phanHoi) {
+                // Phiên trong máy đã xóa rồi, không cần làm gì thêm
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable loi) {
+                // Mất mạng vẫn coi như đã đăng xuất trên máy này
+            }
+        });
+        PhienDangNhap.xoa(this);
+        Toast.makeText(this, R.string.c_da_dang_xuat, Toast.LENGTH_SHORT).show();
+        hienChuaDangNhap(R.string.c_moi_dang_nhap);
+    }
+
     // API trả 401: xóa phiên cũ và mời đăng nhập lại
     private void hetPhien() {
         PhienDangNhap.xoa(this);
@@ -153,7 +176,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private void anTatCa() {
         khungNoiDung.setGravity(Gravity.CENTER);
         View[] cacView = {pbDangTai, imgChuaDangNhap, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen, txtEmail,
-                btnDangNhap, btnThuLai};
+                btnDangNhap, btnThuLai, btnDangXuat};
         for (View v : cacView) v.setVisibility(View.GONE);
     }
 
@@ -182,6 +205,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail.setText(hoSo.email);
         txtHoTen.setVisibility(View.VISIBLE);
         txtEmail.setVisibility(View.VISIBLE);
+        btnDangXuat.setVisibility(View.VISIBLE);
     }
 
     // Chữ cái đầu của tên (từ cuối trong họ tên), vd. "Nguyễn Viết Khánh" → "K"
@@ -192,11 +216,12 @@ public class TaiKhoanActivity extends AppCompatActivity {
         return ten.substring(0, ten.offsetByCodePoints(0, 1)).toUpperCase();
     }
 
-    // Hiển thị: lỗi tải hồ sơ → câu lỗi + Thử lại
+    // Hiển thị: lỗi tải hồ sơ → câu lỗi + Thử lại, vẫn cho đăng xuất
     private void hienLoi(String cauLoi) {
         anTatCa();
         txtLoi.setText(cauLoi);
         txtLoi.setVisibility(View.VISIBLE);
         btnThuLai.setVisibility(View.VISIBLE);
+        btnDangXuat.setVisibility(View.VISIBLE);
     }
 }
