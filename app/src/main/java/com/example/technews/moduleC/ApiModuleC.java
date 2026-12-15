@@ -1,6 +1,7 @@
 package com.example.technews.moduleC;
 
 import com.example.technews.chung.KetQuaDangNhap;
+import com.example.technews.chung.PhanHoiDanhSach;
 import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.Profile;
 
@@ -10,6 +11,8 @@ import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
+import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 // Các API module C (Tài khoản, Phản hồi) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleC.class)
 public interface ApiModuleC {
@@ -38,6 +41,15 @@ public interface ApiModuleC {
     // POST /api/me/feedback: gửi phản hồi → 201. Gửi trùng nội dung trong 1 phút → 409
     @POST("api/me/feedback")
     Call<PhanHoiDuLieu<Feedback>> guiPhanHoi(@Header("Authorization") String token, @Body ThongTinPhanHoi thongTin);
+
+    // GET /api/me/feedback: các phản hồi mình đã gửi, mới nhất trước
+    @GET("api/me/feedback")
+    Call<PhanHoiDanhSach<Feedback>> layDanhSachPhanHoi(@Header("Authorization") String token,
+                                                       @Query("page") int trang, @Query("limit") int soDong);
+
+    // GET /api/me/feedback/{id}: 1 phản hồi của mình. Của người khác hoặc không có → 404
+    @GET("api/me/feedback/{id}")
+    Call<PhanHoiDuLieu<Feedback>> layChiTietPhanHoi(@Header("Authorization") String token, @Path("id") long maPhanHoi);
 
     // Body gửi lên khi đăng nhập: { email, password }
     class ThongTinDangNhap {
