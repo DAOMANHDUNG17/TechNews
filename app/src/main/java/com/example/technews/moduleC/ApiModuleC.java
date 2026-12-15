@@ -35,6 +35,10 @@ public interface ApiModuleC {
     @PATCH("api/me")
     Call<PhanHoiDuLieu<Profile>> doiHoTen(@Header("Authorization") String token, @Body ThongTinDoiTen thongTin);
 
+    // POST /api/me/feedback: gửi phản hồi → 201. Gửi trùng nội dung trong 1 phút → 409
+    @POST("api/me/feedback")
+    Call<PhanHoiDuLieu<Feedback>> guiPhanHoi(@Header("Authorization") String token, @Body ThongTinPhanHoi thongTin);
+
     // Body gửi lên khi đăng nhập: { email, password }
     class ThongTinDangNhap {
         public String email;
@@ -65,6 +69,19 @@ public interface ApiModuleC {
 
         public ThongTinDoiTen(String hoTen) {
             this.full_name = hoTen;
+        }
+    }
+
+    // Body gửi lên khi gửi phản hồi: { type, title, content }
+    class ThongTinPhanHoi {
+        public String type;
+        public String title;
+        public String content;
+
+        public ThongTinPhanHoi(String loai, String tieuDe, String noiDung) {
+            this.type = loai;
+            this.title = tieuDe;
+            this.content = noiDung;
         }
     }
 
