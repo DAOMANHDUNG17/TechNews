@@ -30,4 +30,10 @@
     <string name="c_het_phien">Phiên đăng nhập đã hết, vui lòng đăng nhập lại</string>
     <string name="c_nut_dang_xuat">Đăng xuất</string>
     <string name="c_da_dang_xuat">Đã đăng xuất</string>
+
+    <!-- Đổi họ tên -->
+    <string name="c_nut_doi_ten">Đổi họ tên</string>
+    <string name="c_nut_luu">Lưu</string>
+    <string name="c_nut_huy">Hủy</string>
+    <string name="c_doi_ten_thanh_cong">Đã đổi họ tên</string>
 </resources>

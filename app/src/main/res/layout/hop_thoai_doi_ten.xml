@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nội dung hộp thoại Đổi họ tên (moduleC – Khánh) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Ô họ tên mới -->
+    <EditText
+        android:id="@+id/edtHoTenMoi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/vien_o_tim_kiem"
+        android:hint="@string/c_goi_y_ho_ten"
+        android:importantForAutofill="no"
+        android:inputType="textPersonName|textCapWords"
+        android:maxLength="100"
+        android:padding="12dp"
+        android:textColor="@color/mau_chu"
+        android:textSize="16sp" />
+
+    <!-- Câu báo lỗi (ẩn khi không có lỗi) -->
+    <TextView
+        android:id="@+id/txtLoiDoiTen"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/mau_loi"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</LinearLayout>
