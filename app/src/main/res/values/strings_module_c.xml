@@ -56,4 +56,12 @@
     <string name="c_hay_nhap_tieu_de">Vui lòng nhập tiêu đề</string>
     <string name="c_noi_dung_qua_ngan">Nội dung phải có ít nhất 10 ký tự</string>
     <string name="c_gui_phan_hoi_thanh_cong">Đã gửi phản hồi</string>
+
+    <!-- Chi tiết phản hồi -->
+    <string name="c_tieu_de_chi_tiet_phan_hoi">Chi tiết phản hồi</string>
+    <string name="c_ngay_gui">Gửi lúc %1$s</string>
+    <string name="c_trang_thai">Trạng thái: %1$s</string>
+    <string name="c_bai_lien_quan">Bài viết liên quan: %1$s</string>
+    <string name="c_tra_loi_cua_admin">Trả lời của Admin</string>
+    <string name="c_chua_co_tra_loi">Chưa có trả lời</string>
 </resources>
