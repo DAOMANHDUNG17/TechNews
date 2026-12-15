@@ -27,6 +27,5 @@
     <!-- Tài khoản -->
     <string name="c_tieu_de_tai_khoan">Tài khoản</string>
     <string name="c_moi_dang_nhap">Đăng nhập để lưu bài và gửi phản hồi</string>
-    <!-- %1$s = họ tên, %2$s = email -->
-    <string name="c_dang_dang_nhap">Đang đăng nhập: %1$s\n%2$s</string>
+    <string name="c_het_phien">Phiên đăng nhập đã hết, vui lòng đăng nhập lại</string>
 </resources>

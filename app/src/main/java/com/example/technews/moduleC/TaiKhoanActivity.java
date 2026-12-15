@@ -1,28 +1,53 @@
 package com.example.technews.moduleC;
 
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.technews.R;
+import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
+import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.PhienDangNhap;
+import com.example.technews.chung.Profile;
 import com.example.technews.chung.ThanhTabDuoi;
+import com.example.technews.chung.XuLyLoi;
 
-// Màn Tài khoản (C02 – Khánh). Hiện mới có: mời đăng nhập / tên tài khoản đang đăng nhập (lấy từ phiên lưu trong máy).
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+// Màn Tài khoản (C02 – Khánh): xem hồ sơ. Chưa đăng nhập thì mời đăng nhập.
 public class TaiKhoanActivity extends AppCompatActivity {
 
     // (1) Khai báo view
     private TextView txtTieuDeMan;
+    private LinearLayout khungNoiDung;
+    private ProgressBar pbDangTai;
+    private ImageView imgChuaDangNhap;
     private TextView txtTrangThai;
+    private TextView txtLoi;
+    private TextView txtChuCaiTen;
+    private TextView txtHoTen;
+    private TextView txtEmail;
     private Button btnDangNhap;
+    private Button btnThuLai;
+
+    private ApiModuleC api;
+    // Lần gọi GET /api/me gần nhất, giữ lại để hủy khi tải lại hoặc rời màn
+    private Call<PhanHoiDuLieu<Profile>> lanGoiHoSo;
 
     // (2) Mở màn
     @Override
@@ -31,15 +56,23 @@ public class TaiKhoanActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_tai_khoan);
         tranhThanhHeThong();
+        api = ApiClient.taoApi(ApiModuleC.class);
         anhXa();
         ganSuKien();
     }
 
-    // Bấm tab chỉ đưa màn cũ lên trước, nên cập nhật mỗi lần màn hiện lại (vd. vừa đăng nhập xong)
+    // Bấm tab chỉ đưa màn cũ lên trước, nên tải lại mỗi lần màn hiện lại (vd. vừa đăng nhập xong)
     @Override
     protected void onResume() {
         super.onResume();
         taiDuLieu();
+    }
+
+    // Đóng màn thì hủy lần gọi còn dở
+    @Override
+    protected void onDestroy() {
+        huyTaiHoSo();
+        super.onDestroy();
     }
 
     // Không để thanh trạng thái / thanh điều hướng che nội dung
@@ -55,36 +88,115 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private void anhXa() {
         txtTieuDeMan = findViewById(R.id.txtTieuDeMan);
         txtTieuDeMan.setText(R.string.c_tieu_de_tai_khoan);
+        khungNoiDung = findViewById(R.id.khungNoiDung);
+        pbDangTai = findViewById(R.id.pbDangTai);
+        imgChuaDangNhap = findViewById(R.id.imgChuaDangNhap);
         txtTrangThai = findViewById(R.id.txtTrangThai);
+        txtLoi = findViewById(R.id.txtLoi);
+        txtChuCaiTen = findViewById(R.id.txtChuCaiTen);
+        txtHoTen = findViewById(R.id.txtHoTen);
+        txtEmail = findViewById(R.id.txtEmail);
         btnDangNhap = findViewById(R.id.btnDangNhap);
+        btnThuLai = findViewById(R.id.btnThuLai);
     }
 
-    // Gắn sự kiện: thanh tab dưới, nút Đăng nhập
+    // Gắn sự kiện: thanh tab dưới và các nút
     private void ganSuKien() {
         ThanhTabDuoi.gan(this, ThanhTabDuoi.TAI_KHOAN);
         btnDangNhap.setOnClickListener(v -> ChuyenMan.moDangNhap(this));
+        btnThuLai.setOnClickListener(v -> taiDuLieu());
     }
 
-    // (3) Tải dữ liệu: hiện đọc phiên lưu trong máy; C02 sẽ gọi GET /api/me
+    // (3) Tải dữ liệu: có phiên thì gọi GET /api/me, chưa có thì mời đăng nhập
     private void taiDuLieu() {
-        if (PhienDangNhap.daDangNhap(this)) {
-            hienDaDangNhap();
-        } else {
-            hienChuaDangNhap();
+        huyTaiHoSo();
+        if (!PhienDangNhap.daDangNhap(this)) {
+            hienChuaDangNhap(R.string.c_moi_dang_nhap);
+            return;
         }
+        hienDangTai();
+        lanGoiHoSo = api.layHoSo(PhienDangNhap.layToken(this));
+        lanGoiHoSo.enqueue(new Callback<PhanHoiDuLieu<Profile>>() {
+            @Override
+            public void onResponse(@NonNull Call<PhanHoiDuLieu<Profile>> call,
+                                   @NonNull Response<PhanHoiDuLieu<Profile>> phanHoi) {
+                if (call.isCanceled()) return;
+                if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().data != null) {
+                    hienHoSo(phanHoi.body().data);
+                } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                    hetPhien();
+                } else {
+                    hienLoi(XuLyLoi.layThongBao(phanHoi));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PhanHoiDuLieu<Profile>> call, @NonNull Throwable loi) {
+                if (call.isCanceled()) return;
+                hienLoi(XuLyLoi.thongBaoMatMang());
+            }
+        });
     }
 
-    // (4) Hiển thị: chưa đăng nhập → câu mời + nút Đăng nhập
-    private void hienChuaDangNhap() {
-        txtTrangThai.setText(R.string.c_moi_dang_nhap);
+    // Hủy lần tải hồ sơ đang chạy (nếu có) để kết quả cũ không đè lên màn
+    private void huyTaiHoSo() {
+        if (lanGoiHoSo != null) lanGoiHoSo.cancel();
+    }
+
+    // API trả 401: xóa phiên cũ và mời đăng nhập lại
+    private void hetPhien() {
+        PhienDangNhap.xoa(this);
+        hienChuaDangNhap(R.string.c_het_phien);
+    }
+
+    // (4) Hiển thị: ẩn hết các view và căn giữa, mỗi trạng thái tự bật phần của mình
+    private void anTatCa() {
+        khungNoiDung.setGravity(Gravity.CENTER);
+        View[] cacView = {pbDangTai, imgChuaDangNhap, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen, txtEmail,
+                btnDangNhap, btnThuLai};
+        for (View v : cacView) v.setVisibility(View.GONE);
+    }
+
+    // Hiển thị: đang tải hồ sơ
+    private void hienDangTai() {
+        anTatCa();
+        pbDangTai.setVisibility(View.VISIBLE);
+    }
+
+    // Hiển thị: chưa đăng nhập → câu nhắc (mời đăng nhập / hết phiên) + nút Đăng nhập
+    private void hienChuaDangNhap(int cauNhac) {
+        anTatCa();
+        txtTrangThai.setText(cauNhac);
+        imgChuaDangNhap.setVisibility(View.VISIBLE);
+        txtTrangThai.setVisibility(View.VISIBLE);
         btnDangNhap.setVisibility(View.VISIBLE);
     }
 
-    // Hiển thị: đã đăng nhập → họ tên và email của phiên đang lưu
-    private void hienDaDangNhap() {
-        String hoTen = PhienDangNhap.layHoTen(this);
-        String email = PhienDangNhap.layEmail(this);
-        txtTrangThai.setText(getString(R.string.c_dang_dang_nhap, hoTen, email));
-        btnDangNhap.setVisibility(View.GONE);
+    // Hiển thị: hồ sơ lấy từ API, xếp từ trên xuống
+    private void hienHoSo(Profile hoSo) {
+        anTatCa();
+        khungNoiDung.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        txtChuCaiTen.setText(layChuCaiTen(hoSo.full_name));
+        txtChuCaiTen.setVisibility(View.VISIBLE);
+        txtHoTen.setText(hoSo.full_name);
+        txtEmail.setText(hoSo.email);
+        txtHoTen.setVisibility(View.VISIBLE);
+        txtEmail.setVisibility(View.VISIBLE);
+    }
+
+    // Chữ cái đầu của tên (từ cuối trong họ tên), vd. "Nguyễn Viết Khánh" → "K"
+    private String layChuCaiTen(String hoTen) {
+        if (hoTen == null || hoTen.trim().isEmpty()) return "?";
+        String[] cacTu = hoTen.trim().split("\\s+");
+        String ten = cacTu[cacTu.length - 1];
+        return ten.substring(0, ten.offsetByCodePoints(0, 1)).toUpperCase();
+    }
+
+    // Hiển thị: lỗi tải hồ sơ → câu lỗi + Thử lại
+    private void hienLoi(String cauLoi) {
+        anTatCa();
+        txtLoi.setText(cauLoi);
+        txtLoi.setVisibility(View.VISIBLE);
+        btnThuLai.setVisibility(View.VISIBLE);
     }
 }
