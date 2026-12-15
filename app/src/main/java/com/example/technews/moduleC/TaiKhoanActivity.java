@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -12,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -30,7 +32,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-// Màn Tài khoản (C02 – Khánh): xem hồ sơ, đăng xuất. Chưa đăng nhập thì mời đăng nhập.
+// Màn Tài khoản (C02 – Khánh): xem hồ sơ, đổi họ tên, đăng xuất. Chưa đăng nhập thì mời đăng nhập.
 public class TaiKhoanActivity extends AppCompatActivity {
 
     // (1) Khai báo view
@@ -45,6 +47,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private TextView txtEmail;
     private Button btnDangNhap;
     private Button btnThuLai;
+    private TextView btnDoiTen;
     private TextView btnDangXuat;
 
     private ApiModuleC api;
@@ -100,6 +103,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail = findViewById(R.id.txtEmail);
         btnDangNhap = findViewById(R.id.btnDangNhap);
         btnThuLai = findViewById(R.id.btnThuLai);
+        btnDoiTen = findViewById(R.id.btnDoiTen);
         btnDangXuat = findViewById(R.id.btnDangXuat);
     }
 
@@ -108,6 +112,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         ThanhTabDuoi.gan(this, ThanhTabDuoi.TAI_KHOAN);
         btnDangNhap.setOnClickListener(v -> ChuyenMan.moDangNhap(this));
         btnThuLai.setOnClickListener(v -> taiDuLieu());
+        btnDoiTen.setOnClickListener(v -> moHopThoaiDoiTen());
         btnDangXuat.setOnClickListener(v -> dangXuat());
     }
 
@@ -172,11 +177,70 @@ public class TaiKhoanActivity extends AppCompatActivity {
         hienChuaDangNhap(R.string.c_het_phien);
     }
 
+    // Mở hộp thoại đổi họ tên, điền sẵn tên hiện tại
+    private void moHopThoaiDoiTen() {
+        View noiDung = getLayoutInflater().inflate(R.layout.hop_thoai_doi_ten, null);
+        EditText edtHoTenMoi = noiDung.findViewById(R.id.edtHoTenMoi);
+        TextView txtLoiDoiTen = noiDung.findViewById(R.id.txtLoiDoiTen);
+        edtHoTenMoi.setText(txtHoTen.getText());
+        edtHoTenMoi.setSelection(edtHoTenMoi.length());
+
+        AlertDialog hopThoai = new AlertDialog.Builder(this)
+                .setTitle(R.string.c_nut_doi_ten)
+                .setView(noiDung)
+                .setPositiveButton(R.string.c_nut_luu, null)
+                .setNegativeButton(R.string.c_nut_huy, null)
+                .show();
+        // Gắn sau khi hiện để hộp thoại không tự đóng khi nhập sai
+        hopThoai.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String hoTen = edtHoTenMoi.getText().toString().trim();
+            if (hoTen.isEmpty()) {
+                hienLoiDoiTen(txtLoiDoiTen, getString(R.string.c_hay_nhap_ho_ten));
+            } else {
+                doiHoTen(hoTen, hopThoai, txtLoiDoiTen);
+            }
+        });
+    }
+
+    // Gọi PATCH /api/me, xong thì đóng hộp thoại và hiện tên mới
+    private void doiHoTen(String hoTen, AlertDialog hopThoai, TextView txtLoiDoiTen) {
+        Button btnLuu = hopThoai.getButton(AlertDialog.BUTTON_POSITIVE);
+        btnLuu.setEnabled(false);
+        txtLoiDoiTen.setVisibility(View.GONE);
+        Call<PhanHoiDuLieu<Profile>> lanGoi =
+                api.doiHoTen(PhienDangNhap.layToken(this), new ApiModuleC.ThongTinDoiTen(hoTen));
+        lanGoi.enqueue(new Callback<PhanHoiDuLieu<Profile>>() {
+            @Override
+            public void onResponse(@NonNull Call<PhanHoiDuLieu<Profile>> call,
+                                   @NonNull Response<PhanHoiDuLieu<Profile>> phanHoi) {
+                if (isDestroyed()) return;
+                if (phanHoi.isSuccessful()) {
+                    hopThoai.dismiss();
+                    Toast.makeText(TaiKhoanActivity.this, R.string.c_doi_ten_thanh_cong, Toast.LENGTH_SHORT).show();
+                    taiDuLieu();
+                } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                    hopThoai.dismiss();
+                    hetPhien();
+                } else {
+                    btnLuu.setEnabled(true);
+                    hienLoiDoiTen(txtLoiDoiTen, XuLyLoi.layThongBao(phanHoi));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PhanHoiDuLieu<Profile>> call, @NonNull Throwable loi) {
+                if (isDestroyed()) return;
+                btnLuu.setEnabled(true);
+                hienLoiDoiTen(txtLoiDoiTen, XuLyLoi.thongBaoMatMang());
+            }
+        });
+    }
+
     // (4) Hiển thị: ẩn hết các view và căn giữa, mỗi trạng thái tự bật phần của mình
     private void anTatCa() {
         khungNoiDung.setGravity(Gravity.CENTER);
         View[] cacView = {pbDangTai, imgChuaDangNhap, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen, txtEmail,
-                btnDangNhap, btnThuLai, btnDangXuat};
+                btnDangNhap, btnThuLai, btnDoiTen, btnDangXuat};
         for (View v : cacView) v.setVisibility(View.GONE);
     }
 
@@ -205,6 +269,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail.setText(hoSo.email);
         txtHoTen.setVisibility(View.VISIBLE);
         txtEmail.setVisibility(View.VISIBLE);
+        btnDoiTen.setVisibility(View.VISIBLE);
         btnDangXuat.setVisibility(View.VISIBLE);
     }
 
@@ -223,5 +288,11 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtLoi.setVisibility(View.VISIBLE);
         btnThuLai.setVisibility(View.VISIBLE);
         btnDangXuat.setVisibility(View.VISIBLE);
+    }
+
+    // Hiện câu lỗi trong hộp thoại đổi họ tên
+    private void hienLoiDoiTen(TextView txtLoiDoiTen, String cauLoi) {
+        txtLoiDoiTen.setText(cauLoi);
+        txtLoiDoiTen.setVisibility(View.VISIBLE);
     }
 }

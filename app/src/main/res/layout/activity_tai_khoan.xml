@@ -122,6 +122,23 @@
                 android:text="@string/nut_thu_lai"
                 android:visibility="gone" />
 
+            <!-- Dòng Đổi họ tên -->
+            <TextView
+                android:id="@+id/btnDoiTen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:drawableStart="@drawable/c_ic_sua"
+                android:drawableEnd="@drawable/c_ic_mui_ten"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:padding="16dp"
+                android:text="@string/c_nut_doi_ten"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
             <!-- Dòng Đăng xuất (hiện cả khi tải hồ sơ bị lỗi) -->
             <TextView
                 android:id="@+id/btnDangXuat"
