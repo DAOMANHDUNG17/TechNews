@@ -57,6 +57,11 @@
     <string name="c_noi_dung_qua_ngan">Nội dung phải có ít nhất 10 ký tự</string>
     <string name="c_gui_phan_hoi_thanh_cong">Đã gửi phản hồi</string>
 
+    <!-- Phản hồi của tôi -->
+    <string name="c_phan_hoi_cua_toi">Phản hồi của tôi</string>
+    <string name="c_chua_co_phan_hoi">Bạn chưa gửi phản hồi nào</string>
+    <string name="c_nut_tai_them">Tải thêm</string>
+
     <!-- Chi tiết phản hồi -->
     <string name="c_tieu_de_chi_tiet_phan_hoi">Chi tiết phản hồi</string>
     <string name="c_ngay_gui">Gửi lúc %1$s</string>
