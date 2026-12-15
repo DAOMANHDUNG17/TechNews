@@ -15,8 +15,25 @@
     <string name="b_khong_co_noi_dung">Bài viết chưa có nội dung</string>
     <string name="b_link_goc_khong_hop_le">Đường dẫn bài gốc không hợp lệ</string>
     <string name="b_khong_mo_duoc_link">Không tìm thấy ứng dụng để mở liên kết</string>
+    <string name="b_xac_nhan_bao_loi_tieu_de">Xác nhận báo link lỗi</string>
+    <string name="b_xac_nhan_bao_loi_noi_dung">Bạn muốn gửi báo link lỗi cho bài viết này tới quản trị viên?</string>
+    <string name="b_nut_gui_bao_loi">Gửi báo lỗi</string>
+    <string name="b_nut_huy">Hủy</string>
+    <string name="b_da_gui_bao_loi">Đã gửi báo lỗi</string>
+    <!-- %1$s = tiêu đề bài viết -->
+    <string name="b_tieu_de_bao_loi">Link lỗi: %1$s</string>
+    <!-- %1$s = đường dẫn source_url -->
+    <string name="b_noi_dung_bao_loi">Đường dẫn bài gốc bị lỗi: %1$s</string>
+    <string name="b_noi_dung_bao_loi_khong_link">Bài viết không có đường dẫn bài gốc hợp lệ.</string>
+    <string name="b_da_luu_bai">Đã lưu bài viết</string>
+    <string name="b_da_bo_luu_bai">Đã bỏ lưu bài viết</string>
 
     <!-- Đã lưu -->
     <string name="b_tieu_de_da_luu">Đã lưu</string>
-    <string name="b_giu_cho_da_luu">Bài đã lưu (B03 – Thịnh)</string>
+    <!-- %1$s = thời gian lưu đã định dạng -->
+    <string name="b_thoi_gian_luu">Đã lưu: %1$s</string>
+    <string name="b_moi_dang_nhap_da_luu">Đăng nhập để xem bài đã lưu</string>
+    <string name="b_nut_dang_nhap">Đăng nhập</string>
+    <string name="b_chua_luu_bai_nao">Bạn chưa lưu bài nào</string>
+    <string name="b_nut_tai_them">Tải thêm</string>
 </resources>
