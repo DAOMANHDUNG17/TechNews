@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tab Tiện ích (khung chung): 3 dòng Thời tiết, Tỷ giá ngoại tệ, Giá vàng -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".chung.TienIchActivity">
+
+    <!-- Thanh tiêu đề (có kính lúp) -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Vùng các dòng tiện ích -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Dòng Thời tiết (moduleA – Dũng) -->
+        <TextView
+            android:id="@+id/btnThoiTiet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/vien_o_tim_kiem"
+            android:drawableEnd="@drawable/c_ic_mui_ten"
+            android:gravity="center_vertical"
+            android:padding="16dp"
+            android:text="@string/tien_ich_thoi_tiet"
+            android:textColor="@color/mau_chu"
+            android:textSize="16sp" />
+
+        <!-- Dòng Tỷ giá ngoại tệ (moduleB – Thịnh) -->
+        <TextView
+            android:id="@+id/btnTyGia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/vien_o_tim_kiem"
+            android:drawableEnd="@drawable/c_ic_mui_ten"
+            android:gravity="center_vertical"
+            android:padding="16dp"
+            android:text="@string/tien_ich_ty_gia"
+            android:textColor="@color/mau_chu"
+            android:textSize="16sp" />
+
+        <!-- Dòng Giá vàng (moduleC – Khánh) -->
+        <TextView
+            android:id="@+id/btnGiaVang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/vien_o_tim_kiem"
+            android:drawableEnd="@drawable/c_ic_mui_ten"
+            android:gravity="center_vertical"
+            android:padding="16dp"
+            android:text="@string/tien_ich_gia_vang"
+            android:textColor="@color/mau_chu"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <!-- Đường kẻ trên thanh tab -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/mau_vien" />
+
+    <!-- Thanh tab dưới -->
+    <include layout="@layout/thanh_tab_duoi" />
+
+</LinearLayout>

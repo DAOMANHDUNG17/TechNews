@@ -27,16 +27,23 @@
             </intent-filter>
         </activity>
 
+        <!-- chung -->
+        <activity android:name=".chung.TienIchActivity" />
+
         <!-- moduleA (Dũng) -->
         <activity android:name=".moduleA.TrangChuActivity" />
         <activity android:name=".moduleA.DanhMucActivity" />
         <activity
             android:name=".moduleA.TimKiemActivity"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".moduleA.DanhSachDanhMucActivity" />
+        <activity android:name=".moduleA.ThoiTietActivity" />
+        <activity android:name=".moduleA.LichSuDocActivity" />
 
         <!-- moduleB (Thịnh) -->
         <activity android:name=".moduleB.ChiTietBaiActivity" />
         <activity android:name=".moduleB.DaLuuActivity" />
+        <activity android:name=".moduleB.TyGiaActivity" />
 
         <!-- moduleC (Khánh) -->
         <activity
@@ -51,6 +58,9 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".moduleC.PhanHoiCuaToiActivity" />
         <activity android:name=".moduleC.ChiTietPhanHoiActivity" />
+        <activity android:name=".moduleC.GiaVangActivity" />
+        <activity android:name=".moduleC.BinhLuanActivity" />
+        <activity android:name=".moduleC.BinhLuanCuaToiActivity" />
     </application>
 
 </manifest>

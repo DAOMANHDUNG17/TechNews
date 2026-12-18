@@ -22,7 +22,6 @@ import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
 import com.example.technews.chung.PhanHoiDanhSach;
 import com.example.technews.chung.PhienDangNhap;
-import com.example.technews.chung.ThanhTabDuoi;
 import com.example.technews.chung.XuLyLoi;
 
 import java.util.ArrayList;
@@ -63,7 +62,7 @@ public class DaLuuActivity extends AppCompatActivity {
         ganSuKien();
     }
 
-    // Bấm tab chỉ đưa màn cũ lên trước, nên luôn tải lại trong onResume
+    // Mỗi lần quay lại màn thì tải lại
     @Override
     protected void onResume() {
         super.onResume();
@@ -96,9 +95,8 @@ public class DaLuuActivity extends AppCompatActivity {
         dsBaiDaLuu.setAdapter(adapterBai);
     }
 
-    // Gắn sự kiện: thanh tab dưới, nút Đăng nhập, Thử lại, Tải thêm
+    // Gắn sự kiện: nút Đăng nhập, Thử lại, Tải thêm
     private void ganSuKien() {
-        ThanhTabDuoi.gan(this, ThanhTabDuoi.DA_LUU);
         btnDangNhap.setOnClickListener(v -> ChuyenMan.moDangNhap(this));
         btnThuLai.setOnClickListener(v -> taiDuLieu());
         btnTaiThem.setOnClickListener(v -> taiTrang(trangHienTai + 1));

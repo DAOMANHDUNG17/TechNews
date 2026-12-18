@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Thanh tab dưới dùng chung: 4 ô bằng nhau. Sự kiện bấm gắn trong ThanhTabDuoi.gan(...) -->
+<!-- Thanh tab dưới dùng chung: 4 ô bằng nhau (Trang chủ · Danh mục · Tiện ích · Tài khoản).
+     Sự kiện bấm gắn trong ThanhTabDuoi.gan(...) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -20,31 +21,31 @@
         android:textColor="@color/mau_chu_phu"
         android:textSize="12sp" />
 
-    <!-- Tab Tìm kiếm -->
+    <!-- Tab Danh mục -->
     <TextView
-        android:id="@+id/tabTimKiem"
+        android:id="@+id/tabDanhMuc"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:drawableTop="@drawable/ic_tim_kiem"
+        android:drawableTop="@drawable/ic_danh_muc"
         android:gravity="center"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="@string/tab_tim_kiem"
+        android:text="@string/tab_danh_muc"
         android:textColor="@color/mau_chu_phu"
         android:textSize="12sp" />
 
-    <!-- Tab Đã lưu -->
+    <!-- Tab Tiện ích -->
     <TextView
-        android:id="@+id/tabDaLuu"
+        android:id="@+id/tabTienIch"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:drawableTop="@drawable/ic_da_luu"
+        android:drawableTop="@drawable/ic_tien_ich"
         android:gravity="center"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
-        android:text="@string/tab_da_luu"
+        android:text="@string/tab_tien_ich"
         android:textColor="@color/mau_chu_phu"
         android:textSize="12sp" />
 

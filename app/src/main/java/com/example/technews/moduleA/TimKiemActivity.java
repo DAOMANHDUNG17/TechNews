@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -27,7 +28,6 @@ import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ArticleCard;
 import com.example.technews.chung.PhanHoiDanhSach;
-import com.example.technews.chung.ThanhTabDuoi;
 import com.example.technews.chung.XuLyLoi;
 
 import java.util.ArrayList;
@@ -36,19 +36,20 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-// Màn Tìm kiếm (A03 – Dũng): tìm bài theo từ khóa trong tiêu đề hoặc tóm tắt, phân trang bằng nút "Tải thêm"
+// Màn Tìm kiếm (A03 – Dũng): tìm bài theo từ khóa trong tiêu đề hoặc tóm tắt, phân trang bằng nút "Tải thêm".
+// GĐ2: không còn là tab; mở bằng kính lúp trên thanh tiêu đề (ThanhTieuDe), Back để về màn trước
 public class TimKiemActivity extends AppCompatActivity {
 
     // Số bài mỗi trang. Dữ liệu demo ít nên để 5 cho thấy phân trang; muốn đổi chỉ sửa dòng này
     private static final int SO_BAI_MOI_TRANG = 5;
 
-    // Tên khóa gửi từ khóa sang màn này (từ ô tìm nhanh ở Trang chủ)
+    // Tên khóa gửi từ khóa sang màn này (null/rỗng = mở với ô trống)
     public static final String TU_KHOA = "tu_khoa";
 
     // (1) Khai báo view
     private TextView txtTieuDeMan;
     private EditText edtTuKhoa;
-    private Button btnTimKiem;
+    private Button btnTim;
     private TextView txtKetQua;
     private ProgressBar pbDangTai;
     private RecyclerView dsBaiViet;
@@ -62,10 +63,10 @@ public class TimKiemActivity extends AppCompatActivity {
     private int trangDaTai = 0;          // đã tải tới trang nào
     private int trangBiLoi = 1;          // trang vừa gọi lỗi (để Thử lại gọi đúng trang đó)
 
-    // Mở màn Tìm kiếm và tìm luôn từ khóa, vd. TimKiemActivity.mo(this, "android")
+    // Mở màn Tìm kiếm: có từ khóa thì tìm luôn, vd. TimKiemActivity.mo(this, "android");
+    // truyền null thì ô trống, bàn phím bật sẵn (kính lúp gọi kiểu này)
     public static void mo(Context context, String tuKhoa) {
         Intent yDinh = new Intent(context, TimKiemActivity.class);
-        yDinh.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         yDinh.putExtra(TU_KHOA, tuKhoa);
         context.startActivity(yDinh);
     }
@@ -80,7 +81,10 @@ public class TimKiemActivity extends AppCompatActivity {
         anhXa();
         ganSuKien();
         hienChuaTim();
-        if (savedInstanceState == null) nhanTuKhoa(getIntent());
+        if (savedInstanceState == null) {
+            nhanTuKhoa(getIntent());
+            if (edtTuKhoa.getText().toString().trim().isEmpty()) moBanPhim();
+        }
     }
 
     // Xoay màn: Android điền lại chữ cũ vào ô ở bước này (sau onCreate) → tìm lại để hiện kết quả
@@ -90,15 +94,7 @@ public class TimKiemActivity extends AppCompatActivity {
         if (!edtTuKhoa.getText().toString().trim().isEmpty()) timMoi();
     }
 
-    // Màn đã mở sẵn được đưa lên trước (onCreate không chạy lại) → nhận từ khóa mới ở đây
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        nhanTuKhoa(intent);
-    }
-
-    // Có từ khóa gửi kèm → điền vào ô rồi tìm luôn; mở từ thanh tab (không kèm) thì giữ nguyên màn
+    // Có từ khóa gửi kèm → điền vào ô rồi tìm luôn; mở từ kính lúp (không kèm) thì giữ ô trống
     private void nhanTuKhoa(Intent intent) {
         String tuKhoa = intent.getStringExtra(TU_KHOA);
         if (tuKhoa == null || tuKhoa.trim().isEmpty()) return;
@@ -122,7 +118,7 @@ public class TimKiemActivity extends AppCompatActivity {
         txtTieuDeMan = findViewById(R.id.txtTieuDeMan);
         txtTieuDeMan.setText(R.string.a_tieu_de_tim_kiem);
         edtTuKhoa = findViewById(R.id.edtTuKhoa);
-        btnTimKiem = findViewById(R.id.btnTimKiem);
+        btnTim = findViewById(R.id.btnTim);
         txtKetQua = findViewById(R.id.txtKetQua);
         pbDangTai = findViewById(R.id.pbDangTai);
         dsBaiViet = findViewById(R.id.dsBaiViet);
@@ -135,10 +131,9 @@ public class TimKiemActivity extends AppCompatActivity {
         dsBaiViet.setAdapter(adapterBai);
     }
 
-    // Gắn sự kiện: thanh tab dưới, nút Tìm, nút tìm trên bàn phím, Thử lại, Tải thêm
+    // Gắn sự kiện: nút Tìm, nút tìm trên bàn phím, Thử lại, Tải thêm
     private void ganSuKien() {
-        ThanhTabDuoi.gan(this, ThanhTabDuoi.TIM_KIEM);
-        btnTimKiem.setOnClickListener(v -> timMoi());
+        btnTim.setOnClickListener(v -> timMoi());
         edtTuKhoa.setOnEditorActionListener((v, hanhDong, suKien) -> {
             boolean bamTim = hanhDong == EditorInfo.IME_ACTION_SEARCH;
             boolean bamEnter = suKien != null && suKien.getKeyCode() == KeyEvent.KEYCODE_ENTER
@@ -173,6 +168,13 @@ public class TimKiemActivity extends AppCompatActivity {
     private void taiThem() {
         if (dangTai || tuKhoaDangTim == null) return;
         goiApi(trangDaTai + 1);
+    }
+
+    // Ô trống: đặt con trỏ vào ô và bật bàn phím ngay khi màn hiện
+    private void moBanPhim() {
+        edtTuKhoa.requestFocus();
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+                | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     }
 
     // Ẩn bàn phím

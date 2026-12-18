@@ -79,13 +79,4 @@
         android:textColor="@color/white"
         android:visibility="gone" />
 
-    <!-- Đường kẻ trên thanh tab -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/mau_vien" />
-
-    <!-- Thanh tab dưới -->
-    <include layout="@layout/thanh_tab_duoi" />
-
 </LinearLayout>

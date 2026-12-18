@@ -1,12 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Thanh tiêu đề dùng chung: mỗi màn <include> rồi đặt chữ trong Java (txtTieuDeMan) -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/txtTieuDeMan"
+<!-- Thanh tiêu đề dùng chung: mỗi màn <include> rồi đặt chữ trong Java (txtTieuDeMan).
+     Kính lúp (btnTimKiem) mặc định ẩn, chỉ hiện ở màn có thanh tab (ThanhTieuDe.ganNutTimKiem) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@color/mau_chinh"
-    android:padding="16dp"
-    android:text="@string/app_name"
-    android:textColor="@color/white"
-    android:textSize="20sp"
-    android:textStyle="bold" />
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <!-- Chữ tiêu đề màn -->
+    <TextView
+        android:id="@+id/txtTieuDeMan"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:padding="16dp"
+        android:text="@string/app_name"
+        android:textColor="@color/white"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <!-- Nút kính lúp: mở màn Tìm kiếm -->
+    <ImageView
+        android:id="@+id/btnTimKiem"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="4dp"
+        android:contentDescription="@string/mo_ta_tim_kiem"
+        android:padding="12dp"
+        android:src="@drawable/ic_tim_kiem"
+        android:visibility="gone"
+        app:tint="@color/white" />
+
+</LinearLayout>

@@ -28,12 +28,15 @@ import com.example.technews.chung.PhienDangNhap;
 import com.example.technews.chung.Profile;
 import com.example.technews.chung.ThanhTabDuoi;
 import com.example.technews.chung.XuLyLoi;
+import com.example.technews.moduleA.LichSuDocActivity;
+import com.example.technews.moduleB.DaLuuActivity;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-// Màn Tài khoản (C02 – Khánh): xem hồ sơ, mở phần phản hồi, đổi họ tên, đăng xuất. Chưa đăng nhập thì mời đăng nhập.
+// Màn Tài khoản (C02 – Khánh): xem hồ sơ, mở Bài đã lưu / Lịch sử đọc / Bình luận của tôi, phần phản hồi,
+// đổi họ tên, đăng xuất. Chưa đăng nhập thì mời đăng nhập.
 public class TaiKhoanActivity extends AppCompatActivity {
 
     // (1) Khai báo view
@@ -48,6 +51,9 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private TextView txtEmail;
     private Button btnDangNhap;
     private Button btnThuLai;
+    private TextView btnDaLuu;
+    private TextView btnLichSuDoc;
+    private TextView btnBinhLuanCuaToi;
     private TextView btnGuiPhanHoi;
     private TextView btnPhanHoiCuaToi;
     private TextView btnDoiTen;
@@ -106,6 +112,9 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail = findViewById(R.id.txtEmail);
         btnDangNhap = findViewById(R.id.btnDangNhap);
         btnThuLai = findViewById(R.id.btnThuLai);
+        btnDaLuu = findViewById(R.id.btnDaLuu);
+        btnLichSuDoc = findViewById(R.id.btnLichSuDoc);
+        btnBinhLuanCuaToi = findViewById(R.id.btnBinhLuanCuaToi);
         btnGuiPhanHoi = findViewById(R.id.btnGuiPhanHoi);
         btnPhanHoiCuaToi = findViewById(R.id.btnPhanHoiCuaToi);
         btnDoiTen = findViewById(R.id.btnDoiTen);
@@ -117,6 +126,9 @@ public class TaiKhoanActivity extends AppCompatActivity {
         ThanhTabDuoi.gan(this, ThanhTabDuoi.TAI_KHOAN);
         btnDangNhap.setOnClickListener(v -> ChuyenMan.moDangNhap(this));
         btnThuLai.setOnClickListener(v -> taiDuLieu());
+        btnDaLuu.setOnClickListener(v -> startActivity(new Intent(this, DaLuuActivity.class)));
+        btnLichSuDoc.setOnClickListener(v -> startActivity(new Intent(this, LichSuDocActivity.class)));
+        btnBinhLuanCuaToi.setOnClickListener(v -> startActivity(new Intent(this, BinhLuanCuaToiActivity.class)));
         btnGuiPhanHoi.setOnClickListener(v -> startActivity(new Intent(this, GuiPhanHoiActivity.class)));
         btnPhanHoiCuaToi.setOnClickListener(v -> startActivity(new Intent(this, PhanHoiCuaToiActivity.class)));
         btnDoiTen.setOnClickListener(v -> moHopThoaiDoiTen());
@@ -247,7 +259,8 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private void anTatCa() {
         khungNoiDung.setGravity(Gravity.CENTER);
         View[] cacView = {pbDangTai, imgChuaDangNhap, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen, txtEmail,
-                btnDangNhap, btnThuLai, btnGuiPhanHoi, btnPhanHoiCuaToi, btnDoiTen, btnDangXuat};
+                btnDangNhap, btnThuLai, btnDaLuu, btnLichSuDoc, btnBinhLuanCuaToi, btnGuiPhanHoi, btnPhanHoiCuaToi,
+                btnDoiTen, btnDangXuat};
         for (View v : cacView) v.setVisibility(View.GONE);
     }
 
@@ -276,6 +289,9 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail.setText(hoSo.email);
         txtHoTen.setVisibility(View.VISIBLE);
         txtEmail.setVisibility(View.VISIBLE);
+        btnDaLuu.setVisibility(View.VISIBLE);
+        btnLichSuDoc.setVisibility(View.VISIBLE);
+        btnBinhLuanCuaToi.setVisibility(View.VISIBLE);
         btnGuiPhanHoi.setVisibility(View.VISIBLE);
         btnPhanHoiCuaToi.setVisibility(View.VISIBLE);
         btnDoiTen.setVisibility(View.VISIBLE);

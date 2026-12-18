@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn giữ chỗ dùng chung cho chức năng chưa làm: tiêu đề + 1 câu giữa màn.
+     Không có thanh tab dưới, Back để quay về. Ai làm màn thật thì tạo XML riêng thay cho file này -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Câu giữ chỗ (đặt trong Java) -->
+    <TextView
+        android:id="@+id/txtNoiDungGiuCho"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:padding="24dp"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="16sp" />
+
+</LinearLayout>

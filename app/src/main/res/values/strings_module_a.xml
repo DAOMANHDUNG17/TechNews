@@ -1,14 +1,21 @@
-<!-- Chuỗi của moduleA (Dũng): Trang chủ, Danh mục, Tìm kiếm -->
+<!-- Chuỗi của moduleA (Dũng): Trang chủ, Danh mục, Tìm kiếm, màn giữ chỗ GĐ2 -->
 <resources>
     <!-- Trang chủ -->
     <string name="a_tieu_de_trang_chu">TechNews</string>
-    <string name="a_goi_y_tim_kiem">Tìm bài viết…</string>
     <string name="a_tin_moi_nhat">Tin mới nhất</string>
     <string name="a_chua_co_bai">Chưa có bài viết nào</string>
 
-    <!-- Danh mục -->
+    <!-- Tab Danh mục (danh sách các danh mục) -->
+    <string name="a_tieu_de_danh_sach_danh_muc">Danh mục</string>
+    <string name="a_chua_co_danh_muc">Chưa có danh mục nào</string>
+
+    <!-- Danh mục (bài của 1 danh mục) -->
     <string name="a_khong_tim_thay_danh_muc">Không tìm thấy danh mục</string>
     <string name="a_danh_muc_chua_co_bai">Danh mục này chưa có bài viết</string>
+
+    <!-- Màn giữ chỗ GĐ2 (Dũng làm thật) -->
+    <string name="a_tieu_de_thoi_tiet">Thời tiết</string>
+    <string name="a_tieu_de_lich_su_doc">Lịch sử đọc</string>
 
     <!-- Dòng bài viết -->
     <string name="a_mo_ta_anh_bai">Ảnh bài viết</string>
