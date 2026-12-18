@@ -16,6 +16,34 @@
     <!-- Màn giữ chỗ GĐ2 (Dũng làm thật) -->
     <string name="a_tieu_de_thoi_tiet">Thời tiết</string>
     <string name="a_tieu_de_lich_su_doc">Lịch sử đọc</string>
+    <string name="a_tieu_de_lich">Lịch Việt</string>
+
+    <!-- Thẻ Lịch Việt ở tab Tiện ích -->
+    <string name="a_thu_chua_co">THỨ —</string>
+    <string name="a_thang_nam_chua_co">TH.— - ——</string>
+    <!-- %1$d = tháng (1–12), %2$d = năm, vd. "TH.12 - 2026" -->
+    <string name="a_thang_nam">TH.%1$d - %2$d</string>
+    <string name="a_ngay_am_chua_co">Âm lịch: —</string>
+    <string name="a_nam_am_chua_co">Năm —</string>
+    <string name="a_nut_doi_ngay">📅 Đổi ngày</string>
+    <string name="a_nut_xem_lich_thang">🗓️ Xem lịch tháng</string>
+    <!-- Thứ trong tuần, theo thứ tự Calendar.DAY_OF_WEEK: [0] = Chủ nhật -->
+    <string-array name="a_cac_thu">
+        <item>CHỦ NHẬT</item>
+        <item>THỨ HAI</item>
+        <item>THỨ BA</item>
+        <item>THỨ TƯ</item>
+        <item>THỨ NĂM</item>
+        <item>THỨ SÁU</item>
+        <item>THỨ BẢY</item>
+    </string-array>
+
+    <!-- Thẻ Thời tiết ở tab Tiện ích -->
+    <string name="a_thanh_pho_mau">📍 Hà Nội</string>
+    <string name="a_nhiet_do_chua_co">—°</string>
+    <string name="a_chi_tiet_thoi_tiet_chua_co" formatted="false">Ẩm —% · Gió — km/h</string>
+    <string name="a_bieu_tuong_mau">⛅</string>
+    <string name="a_cao_thap_chua_co">—/—</string>
 
     <!-- Dòng bài viết -->
     <string name="a_mo_ta_anh_bai">Ảnh bài viết</string>

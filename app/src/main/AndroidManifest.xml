@@ -39,6 +39,7 @@
         <activity android:name=".moduleA.DanhSachDanhMucActivity" />
         <activity android:name=".moduleA.ThoiTietActivity" />
         <activity android:name=".moduleA.LichSuDocActivity" />
+        <activity android:name=".moduleA.LichActivity" />
 
         <!-- moduleB (Thịnh) -->
         <activity android:name=".moduleB.ChiTietBaiActivity" />

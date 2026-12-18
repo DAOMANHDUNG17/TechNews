@@ -37,6 +37,12 @@
     <!-- Màn giữ chỗ GĐ2 (Thịnh làm thật) -->
     <string name="b_tieu_de_ty_gia">Tỷ giá ngoại tệ</string>
 
+    <!-- Thẻ Ngoại tệ ở tab Tiện ích -->
+    <string name="b_ngoai_te_usd">🇺🇸 USD</string>
+    <string name="b_ngoai_te_eur">🇪🇺 EUR</string>
+    <string name="b_ngoai_te_jpy">🇯🇵 JPY</string>
+    <string name="b_nguon_ty_gia_chua_co">Tỷ giá tham khảo · Nguồn: —\nCập nhật: —</string>
+
     <!-- Đã lưu -->
     <string name="b_tieu_de_da_luu">Đã lưu</string>
     <!-- %1$s = thời gian lưu đã định dạng -->

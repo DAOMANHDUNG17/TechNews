@@ -44,6 +44,12 @@
     <!-- Giá vàng (GĐ2, màn giữ chỗ – Khánh làm thật) -->
     <string name="c_tieu_de_gia_vang">Giá vàng</string>
 
+    <!-- Thẻ Giá vàng ở tab Tiện ích -->
+    <string name="c_ten_vang_mau">Vàng miếng SJC 1 lượng</string>
+    <string name="c_nhan_mua">Mua</string>
+    <string name="c_nhan_ban">Bán</string>
+    <string name="c_cap_nhat_chua_co">Cập nhật: —</string>
+
     <!-- Đổi họ tên -->
     <string name="c_nut_doi_ten">Đổi họ tên</string>
     <string name="c_nut_luu">Lưu</string>
