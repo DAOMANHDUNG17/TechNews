@@ -49,6 +49,105 @@ const thamSoMaPhanHoi = {
   example: 1,
 };
 
+/** :id của loại vàng. */
+const thamSoMaGiaVang = {
+  name: "id",
+  in: "path",
+  required: true,
+  description: "Mã loại vàng (số nguyên dương).",
+  schema: { type: "integer", format: "int64", minimum: 1 },
+  example: 1,
+};
+
+/** Schema GoldPriceAdmin (GĐ2-GV) — loại vàng ở API quản trị (cả đang ẩn). */
+const GoldPriceAdmin = {
+  type: "object",
+  required: ["id", "name", "unit", "buy_price", "sell_price", "sort_order", "is_visible", "updated_at", "updated_by_name"],
+  properties: {
+    id: { type: "integer", format: "int64" },
+    name: { type: "string", minLength: 1, maxLength: 100 },
+    unit: { type: "string", enum: ["luong", "chi"] },
+    buy_price: { type: "integer", format: "int64", description: "Đồng, > 0, ≤ 1.000.000.000." },
+    sell_price: { type: "integer", format: "int64", description: "Đồng, ≥ buy_price, ≤ 1.000.000.000." },
+    sort_order: { type: "integer", minimum: 0 },
+    is_visible: { type: "boolean", description: "false → không hiện trên App (BR22)." },
+    updated_at: { type: "string", format: "date-time" },
+    updated_by_name: {
+      type: "string",
+      nullable: true,
+      description: "Họ tên người sửa gần nhất; không có tên thì email; không có người thì null.",
+    },
+  },
+};
+
+/** Schema GoldPriceHistory (GĐ2-GV) — 1 lần ghi giá (do trigger ghi khi thêm mới hoặc đổi giá). */
+const GoldPriceHistory = {
+  type: "object",
+  required: ["id", "buy_price", "sell_price", "recorded_at", "recorded_by_name"],
+  properties: {
+    id: { type: "integer", format: "int64" },
+    buy_price: { type: "integer", format: "int64" },
+    sell_price: { type: "integer", format: "int64" },
+    recorded_at: { type: "string", format: "date-time" },
+    recorded_by_name: { type: "string", nullable: true, description: "Họ tên (không có thì email) Admin đã ghi giá." },
+  },
+};
+
+const viDuGiaVangAdmin = {
+  id: 1,
+  name: "Vàng miếng SJC 1 lượng",
+  unit: "luong",
+  buy_price: 150500000,
+  sell_price: 152300000,
+  sort_order: 1,
+  is_visible: true,
+  updated_at: "2026-12-18T16:27:38.295847+00:00",
+  updated_by_name: "Quản trị viên",
+};
+
+/** 400 của POST/PATCH giá vàng: vài câu lỗi hay gặp (BR22). */
+const loiGiaVang400 = {
+  description: "Dữ liệu không hợp lệ (BR22). Nhiều ô sai → các câu nối bằng \". \".",
+  content: {
+    "application/json": {
+      schema: schema("Loi"),
+      examples: {
+        giaBanNhoHon: {
+          summary: "Giá bán < giá mua",
+          value: { error: { code: "VALIDATION_ERROR", message: "Giá bán phải lớn hơn hoặc bằng giá mua" } },
+        },
+        donViSai: {
+          summary: "Đơn vị sai",
+          value: { error: { code: "VALIDATION_ERROR", message: "Đơn vị chỉ nhận luong hoặc chi" } },
+        },
+        nhieuO: {
+          summary: "Nhiều ô sai",
+          value: {
+            error: {
+              code: "VALIDATION_ERROR",
+              message: "Vui lòng nhập tên loại vàng. Giá mua phải là số nguyên lớn hơn 0",
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+const trungTenGiaVang = moTaLoi("Trùng tên, không phân biệt hoa/thường (BR22)", "DUPLICATE", "Tên loại vàng đã tồn tại");
+const khongThayGiaVang = moTaLoi("Không có loại vàng này", "NOT_FOUND", "Không tìm thấy loại vàng");
+const maGiaVangSai = moTaLoi("Mã loại vàng không phải số nguyên dương", "VALIDATION_ERROR", "Mã loại vàng không hợp lệ");
+
+/** Thuộc tính body của POST/PATCH giá vàng. */
+const oGiaVang = {
+  name: { type: "string", minLength: 1, maxLength: 100, example: "TEST-Vàng A" },
+  unit: { type: "string", enum: ["luong", "chi"], example: "luong" },
+  buy_price: { type: "integer", format: "int64", minimum: 1, maximum: 1000000000, example: 100000000 },
+  sell_price: { type: "integer", format: "int64", minimum: 1, maximum: 1000000000, example: 101000000 },
+  sort_order: { type: "integer", minimum: 0, maximum: 2147483647, example: 10 },
+  is_visible: { type: "boolean", example: true },
+};
+
 export const duongDanModuleC: MoTaDuongDan = {
   // W03 — backend/moduleC/tai-khoan/api.ts → dangNhap
   "/api/auth/login": {
@@ -724,6 +823,214 @@ export const duongDanModuleC: MoTaDuongDan = {
             },
           },
         },
+        "500": loi(500),
+      },
+    },
+  },
+
+  // GĐ2-GV (BR22) — backend/moduleC/gia-vang/quan-tri.ts → layDanhSachGiaVangAdmin, themGiaVangAdmin
+  "/api/admin/gold-prices": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layDanhSachGiaVangAdmin",
+      summary: "Admin: mọi loại vàng (cả đang ẩn)",
+      description: "Chỉ Admin. Sắp `sort_order` tăng rồi `id` tăng. Giá là số nguyên đồng.",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Mọi loại vàng",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "array", items: GoldPriceAdmin }),
+              example: { data: [viDuGiaVangAdmin] },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "500": loi(500),
+      },
+    },
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "themGiaVangAdmin",
+      summary: "Admin: thêm loại vàng",
+      description: [
+        "Chỉ Admin. Giá phải là số nguyên kiểu number (không nhận chuỗi, không nhận số lẻ), 0 < giá mua ≤ giá bán ≤ 1.000.000.000 (BR22).",
+        "Tên 1–100 ký tự, duy nhất không phân biệt hoa/thường. Mặc định `sort_order` 0, `is_visible` true. Trường lạ bị bỏ qua.",
+        "`updated_by` = Admin lấy từ token; database tự ghi 1 dòng lịch sử giá.",
+      ].join("\n\n"),
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["name", "unit", "buy_price", "sell_price"],
+              properties: oGiaVang,
+            },
+            example: { name: "TEST-Vàng A", unit: "luong", buy_price: 100000000, sell_price: 101000000 },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã thêm",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(GoldPriceAdmin),
+              example: {
+                data: {
+                  ...viDuGiaVangAdmin, id: 4, name: "TEST-Vàng A", buy_price: 100000000, sell_price: 101000000,
+                  sort_order: 0, updated_by_name: "Test GV Admin",
+                },
+              },
+            },
+          },
+        },
+        "400": loiGiaVang400,
+        "401": loi(401),
+        "403": loiAdmin403,
+        "409": trungTenGiaVang,
+        "500": loi(500),
+      },
+    },
+  },
+
+  // GĐ2-GV (BR22) — backend/moduleC/gia-vang/quan-tri.ts → suaGiaVangAdmin, xoaGiaVangAdmin
+  "/api/admin/gold-prices/{id}": {
+    patch: {
+      tags: [TAG_MODULE_C],
+      operationId: "suaGiaVangAdmin",
+      summary: "Admin: sửa loại vàng (đổi giá, tên, thứ tự, ẩn/hiện)",
+      description: [
+        "Chỉ Admin. Gửi 1 hay nhiều ô; trường lạ bị bỏ qua; không có ô hợp lệ nào → 400.",
+        "Chỉ gửi 1 giá → so với giá còn lại đang có, giá bán < giá mua → 400.",
+        "Đổi giá → database tự ghi 1 dòng lịch sử; chỉ đổi tên/thứ tự/ẩn hiện hoặc gửi đúng giá đang có → không ghi.",
+      ].join("\n\n"),
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaGiaVang],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: { type: "object", properties: oGiaVang },
+            example: { buy_price: 100500000, sell_price: 101300000 },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Loại vàng sau khi sửa",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(GoldPriceAdmin),
+              example: { data: viDuGiaVangAdmin },
+            },
+          },
+        },
+        "400": {
+          description: "Mã sai, dữ liệu sai (BR22) hoặc body không có ô nào hợp lệ",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                ...loiGiaVang400.content["application/json"].examples,
+                maSai: {
+                  summary: "Mã loại vàng sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Mã loại vàng không hợp lệ" } },
+                },
+                rong: {
+                  summary: "Không có ô hợp lệ",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Không có thông tin nào để cập nhật" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": khongThayGiaVang,
+        "409": trungTenGiaVang,
+        "500": loi(500),
+      },
+    },
+    delete: {
+      tags: [TAG_MODULE_C],
+      operationId: "xoaGiaVangAdmin",
+      summary: "Admin: xóa loại vàng (xóa luôn lịch sử giá)",
+      description: "Chỉ Admin. Lịch sử giá của loại này bị xóa theo (ON DELETE CASCADE).",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaGiaVang],
+      responses: {
+        "204": { description: "Đã xóa, không có body" },
+        "400": maGiaVangSai,
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": khongThayGiaVang,
+        "500": loi(500),
+      },
+    },
+  },
+
+  // GĐ2-GV (BR22) — backend/moduleC/gia-vang/quan-tri.ts → layLichSuGiaVangAdmin
+  "/api/admin/gold-prices/{id}/history": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layLichSuGiaVangAdmin",
+      summary: "Admin: lịch sử giá của 1 loại vàng",
+      description:
+        "Chỉ Admin. Mới nhất trước (`recorded_at` giảm rồi `id` giảm). Trang vượt quá → `data: []`, `meta.total` vẫn đúng.",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        thamSoMaGiaVang,
+        { $ref: "#/components/parameters/page" },
+        { $ref: "#/components/parameters/limit" },
+      ],
+      responses: {
+        "200": {
+          description: "Lịch sử giá",
+          content: {
+            "application/json": {
+              schema: taoDanhSach(GoldPriceHistory),
+              example: {
+                data: [
+                  {
+                    id: 4, buy_price: 150500000, sell_price: 152300000,
+                    recorded_at: "2026-12-18T16:27:38.295847+00:00", recorded_by_name: "Quản trị viên",
+                  },
+                  {
+                    id: 1, buy_price: 150000000, sell_price: 152000000,
+                    recorded_at: "2026-12-18T16:27:38.295847+00:00", recorded_by_name: "Quản trị viên",
+                  },
+                ],
+                meta: { page: 1, limit: 20, total: 2 },
+              },
+            },
+          },
+        },
+        "400": {
+          description: "Mã loại vàng sai, hoặc page/limit sai",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                maSai: {
+                  summary: "Mã loại vàng sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Mã loại vàng không hợp lệ" } },
+                },
+                limitSai: {
+                  summary: "limit ngoài 1–50",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Tham số limit phải là số nguyên từ 1 đến 50" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": khongThayGiaVang,
         "500": loi(500),
       },
     },
