@@ -16,7 +16,7 @@ export function schema(ten: string) {
 }
 
 /** Trỏ tới 1 lỗi dùng chung trong components.responses, vd. loi(401) → Loi401. */
-export function loi(maHttp: 400 | 401 | 403 | 404 | 409 | 500) {
+export function loi(maHttp: 400 | 401 | 403 | 404 | 409 | 500 | 502) {
   return { $ref: `#/components/responses/Loi${maHttp}` };
 }
 
@@ -56,6 +56,7 @@ const MA_LOI = [
   "DUPLICATE",
   "INVALID_STATE",
   "INTERNAL_ERROR",
+  "UPSTREAM_ERROR",
 ];
 
 /**
@@ -261,6 +262,11 @@ export const thongTinChung = {
       Loi404: moTaLoi("Không tìm thấy", "NOT_FOUND", "Không tìm thấy dữ liệu"),
       Loi409: moTaLoi("Trùng dữ liệu hoặc sai trạng thái", "DUPLICATE", "Dữ liệu bị trùng với dữ liệu đã có"),
       Loi500: moTaLoi("Lỗi không lường trước", "INTERNAL_ERROR", "Có lỗi xảy ra, vui lòng thử lại sau"),
+      Loi502: moTaLoi(
+        "Dịch vụ bên ngoài lỗi, chậm quá 8 giây hoặc trả sai dạng",
+        "UPSTREAM_ERROR",
+        "Không lấy được dữ liệu từ dịch vụ bên ngoài, vui lòng thử lại",
+      ),
     },
   },
 };

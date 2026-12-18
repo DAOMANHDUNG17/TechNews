@@ -18,7 +18,8 @@ export type MaLoi =
   | "NOT_FOUND" // 404
   | "DUPLICATE" // 409
   | "INVALID_STATE" // 409
-  | "INTERNAL_ERROR"; // 500
+  | "INTERNAL_ERROR" // 500
+  | "UPSTREAM_ERROR"; // 502 — dịch vụ bên ngoài lỗi (thời tiết, tỷ giá)
 
 // ===== Dữ liệu =====
 /** Bài trong danh sách công khai (đọc từ view public_articles). */

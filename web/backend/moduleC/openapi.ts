@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module C — Khánh (tài khoản, phản hồi, quản lý tài khoản).
+// Mô tả OpenAPI (Swagger) cho API của Module C — Khánh (tài khoản, phản hồi, quản lý tài khoản, giá vàng).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_C], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -671,6 +671,59 @@ export const duongDanModuleC: MoTaDuongDan = {
         "403": loiAdmin403,
         "404": moTaLoi("Không có tài khoản này", "NOT_FOUND", "Không tìm thấy tài khoản"),
         "409": moTaLoi("Admin tự khóa chính mình", "INVALID_STATE", "Không thể tự khóa tài khoản của chính mình"),
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR22) — backend/moduleC/gia-vang/api.ts → layGiaVang
+  "/api/utilities/gold-prices": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layGiaVang",
+      summary: "Giá vàng đang hiện",
+      description: [
+        "Không cần đăng nhập. Chỉ loại vàng đang hiện (BR22), sắp `sort_order` tăng rồi `id` tăng. Không có loại nào → `[]`.",
+        "Giá là số nguyên đồng. `buy_change`/`sell_change` = giá hiện tại − giá ở lần ghi lịch sử ngay trước; chưa có lần trước → null.",
+        "`updated_at` = lúc đổi giá gần nhất (dòng lịch sử mới nhất).",
+      ].join("\n\n"),
+      security: [],
+      responses: {
+        "200": {
+          description: "Các loại vàng",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["id", "name", "unit", "buy_price", "sell_price", "buy_change", "sell_change", "updated_at"],
+                  properties: {
+                    id: { type: "integer", format: "int64" },
+                    name: { type: "string" },
+                    unit: { type: "string", enum: ["luong", "chi"] },
+                    buy_price: { type: "integer", format: "int64", description: "Đồng." },
+                    sell_price: { type: "integer", format: "int64", description: "Đồng." },
+                    buy_change: { type: "integer", format: "int64", nullable: true },
+                    sell_change: { type: "integer", format: "int64", nullable: true },
+                    updated_at: { type: "string", format: "date-time" },
+                  },
+                },
+              }),
+              example: {
+                data: [
+                  {
+                    id: 1, name: "Vàng miếng SJC 1 lượng", unit: "luong", buy_price: 150500000, sell_price: 152300000,
+                    buy_change: 500000, sell_change: 300000, updated_at: "2026-12-18T02:00:00+00:00",
+                  },
+                  {
+                    id: 2, name: "Nhẫn tròn 9999", unit: "chi", buy_price: 14800000, sell_price: 15100000,
+                    buy_change: null, sell_change: null, updated_at: "2026-12-17T02:00:00+00:00",
+                  },
+                ],
+              },
+            },
+          },
+        },
         "500": loi(500),
       },
     },

@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module B — Thịnh (chi tiết bài, soạn/sửa bài, trạng thái bài, bài đã lưu).
+// Mô tả OpenAPI (Swagger) cho API của Module B — Thịnh (chi tiết bài, soạn/sửa bài, trạng thái bài, bài đã lưu, tỷ giá).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_B], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -412,6 +412,68 @@ export const duongDanModuleB: MoTaDuongDan = {
         "403": taiKhoanKhoa,
         "404": moTaLoi("Chưa lưu bài này", "NOT_FOUND", "Bài viết chưa có trong danh sách đã lưu"),
         "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR20) — backend/moduleB/ty-gia/api.ts → layTyGia
+  "/api/utilities/exchange-rates": {
+    get: {
+      tags: [TAG_MODULE_B],
+      operationId: "layTyGia",
+      summary: "Tỷ giá tham khảo 8 ngoại tệ",
+      description: [
+        "Không cần đăng nhập. **Tỷ giá tham khảo** (giá giữa thị trường), không phải giá mua/bán của ngân hàng (BR20).",
+        "Máy chủ lấy từ ExchangeRate-API tối đa 1 lần/giờ (hoặc khi database thiếu ngoại tệ), ghi vào bảng `exchange_rates`, rồi đọc lại từ database.",
+        "`vnd` = số đồng cho 1 đơn vị ngoại tệ (2 chữ số thập phân). `change_percent` = % thay đổi so với lần giá trước (2 chữ số); chưa có lần trước → null.",
+        "Nguồn chỉ cập nhật 1 lần/ngày nên `updated_at` có thể là hôm qua và `change_percent` thường giữ nguyên cả ngày.",
+        "Nguồn lỗi mà database còn tỷ giá → 200 với tỷ giá cũ; database trống → 502.",
+      ].join("\n\n"),
+      security: [],
+      responses: {
+        "200": {
+          description: "8 ngoại tệ theo thứ tự cố định",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({
+                type: "object",
+                required: ["updated_at", "source_name", "source_url", "rates"],
+                properties: {
+                  updated_at: { type: "string", format: "date-time", description: "Lúc nguồn cập nhật gần nhất." },
+                  source_name: { type: "string" },
+                  source_url: { type: "string", format: "uri" },
+                  rates: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      required: ["code", "name", "flag", "vnd", "change_percent"],
+                      properties: {
+                        code: { type: "string", example: "USD" },
+                        name: { type: "string", example: "Đô la Mỹ" },
+                        flag: { type: "string", description: "Emoji cờ.", example: "🇺🇸" },
+                        vnd: { type: "number", description: "Số đồng cho 1 đơn vị ngoại tệ." },
+                        change_percent: { type: "number", nullable: true },
+                      },
+                    },
+                  },
+                },
+              }),
+              example: {
+                data: {
+                  updated_at: "2026-12-18T00:02:31+00:00",
+                  source_name: "ExchangeRate-API",
+                  source_url: "https://www.exchangerate-api.com",
+                  rates: [
+                    { code: "USD", name: "Đô la Mỹ", flag: "🇺🇸", vnd: 26150.5, change_percent: 0.12 },
+                    { code: "EUR", name: "Euro", flag: "🇪🇺", vnd: 30512.37, change_percent: -0.05 },
+                    { code: "JPY", name: "Yên Nhật", flag: "🇯🇵", vnd: 171.42, change_percent: null },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        "500": loi(500),
+        "502": loi(502),
       },
     },
   },

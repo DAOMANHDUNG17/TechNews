@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê).
+// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_A], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -45,6 +45,94 @@ const AdminStats = {
           category_id: { type: "integer", format: "int64" },
           category_name: { type: "string" },
           count: { type: "integer" },
+        },
+      },
+    },
+  },
+};
+
+/** Schema 1 ngày Lịch Việt (GĐ2-TI). */
+const LichNgay = {
+  type: "object",
+  required: ["date", "weekday", "lunar", "events"],
+  properties: {
+    date: { type: "string", format: "date", description: "Ngày dương lịch YYYY-MM-DD." },
+    weekday: { type: "string", description: "Thứ Hai … Thứ Bảy, Chủ nhật." },
+    lunar: {
+      type: "object",
+      required: ["day", "month", "year", "is_leap_month", "year_name"],
+      properties: {
+        day: { type: "integer", minimum: 1, maximum: 30 },
+        month: { type: "integer", minimum: 1, maximum: 12 },
+        year: { type: "integer" },
+        is_leap_month: { type: "boolean", description: "true khi đang ở tháng nhuận." },
+        year_name: { type: "string", description: "Năm can chi, vd. Bính Ngọ." },
+      },
+    },
+    events: { type: "array", items: { type: "string" }, description: "Sự kiện cố định (BR35); không có → []." },
+  },
+};
+
+/** Schema Lịch Việt cả tháng (GĐ2-TI). */
+const LichThang = {
+  type: "object",
+  required: ["year", "month", "days"],
+  properties: {
+    year: { type: "integer" },
+    month: { type: "integer" },
+    days: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["date", "day", "weekday", "lunar_day", "lunar_month", "is_leap_month", "is_today", "events"],
+        properties: {
+          date: { type: "string", format: "date" },
+          day: { type: "integer" },
+          weekday: { type: "integer", minimum: 1, maximum: 7, description: "1 = Thứ Hai … 7 = Chủ nhật." },
+          lunar_day: { type: "integer" },
+          lunar_month: { type: "integer" },
+          is_leap_month: { type: "boolean" },
+          is_today: { type: "boolean", description: "So với hôm nay giờ Việt Nam." },
+          events: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
+  },
+};
+
+/** Schema Thời tiết (GĐ2-TI). */
+const ThoiTiet = {
+  type: "object",
+  required: ["city_code", "city_name", "updated_at", "current", "daily"],
+  properties: {
+    city_code: { type: "string" },
+    city_name: { type: "string" },
+    updated_at: { type: "string", format: "date-time", description: "Lúc lấy từ Open-Meteo." },
+    current: {
+      type: "object",
+      required: ["temperature", "humidity", "wind_speed", "weather_code", "description"],
+      properties: {
+        temperature: { type: "number", description: "°C" },
+        humidity: { type: "integer", description: "%" },
+        wind_speed: { type: "number", description: "km/h" },
+        weather_code: { type: "integer", description: "Mã WMO (bổ sung để App chọn biểu tượng)." },
+        description: { type: "string" },
+      },
+    },
+    daily: {
+      type: "array",
+      minItems: 7,
+      maxItems: 7,
+      items: {
+        type: "object",
+        required: ["date", "temp_max", "temp_min", "rain_chance", "weather_code", "description"],
+        properties: {
+          date: { type: "string", format: "date" },
+          temp_max: { type: "number" },
+          temp_min: { type: "number" },
+          rain_chance: { type: "integer", nullable: true, description: "% khả năng mưa; null nếu nguồn không có." },
+          weather_code: { type: "integer" },
+          description: { type: "string" },
         },
       },
     },
@@ -383,6 +471,255 @@ export const duongDanModuleA: MoTaDuongDan = {
         "401": loi(401),
         "403": loi(403),
         "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR35) — backend/moduleA/lich-viet/api.ts → layLichNgay
+  "/api/utilities/calendar": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layLichNgay",
+      summary: "Lịch Việt 1 ngày: thứ, âm lịch, năm can chi, sự kiện",
+      description: [
+        "Không cần đăng nhập. Âm lịch tính ở máy chủ theo thuật toán Hồ Ngọc Đức, múi giờ +7 (BR35).",
+        "Chỉ hỗ trợ năm 1900–2100. `events`: sự kiện dương lịch trước, âm lịch sau (âm lịch chỉ tính ở tháng không nhuận); không có → `[]`.",
+      ].join("\n\n"),
+      security: [],
+      parameters: [
+        {
+          name: "date",
+          in: "query",
+          required: false,
+          description: "Ngày dương lịch dạng YYYY-MM-DD. Bỏ trống = hôm nay theo giờ Việt Nam.",
+          schema: { type: "string", format: "date" },
+          example: "2027-02-06",
+        },
+      ],
+      responses: {
+        "200": {
+          description: "Thông tin ngày",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LichNgay),
+              example: {
+                data: {
+                  date: "2027-02-06",
+                  weekday: "Thứ Bảy",
+                  lunar: { day: 1, month: 1, year: 2027, is_leap_month: false, year_name: "Đinh Mùi" },
+                  events: ["Tết Nguyên đán"],
+                },
+              },
+            },
+          },
+        },
+        "400": {
+          description: "Ngày sai dạng, không có thật (vd. 2026-02-30) hoặc ngoài 1900–2100",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                saiDang: {
+                  summary: "Sai dạng / không có thật",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Ngày không hợp lệ, dùng dạng YYYY-MM-DD" } },
+                },
+                ngoaiNam: {
+                  summary: "Ngoài 1900–2100",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Chỉ hỗ trợ năm 1900–2100" } },
+                },
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR35) — backend/moduleA/lich-viet/api.ts → layLichThang
+  "/api/utilities/calendar/month": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layLichThang",
+      summary: "Lịch Việt cả tháng (cho lưới 7 cột)",
+      description:
+        "Không cần đăng nhập. Đủ mọi ngày của tháng, theo thứ tự. `weekday` là số 1–7 (1 = Thứ Hai … 7 = Chủ nhật); " +
+        "`is_today` so với hôm nay giờ Việt Nam. Bỏ trống year/month = tháng hiện tại giờ Việt Nam.",
+      security: [],
+      parameters: [
+        {
+          name: "year",
+          in: "query",
+          required: false,
+          description: "Năm dương lịch 1900–2100.",
+          schema: { type: "integer", minimum: 1900, maximum: 2100 },
+          example: 2026,
+        },
+        {
+          name: "month",
+          in: "query",
+          required: false,
+          description: "Tháng 1–12.",
+          schema: { type: "integer", minimum: 1, maximum: 12 },
+          example: 12,
+        },
+      ],
+      responses: {
+        "200": {
+          description: "Các ngày trong tháng",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LichThang),
+              example: {
+                data: {
+                  year: 2026,
+                  month: 12,
+                  days: [
+                    {
+                      date: "2026-12-01", day: 1, weekday: 2, lunar_day: 23, lunar_month: 10,
+                      is_leap_month: false, is_today: false, events: [],
+                    },
+                    {
+                      date: "2026-12-24", day: 24, weekday: 4, lunar_day: 16, lunar_month: 11,
+                      is_leap_month: false, is_today: false, events: ["Đêm Giáng sinh"],
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        "400": {
+          description: "Tháng/năm không phải số nguyên, tháng ngoài 1–12 hoặc năm ngoài 1900–2100",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                saiThangNam: {
+                  summary: "Không phải số nguyên / tháng ngoài 1–12",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Tháng hoặc năm không hợp lệ" } },
+                },
+                ngoaiNam: {
+                  summary: "Ngoài 1900–2100",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Chỉ hỗ trợ năm 1900–2100" } },
+                },
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR19) — backend/moduleA/thoi-tiet/api.ts → layDanhSachThanhPho
+  "/api/utilities/weather/cities": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layDanhSachThanhPho",
+      summary: "Danh sách thành phố xem thời tiết",
+      description: "Không cần đăng nhập. 6 thành phố cố định ở máy chủ (BR19), phần tử đầu (Hà Nội) là mặc định.",
+      security: [],
+      responses: {
+        "200": {
+          description: "6 thành phố, đúng thứ tự hiển thị",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["code", "name"],
+                  properties: { code: { type: "string" }, name: { type: "string" } },
+                },
+              }),
+              example: {
+                data: [
+                  { code: "ha-noi", name: "Hà Nội" },
+                  { code: "hai-phong", name: "Hải Phòng" },
+                  { code: "hue", name: "Huế" },
+                  { code: "da-nang", name: "Đà Nẵng" },
+                  { code: "ho-chi-minh", name: "TP. Hồ Chí Minh" },
+                  { code: "can-tho", name: "Cần Thơ" },
+                ],
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR19) — backend/moduleA/thoi-tiet/api.ts → layThoiTiet
+  "/api/utilities/weather": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layThoiTiet",
+      summary: "Thời tiết hiện tại và 7 ngày của 1 thành phố",
+      description: [
+        "Không cần đăng nhập. Lấy từ Open-Meteo ở máy chủ, giữ trong bộ nhớ 10 phút cho mỗi thành phố; `updated_at` = lúc lấy từ Open-Meteo.",
+        "`daily` có 7 phần tử, ngày đầu là hôm nay giờ Việt Nam. Nhiệt độ °C, gió km/h (1 chữ số thập phân); `humidity`, `rain_chance` là % (số nguyên, `rain_chance` có thể null).",
+        "`weather_code` (mã WMO) bổ sung so với tài liệu để App chọn biểu tượng; `description` là câu tiếng Việt.",
+        "Open-Meteo lỗi mà còn bản cũ → 200 với bản cũ và `updated_at` cũ; không có bản cũ → 502.",
+      ].join("\n\n"),
+      security: [],
+      parameters: [
+        {
+          name: "city",
+          in: "query",
+          required: false,
+          description: "Mã thành phố lấy từ /api/utilities/weather/cities. Bỏ trống = ha-noi.",
+          schema: { type: "string", default: "ha-noi" },
+          example: "da-nang",
+        },
+      ],
+      responses: {
+        "200": {
+          description: "Thời tiết của thành phố",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(ThoiTiet),
+              example: {
+                data: {
+                  city_code: "ha-noi",
+                  city_name: "Hà Nội",
+                  updated_at: "2026-12-18T04:15:02.123Z",
+                  current: { temperature: 18.4, humidity: 72, wind_speed: 9.7, weather_code: 3, description: "Nhiều mây" },
+                  daily: [
+                    {
+                      date: "2026-12-18", temp_max: 21.3, temp_min: 15.8, rain_chance: 10,
+                      weather_code: 3, description: "Nhiều mây",
+                    },
+                    {
+                      date: "2026-12-19", temp_max: 20.1, temp_min: 14.9, rain_chance: 35,
+                      weather_code: 61, description: "Mưa nhỏ",
+                    },
+                    {
+                      date: "2026-12-20", temp_max: 22.4, temp_min: 15.2, rain_chance: null,
+                      weather_code: 2, description: "Có mây",
+                    },
+                    {
+                      date: "2026-12-21", temp_max: 23.0, temp_min: 16.1, rain_chance: 5,
+                      weather_code: 1, description: "Ít mây",
+                    },
+                    {
+                      date: "2026-12-22", temp_max: 22.8, temp_min: 16.4, rain_chance: 15,
+                      weather_code: 3, description: "Nhiều mây",
+                    },
+                    {
+                      date: "2026-12-23", temp_max: 19.6, temp_min: 15.0, rain_chance: 60,
+                      weather_code: 63, description: "Mưa vừa",
+                    },
+                    {
+                      date: "2026-12-24", temp_max: 20.9, temp_min: 16.5, rain_chance: 20,
+                      weather_code: 3, description: "Nhiều mây",
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        "400": moTaLoi("Mã thành phố không có trong danh sách", "VALIDATION_ERROR", "Thành phố không hợp lệ"),
+        "500": loi(500),
+        "502": loi(502),
       },
     },
   },
