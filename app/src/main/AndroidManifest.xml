@@ -5,6 +5,13 @@
     <!-- Gọi API qua mạng -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Cho phép truy cập dịch vụ đọc văn bản TextToSpeech trên Android 11+ (B13) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".TechNewsApp"
         android:allowBackup="true"

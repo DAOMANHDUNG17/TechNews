@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn Chi tiết bài viết 1:1 theo mẫu: ảnh hero tràn trên + nút nổi kính mờ + tờ nội dung bo góc trên 24dp + thanh hành động ghim đáy -->
+<!-- Màn Chi tiết bài viết gọn sạch không lặp nút:
+     - Ảnh bìa trên: Quay lại (trái) · Nghe bài + Lưu bài kính mờ (phải)
+     - Dưới nội dung: hàng 2 nút Thích · Bình luận chia đều 50/50
+     - Ghim đáy: Đọc bài gốc ↗ · Báo lỗi -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -10,7 +13,7 @@
     android:orientation="vertical"
     tools:context=".moduleB.ChiTietBaiActivity">
 
-    <!-- Giữ ID txtTieuDeMan ẩn để tương thích hoàn toàn với code Java -->
+    <!-- Giữ ID txtTieuDeMan ẩn để tương thích code Java -->
     <TextView
         android:id="@+id/txtTieuDeMan"
         android:layout_width="0dp"
@@ -106,7 +109,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- 1. Ảnh bìa Hero tràn viền + nút kính mờ nổi (Quay lại, Nghe bài, Lưu) + nhãn danh mục -->
+            <!-- 1. Ảnh bìa Hero tràn viền + cụm nút kính mờ (Quay lại | Nghe bài · Lưu bài) -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="236dp">
@@ -147,45 +150,58 @@
                         android:layout_height="1dp"
                         android:layout_weight="1" />
 
-                    <!-- Nút Nghe bài kính mờ trên ảnh bìa -->
-                    <LinearLayout
-                        android:id="@+id/btnNgheTren"
+                    <!-- Nút Nghe bài / Dừng duy nhất (B13) -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNghe"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:layout_marginEnd="8dp"
-                        android:background="@drawable/nen_nut_kinh_toi"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="13dp"
-                        android:paddingEnd="14dp">
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:backgroundTint="#660F172A"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:minHeight="38dp"
+                        android:paddingStart="12dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="13dp"
+                        android:paddingBottom="8dp"
+                        android:text="@string/b_nut_nghe"
+                        android:textColor="@color/white"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="999dp"
+                        app:icon="@drawable/ic_loa"
+                        app:iconGravity="textStart"
+                        app:iconPadding="5dp"
+                        app:iconSize="16dp"
+                        app:iconTint="@color/white" />
 
-                        <ImageView
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_marginEnd="6dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_loa"
-                            app:tint="@color/white" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Nghe bài"
-                            android:textColor="@color/white"
-                            android:textSize="12.5sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <!-- Nút Lưu nhanh kính mờ trên ảnh bìa -->
-                    <ImageView
-                        android:id="@+id/btnLuuTren"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:background="@drawable/nen_nut_kinh_toi"
-                        android:contentDescription="@string/b_nut_luu_bai"
-                        android:padding="9dp"
-                        android:src="@drawable/ic_da_luu"
-                        app:tint="@color/white" />
+                    <!-- Nút Lưu bài / Bỏ lưu duy nhất (B03) -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLuuBai"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:backgroundTint="#660F172A"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:minHeight="38dp"
+                        android:paddingStart="12dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="13dp"
+                        android:paddingBottom="8dp"
+                        android:text="@string/b_nut_luu_bai"
+                        android:textColor="@color/white"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="999dp"
+                        app:icon="@drawable/ic_da_luu"
+                        app:iconGravity="textStart"
+                        app:iconPadding="5dp"
+                        app:iconSize="15dp"
+                        app:iconTint="@color/white" />
                 </LinearLayout>
 
                 <!-- Nhãn danh mục dạng kính mờ góc dưới trái ảnh bìa -->
@@ -217,9 +233,8 @@
                 android:paddingStart="18dp"
                 android:paddingTop="22dp"
                 android:paddingEnd="18dp"
-                android:paddingBottom="20dp">
+                android:paddingBottom="22dp">
 
-                <!-- Tiêu đề bài viết -->
                 <TextView
                     android:id="@+id/txtTieuDe"
                     android:layout_width="match_parent"
@@ -230,7 +245,6 @@
                     android:textSize="21sp"
                     android:textStyle="bold" />
 
-                <!-- Hàng Nguồn bên trái + Ngày đăng bên phải đúng mẫu -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -258,7 +272,6 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- Tóm tắt đậm -->
                 <TextView
                     android:id="@+id/txtTomTat"
                     android:layout_width="match_parent"
@@ -269,7 +282,6 @@
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
-                <!-- Nội dung chi tiết -->
                 <TextView
                     android:id="@+id/txtNoiDung"
                     android:layout_width="match_parent"
@@ -279,7 +291,7 @@
                     android:textColor="@color/mau_chu_phu"
                     android:textSize="15sp" />
 
-                <!-- Hộp ghi chú Dành cho sinh viên CNTT (nền đỏ phớt + vạch dọc trái) -->
+                <!-- Hộp ghi chú Dành cho sinh viên CNTT -->
                 <LinearLayout
                     android:id="@+id/khungGhiChuSv"
                     android:layout_width="match_parent"
@@ -336,7 +348,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- 3. Hàng 3 nút tương tác GĐ2 (Thích · Nghe bài · Bình luận) gọn rõ, không khuất chữ -->
+                <!-- 3. Hàng tương tác 2 nút chia đều 50/50 thoáng đẹp: Thích · Bình luận -->
                 <LinearLayout
                     android:id="@+id/hangTuongTac"
                     android:layout_width="match_parent"
@@ -354,43 +366,16 @@
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:maxLines="1"
-                        android:minHeight="44dp"
-                        android:paddingStart="6dp"
-                        android:paddingTop="10dp"
-                        android:paddingEnd="6dp"
-                        android:paddingBottom="10dp"
+                        android:minHeight="46dp"
+                        android:paddingStart="12dp"
+                        android:paddingTop="11dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="11dp"
                         android:text="@string/b_nut_thich"
                         android:textColor="@color/mau_chu"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"
                         app:cornerRadius="12dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnNghe"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="3dp"
-                        android:layout_marginEnd="3dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="@color/mau_nen_o"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:maxLines="1"
-                        android:minHeight="44dp"
-                        android:paddingStart="6dp"
-                        android:paddingTop="10dp"
-                        android:paddingEnd="6dp"
-                        android:paddingBottom="10dp"
-                        android:text="@string/b_nut_nghe"
-                        android:textColor="@color/mau_chu"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_loa"
-                        app:iconGravity="textStart"
-                        app:iconPadding="5dp"
-                        app:iconSize="16dp"
-                        app:iconTint="@color/mau_chu" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnBinhLuan"
@@ -402,27 +387,27 @@
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:maxLines="1"
-                        android:minHeight="44dp"
-                        android:paddingStart="6dp"
-                        android:paddingTop="10dp"
-                        android:paddingEnd="6dp"
-                        android:paddingBottom="10dp"
+                        android:minHeight="46dp"
+                        android:paddingStart="12dp"
+                        android:paddingTop="11dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="11dp"
                         android:text="@string/b_nut_binh_luan"
                         android:textColor="@color/mau_chu"
-                        android:textSize="12.5sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"
                         app:cornerRadius="12dp"
                         app:icon="@drawable/ic_binh_luan"
                         app:iconGravity="textStart"
-                        app:iconPadding="5dp"
-                        app:iconSize="16dp"
+                        app:iconPadding="6dp"
+                        app:iconSize="17dp"
                         app:iconTint="@color/mau_chu" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
-    <!-- 4. Thanh hành động ghim cố định ở đáy (Đọc bài gốc ↗ · Lưu bài · Báo lỗi) -->
+    <!-- 4. Thanh hành động ghim cố định ở đáy: Đọc bài gốc ↗ (chính) · Báo lỗi (phụ) -->
     <LinearLayout
         android:id="@+id/thanhHanhDongDay"
         android:layout_width="match_parent"
@@ -450,7 +435,7 @@
                 android:id="@+id/btnDocBaiGoc"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="10dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/mau_chinh"
                 android:insetTop="0dp"
@@ -463,46 +448,32 @@
                 android:paddingBottom="11dp"
                 android:text="Đọc bài gốc ↗"
                 android:textColor="@color/white"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:cornerRadius="999dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLuuBai"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:backgroundTint="@color/mau_chinh_nhat"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:maxLines="1"
-                android:minHeight="46dp"
-                android:paddingStart="16dp"
-                android:paddingTop="11dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="11dp"
-                android:text="@string/b_nut_luu_bai"
-                android:textColor="@color/mau_chinh_dam"
-                android:textSize="13.5sp"
+                android:textSize="14.5sp"
                 android:textStyle="bold"
                 app:cornerRadius="999dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnBaoLinkLoi"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:backgroundTint="@color/mau_nen_o"
-                android:contentDescription="@string/b_nut_bao_link_loi"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minWidth="46dp"
+                android:maxLines="1"
                 android:minHeight="46dp"
-                android:padding="0dp"
+                android:paddingStart="14dp"
+                android:paddingTop="11dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="11dp"
+                android:text="Báo lỗi"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
                 app:cornerRadius="999dp"
                 app:icon="@drawable/ic_bao_loi"
                 app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:iconSize="19dp"
+                app:iconPadding="6dp"
+                app:iconSize="17dp"
                 app:iconTint="@color/mau_chu_phu" />
         </LinearLayout>
     </LinearLayout>

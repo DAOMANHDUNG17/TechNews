@@ -34,6 +34,9 @@
     <string name="b_thich_chua">♡ %1$d</string>
     <string name="b_thich_roi">♥ %1$d</string>
     <string name="b_nut_nghe">Nghe bài</string>
+    <string name="b_nut_dung">Dừng</string>
+    <string name="b_chua_co_giong_doc_viet">Máy chưa có giọng đọc tiếng Việt</string>
+    <string name="b_dang_chuan_bi_giong_doc">Đang chuẩn bị giọng đọc…</string>
     <string name="b_nut_binh_luan">Bình luận</string>
     <string name="b_dang_phat_trien">Chức năng đang được phát triển</string>
 

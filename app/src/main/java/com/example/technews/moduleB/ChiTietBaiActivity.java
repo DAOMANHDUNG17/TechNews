@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -33,6 +35,8 @@ import com.example.technews.chung.PhienDangNhap;
 import com.example.technews.chung.XuLyLoi;
 import com.example.technews.moduleA.GhiLichSuDoc;
 import com.example.technews.moduleC.NutBinhLuan;
+
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -76,6 +80,11 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private boolean daThich = false; // người dùng hiện tại đã thích bài hay chưa
     private boolean dangXuLyThich = false; // khóa nút Thích trong lúc gọi API
     private Call<PhanHoiDuLieu<LuotThich>> lanGoiLuotThich;
+    private TextToSpeech mayDoc; // máy đọc văn bản tiếng Việt (B13)
+    private boolean ttsSanSang = false;
+    private boolean hoTroTiengViet = false;
+    private boolean dangDoc = false;
+    private String maDoanCuoi = "";
 
     // (2) Mở màn
     @Override
@@ -93,6 +102,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         tranhThanhHeThong();
         anhXa();
         ganSuKien();
+        khoiTaoMayDoc();
         taiDuLieu();
     }
 
@@ -108,11 +118,23 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         }
     }
 
+    // Rời màn thì dừng đọc ngay (B13)
+    @Override
+    protected void onStop() {
+        dungDoc();
+        super.onStop();
+    }
+
     @Override
     protected void onDestroy() {
         if (lanGoiLuotThich != null) {
             lanGoiLuotThich.cancel();
             lanGoiLuotThich = null;
+        }
+        if (mayDoc != null) {
+            mayDoc.stop();
+            mayDoc.shutdown();
+            mayDoc = null;
         }
         super.onDestroy();
     }
@@ -161,20 +183,109 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         btnDocBaiGoc.setOnClickListener(v -> moBaiGoc());
         btnLuuBai.setOnClickListener(v -> xuLyLuuBai());
         btnBaoLinkLoi.setOnClickListener(v -> xuLyBaoLinkLoi());
-        // Thích bài (B12); Nghe bài (B13 làm ở bước sau)
+        // Thích bài (B12) và Nghe đọc bài (B13)
         btnThich.setOnClickListener(v -> xuLyThichBai());
-        btnNghe.setOnClickListener(v -> baoDangPhatTrien());
+        btnNghe.setOnClickListener(v -> xuLyNgheBai());
         View btnQuayLaiTrangThai = findViewById(R.id.btnQuayLaiTrangThai);
         if (btnQuayLaiTrangThai != null) btnQuayLaiTrangThai.setOnClickListener(v -> finish());
-        View btnNgheTren = findViewById(R.id.btnNgheTren);
-        if (btnNgheTren != null) btnNgheTren.setOnClickListener(v -> btnNghe.performClick());
-        View btnLuuTren = findViewById(R.id.btnLuuTren);
-        if (btnLuuTren != null) btnLuuTren.setOnClickListener(v -> btnLuuBai.performClick());
     }
 
-    // Báo chức năng chưa làm (nút Thích, Nghe bài)
-    private void baoDangPhatTrien() {
-        Toast.makeText(this, R.string.b_dang_phat_trien, Toast.LENGTH_SHORT).show();
+    // Khởi tạo máy đọc TextToSpeech tiếng Việt (B13)
+    private void khoiTaoMayDoc() {
+        mayDoc = new TextToSpeech(this, trangThai -> {
+            if (isFinishing() || isDestroyed() || mayDoc == null) return;
+            ttsSanSang = true;
+            if (trangThai != TextToSpeech.SUCCESS) return;
+            int ketQua = mayDoc.setLanguage(new Locale("vi", "VN"));
+            hoTroTiengViet = ketQua != TextToSpeech.LANG_MISSING_DATA
+                    && ketQua != TextToSpeech.LANG_NOT_SUPPORTED;
+            if (hoTroTiengViet) {
+                mayDoc.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) {}
+
+                    @Override
+                    public void onDone(String id) {
+                        if (maDoanCuoi.equals(id)) ketThucDocTrenUi();
+                    }
+
+                    @Override
+                    public void onError(String id) {
+                        ketThucDocTrenUi();
+                    }
+                });
+            }
+        });
+    }
+
+    // Bấm nút Nghe bài / Dừng: đọc lần lượt tiêu đề -> mô tả ngắn -> nội dung (B13)
+    private void xuLyNgheBai() {
+        if (dangDoc) {
+            dungDoc();
+            return;
+        }
+        if (baiHienTai == null) return;
+        if (!ttsSanSang) {
+            Toast.makeText(this, R.string.b_dang_chuan_bi_giong_doc, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!hoTroTiengViet || mayDoc == null) {
+            Toast.makeText(this, R.string.b_chua_co_giong_doc_viet, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String vanBan = ghepNoiDungDoc(baiHienTai);
+        if (vanBan.isEmpty()) return;
+
+        // Chia đoạn nhỏ hơn giới hạn của TextToSpeech và đưa vào hàng đợi đọc liên tiếp
+        int gioiHan = Math.max(500, TextToSpeech.getMaxSpeechInputLength() - 100);
+        int batDau = 0;
+        int stt = 0;
+        while (batDau < vanBan.length()) {
+            int ketThuc = Math.min(batDau + gioiHan, vanBan.length());
+            if (ketThuc < vanBan.length()) {
+                int ngat = vanBan.lastIndexOf(' ', ketThuc);
+                if (ngat > batDau) ketThuc = ngat;
+            }
+            maDoanCuoi = "doc_" + stt;
+            int cheDo = (stt == 0) ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+            mayDoc.speak(vanBan.substring(batDau, ketThuc).trim(), cheDo, null, maDoanCuoi);
+            batDau = ketThuc;
+            stt++;
+        }
+        dangDoc = true;
+        capNhatNutNghe();
+    }
+
+    // Dừng đọc và đưa nút về "Nghe bài"
+    private void dungDoc() {
+        if (mayDoc != null) mayDoc.stop();
+        if (dangDoc) {
+            dangDoc = false;
+            capNhatNutNghe();
+        }
+    }
+
+    // Đưa nút về "Nghe bài" trên luồng giao diện sau khi đọc xong hoặc lỗi
+    private void ketThucDocTrenUi() {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            dangDoc = false;
+            capNhatNutNghe();
+        });
+    }
+
+    // Đổi chữ và màu nền nút Nghe trên ảnh bìa theo trạng thái đang đọc
+    private void capNhatNutNghe() {
+        btnNghe.setText(dangDoc ? R.string.b_nut_dung : R.string.b_nut_nghe);
+        btnNghe.setBackgroundTintList(ColorStateList.valueOf(dangDoc ? 0xD9D91B2C : 0x660F172A));
+    }
+
+    // Ghép lần lượt: tiêu đề -> mô tả ngắn -> nội dung
+    private String ghepNoiDungDoc(ArticleDetail bai) {
+        StringBuilder boGhep = new StringBuilder();
+        if (coNoiDung(bai.title)) boGhep.append(bai.title.trim()).append(". ");
+        if (coNoiDung(bai.summary)) boGhep.append(bai.summary.trim()).append(". ");
+        if (coNoiDung(bai.content)) boGhep.append(bai.content.trim());
+        return boGhep.toString().trim();
     }
 
     // (3) Gọi API GET /api/articles/{id} lấy chi tiết bài viết
@@ -442,9 +553,11 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         ChuyenMan.moDangNhap(this);
     }
 
-    // Đổi chữ nút theo trạng thái đã lưu / chưa lưu
+    // Đổi chữ và màu kính mờ nút Lưu trên ảnh bìa theo trạng thái đã lưu / chưa lưu
     private void capNhatNutLuu() {
         btnLuuBai.setText(daLuu ? R.string.b_nut_bo_luu : R.string.b_nut_luu_bai);
+        int mauNen = daLuu ? 0xD9D91B2C : 0x660F172A;
+        btnLuuBai.setBackgroundTintList(ColorStateList.valueOf(mauNen));
     }
 
     // Gọi API GET /api/articles/{id}/likes lấy số lượt thích và trạng thái đã thích (token không bắt buộc)
