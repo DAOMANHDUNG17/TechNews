@@ -15,6 +15,7 @@ import {
   AppstoreOutlined,
   BarChartOutlined,
   FileTextOutlined,
+  GoldOutlined,
   LeftOutlined,
   LogoutOutlined,
   MessageOutlined,
@@ -38,6 +39,7 @@ const CAC_MUC_MENU = [
   { url: "/admin/bai-viet", nhan: "Bài viết", icon: <FileTextOutlined />, nhom: "Nội dung" },
   { url: "/admin/phan-hoi", nhan: "Phản hồi", icon: <MessageOutlined />, nhom: "Người dùng" },
   { url: "/admin/tai-khoan", nhan: "Tài khoản", icon: <TeamOutlined />, nhom: "Người dùng" },
+  { url: "/admin/gia-vang", nhan: "Giá vàng", icon: <GoldOutlined />, nhom: "Tiện ích" },
 ];
 
 /** Mục menu theo nhóm; menu thu gọn thì bỏ nhóm (ẩn nhãn nhóm, chỉ còn icon). */
