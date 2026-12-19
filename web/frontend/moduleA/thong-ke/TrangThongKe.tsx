@@ -4,7 +4,7 @@
 // Số liệu từ GET /api/admin/stats (W11). Mỗi thẻ / tên danh mục là link sang trang chi tiết đã lọc sẵn
 // (chỉ bằng URL, không import code module khác). Không thêm thư viện biểu đồ.
 // Khung W-UI2 (kiểu S-Link): hàng 1 = thẻ chào + thẻ Thông báo (phản hồi Mới); hàng 2 = 6 thẻ số liệu nhỏ;
-// hàng 3 = bảng số bài theo danh mục. Dũng chốt: bỏ mọi tỉ lệ %.
+// hàng 3 = bảng số bài theo danh mục; hàng 4 = 2 thẻ tương tác (KhoiTuongTac, GĐ2). Dũng chốt: bỏ mọi tỉ lệ %.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -25,6 +25,7 @@ import { DauMuc } from "@/frontend/shared/TieuDeTrang";
 import { KhoiThongBao, usePhanHoiMoi } from "@/frontend/shared/ThongBaoPhanHoi";
 import { MAU } from "@/frontend/shared/giao-dien";
 import type { AdminStats } from "@/shared/kieu-du-lieu";
+import KhoiTuongTac from "@/frontend/moduleA/thong-ke/KhoiTuongTac";
 import TheThongKe from "@/frontend/moduleA/thong-ke/TheThongKe";
 
 type DongDanhMuc = AdminStats["articles_by_category"][number];
@@ -257,6 +258,7 @@ export default function TrangThongKe() {
           )}
         />
       </Card>
+      <KhoiTuongTac capNhatLuc={capNhatLuc} />
     </>
   );
 }

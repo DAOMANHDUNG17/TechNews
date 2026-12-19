@@ -64,7 +64,7 @@ Tông **mận dịu – trắng**. Màu khai báo **1 chỗ** trong `giao-dien.t
 | | `LogoTechNews` | Logo icon + "TechNews" 2 tông ("Tech" màu chữ thường, "**News**" màu chính); `chiIcon` khi menu thu gọn |
 | | `DauMuc` | Tiêu đề 1 khối trong trang (18px) + `soLuong?` + `hanhDong?`; đặt **ngoài** thẻ, phía trên (W-UI2) |
 | `KhungAdmin.tsx` | `KhungAdmin` | Header trắng ngang hết màn (logo · chuông · Admin · Đăng xuất), menu trái chia nhóm (Tổng quan / Nội dung / Người dùng) có nút tròn thu gọn, breadcrumb ở đầu vùng nội dung. **Không** bọc trang trong khối trắng: trang tự chia khối bằng `Card` (W-UI2) |
-| `ThongBaoPhanHoi.tsx` | `usePhanHoiMoi`, `ChuongThongBao`, `KhoiThongBao`, `DongThongBao` | Thông báo = phản hồi trạng thái "Mới" (đọc `GET /api/admin/feedback?status=new&limit=5`). Chuông trên header (tải lại khi đổi trang / mở Popover, không polling); khối Thông báo trên trang Thống kê |
+| `ThongBaoPhanHoi.tsx` | `usePhanHoiMoi`, `ChuongThongBao`, `KhoiThongBao`, `DongThongBao` | Thông báo = phản hồi trạng thái "Mới" (đọc `GET /api/admin/feedback?status=new&limit=5`) + dòng "n bình luận chờ duyệt" (`pending_comments` của `GET /api/admin/stats/interactions`, GĐ2-BL-FE); số trên chuông = tổng 2 phần, 1 API lỗi thì phần kia vẫn hiện. Chuông trên header (tải lại khi đổi trang / mở Popover, không polling); khối Thông báo trên trang Thống kê |
 
 Quy tắc cho trang mới:
 - **Không** tự ghi mã màu (`#...`). Cần màu thì `const { token } = theme.useToken();` (vd. `token.colorPrimary`, `token.colorFillQuaternary`) hoặc `MAU` nếu thật cần. Không viết CSS đè class `.ant-*`.

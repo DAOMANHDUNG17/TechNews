@@ -14,6 +14,7 @@ import type { MenuProps } from "antd";
 import {
   AppstoreOutlined,
   BarChartOutlined,
+  CommentOutlined,
   FileTextOutlined,
   GoldOutlined,
   LeftOutlined,
@@ -38,6 +39,7 @@ const CAC_MUC_MENU = [
   { url: "/admin/danh-muc", nhan: "Danh mục", icon: <AppstoreOutlined />, nhom: "Nội dung" },
   { url: "/admin/bai-viet", nhan: "Bài viết", icon: <FileTextOutlined />, nhom: "Nội dung" },
   { url: "/admin/phan-hoi", nhan: "Phản hồi", icon: <MessageOutlined />, nhom: "Người dùng" },
+  { url: "/admin/binh-luan", nhan: "Bình luận", icon: <CommentOutlined />, nhom: "Người dùng" },
   { url: "/admin/tai-khoan", nhan: "Tài khoản", icon: <TeamOutlined />, nhom: "Người dùng" },
   { url: "/admin/gia-vang", nhan: "Giá vàng", icon: <GoldOutlined />, nhom: "Tiện ích" },
 ];
