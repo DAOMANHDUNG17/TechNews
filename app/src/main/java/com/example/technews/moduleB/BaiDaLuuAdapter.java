@@ -10,6 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CenterCrop;
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.example.technews.R;
 import com.example.technews.chung.ChuyenMan;
 import com.example.technews.chung.NgayGio;
@@ -78,6 +80,7 @@ public class BaiDaLuuAdapter extends RecyclerView.Adapter<BaiDaLuuAdapter.DongBa
         }
         Glide.with(imgAnhBai)
                 .load(duongDanAnh.trim())
+                .transform(new CenterCrop(), new RoundedCorners(28))
                 .placeholder(R.drawable.anh_mac_dinh)
                 .error(R.drawable.anh_mac_dinh)
                 .into(imgAnhBai);

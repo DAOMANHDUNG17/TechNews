@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn Bài đã lưu (B03 – Thịnh) -->
+<!-- Màn Bài đã lưu (B03 – Thịnh): nút quay lại tự động, nút bấm gọn không khuất chữ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mau_nen"
+    android:background="@drawable/nen_man_hinh"
     android:orientation="vertical"
     tools:context=".moduleB.DaLuuActivity">
 
-    <!-- Thanh tiêu đề -->
     <include layout="@layout/thanh_tieu_de" />
 
-    <!-- Vùng nội dung: mỗi lúc chỉ hiện 1 thứ (đang tải / danh sách / chưa đăng nhập / trống / lỗi) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -20,21 +19,18 @@
         android:gravity="center"
         android:orientation="vertical">
 
-        <!-- Vòng xoay khi đang tải trang đầu -->
         <ProgressBar
             android:id="@+id/pbDangTai"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:visibility="gone" />
 
-        <!-- Danh sách bài đã lưu -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/dsBaiDaLuu"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone" />
 
-        <!-- Câu thông báo: mời đăng nhập, trống (chữ xám) hoặc lỗi (chữ đỏ) -->
         <TextView
             android:id="@+id/txtThongBao"
             android:layout_width="wrap_content"
@@ -42,41 +38,63 @@
             android:gravity="center"
             android:padding="16dp"
             android:textColor="@color/mau_chu_phu"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:visibility="gone" />
 
-        <!-- Nút Đăng nhập (chỉ hiện khi chưa đăng nhập) -->
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDangNhap"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:backgroundTint="@color/mau_chinh"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="46dp"
+            android:paddingStart="24dp"
+            android:paddingTop="11dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="11dp"
             android:text="@string/b_nut_dang_nhap"
             android:textColor="@color/white"
-            android:visibility="gone" />
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:cornerRadius="12dp" />
 
-        <!-- Nút Thử lại (chỉ hiện khi lỗi) -->
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnThuLai"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:backgroundTint="@color/mau_chinh"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="46dp"
+            android:paddingStart="24dp"
+            android:paddingTop="11dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="11dp"
             android:text="@string/nut_thu_lai"
             android:textColor="@color/white"
-            android:visibility="gone" />
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:cornerRadius="12dp" />
     </LinearLayout>
 
-    <!-- Nút Tải thêm (chỉ hiện khi còn trang sau) -->
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnTaiThem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
         android:backgroundTint="@color/mau_chinh"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:minHeight="46dp"
+        android:paddingTop="11dp"
+        android:paddingBottom="11dp"
         android:text="@string/b_nut_tai_them"
         android:textColor="@color/white"
-        android:visibility="gone" />
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:cornerRadius="12dp" />
 
 </LinearLayout>

@@ -23,6 +23,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CenterCrop;
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
@@ -48,6 +50,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private Button btnThuLai;
 
     private ScrollView vungNoiDung;
+    private View thanhHanhDongDay;
     private ImageView imgAnhBai;
     private TextView txtDanhMuc;
     private TextView txtTieuDe;
@@ -119,6 +122,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         btnThuLai = findViewById(R.id.btnThuLai);
 
         vungNoiDung = findViewById(R.id.vungNoiDung);
+        thanhHanhDongDay = findViewById(R.id.thanhHanhDongDay);
         imgAnhBai = findViewById(R.id.imgAnhBai);
         txtDanhMuc = findViewById(R.id.txtDanhMuc);
         txtTieuDe = findViewById(R.id.txtTieuDe);
@@ -145,6 +149,12 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         // Thích, Nghe bài: Thịnh làm ở task Thích + Nghe đọc; tạm thời chỉ báo đang phát triển
         btnThich.setOnClickListener(v -> baoDangPhatTrien());
         btnNghe.setOnClickListener(v -> baoDangPhatTrien());
+        View btnQuayLaiTrangThai = findViewById(R.id.btnQuayLaiTrangThai);
+        if (btnQuayLaiTrangThai != null) btnQuayLaiTrangThai.setOnClickListener(v -> finish());
+        View btnNgheTren = findViewById(R.id.btnNgheTren);
+        if (btnNgheTren != null) btnNgheTren.setOnClickListener(v -> btnNghe.performClick());
+        View btnLuuTren = findViewById(R.id.btnLuuTren);
+        if (btnLuuTren != null) btnLuuTren.setOnClickListener(v -> btnLuuBai.performClick());
     }
 
     // Báo chức năng chưa làm (nút Thích, Nghe bài)
@@ -244,15 +254,15 @@ public class ChiTietBaiActivity extends AppCompatActivity {
 
     // Tải ảnh bài viết bằng Glide; không có ảnh hoặc lỗi -> ảnh mặc định
     private void hienAnh(String duongDanAnh) {
+        imgAnhBai.setBackgroundResource(R.drawable.nen_hero_do);
         if (!coNoiDung(duongDanAnh)) {
             Glide.with(this).clear(imgAnhBai);
-            imgAnhBai.setImageResource(R.drawable.anh_mac_dinh);
+            imgAnhBai.setImageDrawable(null);
             return;
         }
         Glide.with(this)
                 .load(duongDanAnh.trim())
-                .placeholder(R.drawable.anh_mac_dinh)
-                .error(R.drawable.anh_mac_dinh)
+                .centerCrop()
                 .into(imgAnhBai);
     }
 
@@ -504,6 +514,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     // Hiện trạng thái đang tải
     private void hienDangTai() {
         vungNoiDung.setVisibility(View.GONE);
+        if (thanhHanhDongDay != null) thanhHanhDongDay.setVisibility(View.GONE);
         vungTrangThai.setVisibility(View.VISIBLE);
         pbDangTai.setVisibility(View.VISIBLE);
         txtThongBao.setVisibility(View.GONE);
@@ -513,6 +524,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     // Hiện trạng thái trống (chữ xám)
     private void hienTrong(String thongBao) {
         vungNoiDung.setVisibility(View.GONE);
+        if (thanhHanhDongDay != null) thanhHanhDongDay.setVisibility(View.GONE);
         vungTrangThai.setVisibility(View.VISIBLE);
         pbDangTai.setVisibility(View.GONE);
         txtThongBao.setVisibility(View.VISIBLE);
@@ -524,6 +536,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     // Hiện trạng thái lỗi (chữ đỏ kèm nút Thử lại)
     private void hienLoi(String thongBao) {
         vungNoiDung.setVisibility(View.GONE);
+        if (thanhHanhDongDay != null) thanhHanhDongDay.setVisibility(View.GONE);
         vungTrangThai.setVisibility(View.VISIBLE);
         pbDangTai.setVisibility(View.GONE);
         txtThongBao.setVisibility(View.VISIBLE);
@@ -536,5 +549,6 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private void hienNoiDung() {
         vungTrangThai.setVisibility(View.GONE);
         vungNoiDung.setVisibility(View.VISIBLE);
+        if (thanhHanhDongDay != null) thanhHanhDongDay.setVisibility(View.VISIBLE);
     }
 }
