@@ -3,6 +3,8 @@
 <resources>
     <!-- Màu chính (mận, giống Website Admin): thanh tiêu đề, nút, tab đang chọn -->
     <color name="mau_chinh">#9D3B56</color>
+    <!-- Màu chính nhạt: nền ô hôm nay trong Lịch tháng -->
+    <color name="mau_chinh_nhat">#F3DFE5</color>
     <!-- Nền màn hình -->
     <color name="mau_nen">#FFFFFF</color>
     <!-- Chữ chính -->

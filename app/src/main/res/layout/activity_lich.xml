@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Lịch Việt (moduleA – Dũng): lịch tháng 7 cột + chi tiết ngày đang chọn. Back để quay về -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleA.LichActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Hàng điều hướng: tháng trước, tháng đang xem, tháng sau, Hôm nay -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <TextView
+            android:id="@+id/btnThangTruoc"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/a_mo_ta_thang_truoc"
+            android:gravity="center"
+            android:text="@string/a_nut_thang_truoc"
+            android:textColor="@color/mau_chinh"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/txtThangNam"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textColor="@color/mau_chu"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnThangSau"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/a_mo_ta_thang_sau"
+            android:gravity="center"
+            android:text="@string/a_nut_thang_sau"
+            android:textColor="@color/mau_chinh"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/btnHomNay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/nen_nut_xanh"
+            android:paddingStart="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="10dp"
+            android:text="@string/a_hom_nay"
+            android:textColor="@color/mau_o_ngay_lich"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Hàng tên 7 cột, Chủ nhật màu đỏ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/a_cot_t2"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/a_cot_t3"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/a_cot_t4"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/a_cot_t5"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/a_cot_t6"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/a_cot_t7"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/a_cot_cn"
+            android:textColor="@color/mau_loi"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Vùng cuộn: lưới ngày, chi tiết ngày đang chọn, thông báo lỗi -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="16dp">
+
+            <!-- Vòng xoay khi đang tải lưới -->
+            <ProgressBar
+                android:id="@+id/pbDangTai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="48dp"
+                android:visibility="gone" />
+
+            <!-- Lưới ngày 7 cột (mỗi ô item_ngay_lich.xml), cuộn cùng cả vùng -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/dsNgay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:visibility="gone" />
+
+            <!-- Chi tiết ngày đang chọn -->
+            <LinearLayout
+                android:id="@+id/khungChiTiet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/nen_the"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <!-- "Thứ Sáu, 18/12/2026" -->
+                <TextView
+                    android:id="@+id/txtNgayChon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <!-- "Âm lịch: 10/11 năm Bính Ngọ" -->
+                <TextView
+                    android:id="@+id/txtAmLich"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="15sp" />
+
+                <!-- Sự kiện trong ngày -->
+                <TextView
+                    android:id="@+id/txtSuKien"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/mau_nut_cam_chu"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <!-- Câu lỗi (chữ đỏ) -->
+            <TextView
+                android:id="@+id/txtThongBao"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="16dp"
+                android:textColor="@color/mau_loi"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <!-- Nút Thử lại (chỉ hiện khi lỗi) -->
+            <Button
+                android:id="@+id/btnThuLai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nut_thu_lai"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
