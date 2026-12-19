@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết).
+// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, lịch sử đọc).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_A], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -140,6 +140,44 @@ const ThoiTiet = {
 };
 
 const khongThayDanhMuc = moTaLoi("Không có danh mục này", "NOT_FOUND", "Không tìm thấy danh mục");
+
+/** GĐ2-LS: bài đã đọc = ArticleCard + last_read_at. */
+const BaiDaDoc = {
+  title: "ReadArticle",
+  allOf: [
+    schema("ArticleCard"),
+    {
+      type: "object",
+      required: ["last_read_at"],
+      properties: { last_read_at: { type: "string", format: "date-time", description: "Lần đọc gần nhất." } },
+    },
+  ],
+};
+
+/** GĐ2-LS: kết quả POST /api/me/history. */
+const LuotDoc = {
+  type: "object",
+  required: ["article_id", "read_on", "read_at"],
+  properties: {
+    article_id: { type: "integer", format: "int64" },
+    read_on: { type: "string", format: "date", description: "Ngày đọc theo giờ Việt Nam, máy chủ tự tính." },
+    read_at: { type: "string", format: "date-time", description: "Thời điểm đọc." },
+  },
+};
+
+/** GĐ2-LS: chuỗi ngày đọc (BR23). */
+const ChuoiNgayDoc = {
+  type: "object",
+  required: ["current_streak", "longest_streak", "read_today", "total_days"],
+  properties: {
+    current_streak: { type: "integer", minimum: 0, description: "Số ngày đọc liên tiếp tới hôm nay (hoặc tới hôm qua nếu hôm nay chưa đọc)." },
+    longest_streak: { type: "integer", minimum: 0, description: "Kỷ lục: chuỗi dài nhất từng có." },
+    read_today: { type: "boolean", description: "Hôm nay (giờ Việt Nam) đã đọc chưa." },
+    total_days: { type: "integer", minimum: 0, description: "Tổng số ngày khác nhau có đọc." },
+  },
+};
+
+const taiKhoanKhoa = moTaLoi("Tài khoản bị khóa", "ACCOUNT_LOCKED", "Tài khoản đã bị khóa");
 
 export const duongDanModuleA: MoTaDuongDan = {
   // W06 (A08) — backend/moduleA/tin-cong-khai/api.ts → layDanhSachDanhMuc
@@ -723,5 +761,127 @@ export const duongDanModuleA: MoTaDuongDan = {
       },
     },
   },
+  // GĐ2-LS (R19, BR24, BR25) — backend/moduleA/lich-su-doc/api.ts → layLichSuDoc, ghiLichSuDoc, xoaToanBoLichSuDoc
+  "/api/me/history": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layLichSuDoc",
+      summary: "Lịch sử đọc của tôi",
+      description:
+        "Cần đăng nhập. Mỗi bài 1 lần theo lần đọc gần nhất (`last_read_at`), mới nhất trước (BR24). " +
+        "Chỉ trả bài còn công khai, `total` cũng chỉ đếm các bài này. Xét 1000 lượt đọc gần nhất. " +
+        "`page` quá số trang → `data: []`.",
+      security: [{ bearerAuth: [] }],
+      parameters: [{ $ref: "#/components/parameters/page" }, { $ref: "#/components/parameters/limit" }],
+      responses: {
+        "200": {
+          description: "Bài đã đọc còn công khai",
+          content: {
+            "application/json": {
+              schema: taoDanhSach(BaiDaDoc),
+              example: {
+                data: [
+                  {
+                    id: 1,
+                    title: "Mô hình ngôn ngữ lớn là gì? Giải thích cho sinh viên năm nhất",
+                    image_url: null,
+                    summary: "Tổng quan về LLM và cách chúng được huấn luyện.",
+                    category_id: 1,
+                    category_code: "ai",
+                    category_name: "Trí tuệ nhân tạo",
+                    published_at: "2026-12-03T07:45:00Z",
+                    last_read_at: "2026-12-19T02:15:30Z",
+                  },
+                ],
+                meta: { page: 1, limit: 20, total: 1 },
+              },
+            },
+          },
+        },
+        "400": moTaLoi("page / limit sai", "VALIDATION_ERROR", "Tham số limit phải là số nguyên từ 1 đến 50"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "500": loi(500),
+      },
+    },
+    post: {
+      tags: [TAG_MODULE_A],
+      operationId: "ghiLichSuDoc",
+      summary: "Ghi 1 lượt đọc",
+      description:
+        "Cần đăng nhập. App gọi khi mở bài thành công. Người dùng lấy từ token (BR34), `read_on` do máy chủ tính theo giờ Việt Nam. " +
+        "Mỗi bài mỗi ngày 1 dòng: mở lại trong ngày chỉ cập nhật `read_at` (BR24), vẫn trả 200 như lần đầu.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["article_id"],
+              properties: { article_id: { type: "integer", format: "int64", minimum: 1, example: 1 } },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Đã ghi",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LuotDoc),
+              example: { data: { article_id: 1, read_on: "2026-12-19", read_at: "2026-12-19T02:15:30Z" } },
+            },
+          },
+        },
+        "400": moTaLoi("Body không phải JSON, thiếu article_id hoặc không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "404": moTaLoi("Bài không công khai hoặc không tồn tại", "NOT_FOUND", "Không tìm thấy bài viết"),
+        "500": loi(500),
+      },
+    },
+    delete: {
+      tags: [TAG_MODULE_A],
+      operationId: "xoaToanBoLichSuDoc",
+      summary: "Xóa toàn bộ lịch sử đọc của tôi",
+      description:
+        "Cần đăng nhập. Xóa mọi lượt đọc của người gọi, nên **chuỗi ngày đọc và kỷ lục cũng về 0** (BR25); App phải hỏi xác nhận trước. " +
+        "Lịch sử đang trống vẫn trả 204.",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "204": { description: "Đã xóa, không có body" },
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-LS (R20, BR23) — backend/moduleA/lich-su-doc/api.ts → layChuoiNgayDoc
+  "/api/me/reading-streak": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layChuoiNgayDoc",
+      summary: "Chuỗi ngày đọc của tôi",
+      description:
+        "Cần đăng nhập. Ngày đọc = ngày (giờ Việt Nam) có mở ít nhất 1 bài (BR23), kể cả bài nay đã bị ẩn. " +
+        "Hôm nay chưa đọc mà hôm qua có đọc thì chuỗi **chưa đứt**: `current_streak` đếm tới hôm qua và `read_today` là false. " +
+        "Hôm qua và hôm nay đều không đọc → `current_streak` = 0. Xóa lịch sử đọc thì mọi số về 0 (BR25).",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Chuỗi ngày đọc",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(ChuoiNgayDoc),
+              example: { data: { current_streak: 4, longest_streak: 9, read_today: true, total_days: 21 } },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "500": loi(500),
+      },
+    },
+  },
 };
-

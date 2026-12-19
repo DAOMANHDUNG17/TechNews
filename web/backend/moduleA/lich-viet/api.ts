@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { traVeDuLieu, traVeLoi, xuLyLoiKhongLuongTruoc } from "@/backend/shared/phan-hoi";
 import { doiDuongSangAm, tenNamCanChi } from "@/backend/moduleA/lich-viet/am-lich";
 import { laySuKien } from "@/backend/moduleA/lich-viet/su-kien";
+import { ngayVietNam } from "@/backend/moduleA/ngay-viet-nam";
 
 // API Lịch Việt (GĐ2 – Tiện ích, BR35) — công khai, không cần đăng nhập, cho App Android.
 //   GET /api/utilities/calendar?date=YYYY-MM-DD      1 ngày: thứ, âm lịch, can chi, sự kiện
@@ -24,9 +25,7 @@ type NgayDuong = { nam: number; thang: number; ngay: number };
 
 /** Hôm nay theo giờ Việt Nam. */
 function homNayVietNam(): NgayDuong {
-  // en-CA cho ra dạng 2026-12-18
-  const chuoi = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-  const [nam, thang, ngay] = chuoi.split("-").map(Number);
+  const [nam, thang, ngay] = ngayVietNam().split("-").map(Number);
   return { nam, thang, ngay };
 }
 
