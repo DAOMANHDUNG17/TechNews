@@ -149,10 +149,6 @@ public class TaiKhoanActivity extends AppCompatActivity {
                 startActivity(new Intent(this, com.example.technews.moduleB.TyGiaActivity.class)));
         findViewById(R.id.btnMoTienIchTk).setOnClickListener(v ->
                 startActivity(new Intent(this, com.example.technews.chung.TienIchActivity.class)));
-        findViewById(R.id.oQuyenDaLuu).setOnClickListener(v -> startActivity(new Intent(this, DaLuuActivity.class)));
-        findViewById(R.id.oQuyenLichSu).setOnClickListener(v -> startActivity(new Intent(this, LichSuDocActivity.class)));
-        findViewById(R.id.oQuyenBinhLuan).setOnClickListener(v -> startActivity(new Intent(this, BinhLuanCuaToiActivity.class)));
-        findViewById(R.id.oQuyenPhanHoi).setOnClickListener(v -> startActivity(new Intent(this, PhanHoiCuaToiActivity.class)));
         findViewById(R.id.khachLich).setOnClickListener(v ->
                 startActivity(new Intent(this, com.example.technews.moduleA.LichActivity.class)));
         findViewById(R.id.khachThoiTiet).setOnClickListener(v ->
