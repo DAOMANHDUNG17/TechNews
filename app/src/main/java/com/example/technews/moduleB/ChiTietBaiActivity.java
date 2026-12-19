@@ -30,6 +30,8 @@ import com.example.technews.chung.NgayGio;
 import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.PhienDangNhap;
 import com.example.technews.chung.XuLyLoi;
+import com.example.technews.moduleA.GhiLichSuDoc;
+import com.example.technews.moduleC.NutBinhLuan;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -58,6 +60,9 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private Button btnDocBaiGoc;
     private Button btnLuuBai;
     private Button btnBaoLinkLoi;
+    private Button btnThich;
+    private Button btnNghe;
+    private Button btnBinhLuan;
 
     private long maBai;
     private ArticleDetail baiHienTai;
@@ -126,6 +131,9 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         btnDocBaiGoc = findViewById(R.id.btnDocBaiGoc);
         btnLuuBai = findViewById(R.id.btnLuuBai);
         btnBaoLinkLoi = findViewById(R.id.btnBaoLinkLoi);
+        btnThich = findViewById(R.id.btnThich);
+        btnNghe = findViewById(R.id.btnNghe);
+        btnBinhLuan = findViewById(R.id.btnBinhLuan);
     }
 
     // Gắn sự kiện cho các nút
@@ -134,6 +142,14 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         btnDocBaiGoc.setOnClickListener(v -> moBaiGoc());
         btnLuuBai.setOnClickListener(v -> xuLyLuuBai());
         btnBaoLinkLoi.setOnClickListener(v -> xuLyBaoLinkLoi());
+        // Thích, Nghe bài: Thịnh làm ở task Thích + Nghe đọc; tạm thời chỉ báo đang phát triển
+        btnThich.setOnClickListener(v -> baoDangPhatTrien());
+        btnNghe.setOnClickListener(v -> baoDangPhatTrien());
+    }
+
+    // Báo chức năng chưa làm (nút Thích, Nghe bài)
+    private void baoDangPhatTrien() {
+        Toast.makeText(this, R.string.b_dang_phat_trien, Toast.LENGTH_SHORT).show();
     }
 
     // (3) Gọi API GET /api/articles/{id} lấy chi tiết bài viết
@@ -220,6 +236,10 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         }
 
         hienNoiDung();
+
+        // Móc nối GĐ2 (chỉ chạy khi tải bài thành công): ghi Lịch sử đọc (Dũng), nút Bình luận (Khánh)
+        GhiLichSuDoc.ghi(this, maBai);
+        NutBinhLuan.gan(this, btnBinhLuan, maBai);
     }
 
     // Tải ảnh bài viết bằng Glide; không có ảnh hoặc lỗi -> ảnh mặc định

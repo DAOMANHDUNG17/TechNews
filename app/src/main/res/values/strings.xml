@@ -4,9 +4,29 @@
 
     <!-- Thanh tab dưới -->
     <string name="tab_trang_chu">Trang chủ</string>
-    <string name="tab_tim_kiem">Tìm kiếm</string>
-    <string name="tab_da_luu">Đã lưu</string>
+    <string name="tab_danh_muc">Danh mục</string>
+    <string name="tab_tien_ich">Tiện ích</string>
     <string name="tab_tai_khoan">Tài khoản</string>
+
+    <!-- Thanh tiêu đề: mô tả nút kính lúp (cho trình đọc màn hình) -->
+    <string name="mo_ta_tim_kiem">Tìm kiếm</string>
+
+    <!-- Tiện ích: tiêu đề màn, tiêu đề 4 phần và chữ bấm bên phải -->
+    <string name="tieu_de_tien_ich">Tiện ích</string>
+    <string name="tien_ich_lich_viet">Lịch Việt</string>
+    <string name="tien_ich_xem_lich">Lịch tháng ›</string>
+    <string name="tien_ich_gia_vang">Giá vàng</string>
+    <string name="tien_ich_xem_gia_vang">Xem tất cả ›</string>
+    <string name="tien_ich_ngoai_te">Ngoại tệ</string>
+    <string name="tien_ich_doi_tien">Đổi tiền ›</string>
+    <string name="tien_ich_thoi_tiet">Thời tiết</string>
+    <string name="tien_ich_xem_thoi_tiet">7 ngày ›</string>
+
+    <!-- Ô số liệu chưa có dữ liệu (các thẻ Tiện ích) -->
+    <string name="chua_co_so_lieu">—</string>
+
+    <!-- Màn giữ chỗ (chức năng chưa làm) -->
+    <string name="dang_phat_trien">Chức năng đang được phát triển</string>
 
     <!-- Chuỗi chung -->
     <string name="nut_quay_lai">Quay lại</string>

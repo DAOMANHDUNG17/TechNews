@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tab Tiện ích (khung chung): bảng tổng hợp 4 phần Lịch Việt, Giá vàng, Ngoại tệ, Thời tiết.
+     Mỗi phần chỉ có hàng tiêu đề + 1 khung rỗng; thẻ bên trong do lớp Khoi... của người làm tự thêm vào -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen_phu"
+    android:orientation="vertical"
+    tools:context=".chung.TienIchActivity">
+
+    <!-- Thanh tiêu đề (có kính lúp) -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Vùng cuộn dọc chứa 4 phần -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Cột nội dung -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Phần Lịch Việt: tiêu đề + chữ "Lịch tháng ›" -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/tien_ich_lich_viet"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnXemLich"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="4dp"
+                    android:text="@string/tien_ich_xem_lich"
+                    android:textColor="@color/mau_chinh"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Khung thẻ Lịch (moduleA.KhoiLich thêm thẻ vào) -->
+            <LinearLayout
+                android:id="@+id/khungLich"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- Phần Giá vàng: tiêu đề + chữ "Xem tất cả ›" -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/tien_ich_gia_vang"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnXemGiaVang"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="4dp"
+                    android:text="@string/tien_ich_xem_gia_vang"
+                    android:textColor="@color/mau_chinh"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Khung thẻ Giá vàng (moduleC.KhoiGiaVang thêm thẻ vào) -->
+            <LinearLayout
+                android:id="@+id/khungGiaVang"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- Phần Ngoại tệ: tiêu đề + chữ "Đổi tiền ›" -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/tien_ich_ngoai_te"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnDoiTien"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="4dp"
+                    android:text="@string/tien_ich_doi_tien"
+                    android:textColor="@color/mau_chinh"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Khung thẻ Ngoại tệ (moduleB.KhoiNgoaiTe thêm thẻ vào) -->
+            <LinearLayout
+                android:id="@+id/khungNgoaiTe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- Phần Thời tiết: tiêu đề + chữ "7 ngày ›" -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/tien_ich_thoi_tiet"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnXemThoiTiet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="4dp"
+                    android:text="@string/tien_ich_xem_thoi_tiet"
+                    android:textColor="@color/mau_chinh"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Khung thẻ Thời tiết (moduleA.KhoiThoiTiet thêm thẻ vào) -->
+            <LinearLayout
+                android:id="@+id/khungThoiTiet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Đường kẻ trên thanh tab -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/mau_vien" />
+
+    <!-- Thanh tab dưới -->
+    <include layout="@layout/thanh_tab_duoi" />
+
+</LinearLayout>

@@ -28,6 +28,21 @@
     <string name="b_da_luu_bai">Đã lưu bài viết</string>
     <string name="b_da_bo_luu_bai">Đã bỏ lưu bài viết</string>
 
+    <!-- Hàng nút Tương tác ở Chi tiết bài (GĐ2) -->
+    <string name="b_nut_thich">Thích</string>
+    <string name="b_nut_nghe">Nghe bài</string>
+    <string name="b_nut_binh_luan">Bình luận</string>
+    <string name="b_dang_phat_trien">Chức năng đang được phát triển</string>
+
+    <!-- Màn giữ chỗ GĐ2 (Thịnh làm thật) -->
+    <string name="b_tieu_de_ty_gia">Tỷ giá ngoại tệ</string>
+
+    <!-- Thẻ Ngoại tệ ở tab Tiện ích -->
+    <string name="b_ngoai_te_usd">🇺🇸 USD</string>
+    <string name="b_ngoai_te_eur">🇪🇺 EUR</string>
+    <string name="b_ngoai_te_jpy">🇯🇵 JPY</string>
+    <string name="b_nguon_ty_gia_chua_co">Tỷ giá tham khảo · Nguồn: —\nCập nhật: —</string>
+
     <!-- Đã lưu -->
     <string name="b_tieu_de_da_luu">Đã lưu</string>
     <!-- %1$s = thời gian lưu đã định dạng -->

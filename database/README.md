@@ -1,6 +1,6 @@
 # Database TechNews 2 (Supabase)
 
-Thiết kế chi tiết: `docs/design.md`. Quy tắc nghiệp vụ: `docs/spec.md` (BR01–BR18).
+Thiết kế chi tiết: `docs/design.md`. Quy tắc nghiệp vụ: `docs/spec.md` (BR01–BR18). Giai đoạn 2: `docs/giai-doan-2.md` (BR19–BR34).
 
 ## Cài lên project Supabase chung (chỉ 1 người làm, sau khi nhóm duyệt)
 1. Supabase Dashboard → **SQL Editor** → New query → dán nội dung `01_schema.sql` → Run.
@@ -11,6 +11,12 @@ Thiết kế chi tiết: `docs/design.md`. Quy tắc nghiệp vụ: `docs/spec.m
 4. Chạy `03_seed.sql`. Kết quả mong đợi ở bảng cuối:
    categories 7 · articles 9 · public_articles 6 · profiles 3 · feedback 1.
 5. Chạy lại bất kỳ file 01/02/03 nào cũng không lỗi và không nhân đôi dữ liệu.
+
+## Giai đoạn 2 (Tiện ích + Tương tác) – chạy thêm, không đụng bảng cũ
+6. Chạy `04_giai_doan_2.sql` → `Success. No rows returned`. Thêm 6 bảng: `gold_prices`, `gold_price_history`, `exchange_rates`, `reading_history`, `article_likes`, `comments`.
+7. Chạy `05_seed_giai_doan_2.sql` → bảng cuối: gold_prices 3 · gold_price_history 4 · exchange_rates 0 · reading_history 0 · article_likes 0 · comments 0.
+   Giá vàng trong file seed là **số mẫu**, Admin sửa lại trên Web khi demo.
+8. Chạy lại 04/05 không lỗi, không nhân đôi.
 
 `00_reset.sql` **xóa sạch** dữ liệu TechNews — chỉ chạy khi cả nhóm đồng ý.
 
@@ -25,4 +31,6 @@ psql -d tn -f test-local/supabase_stub.sql      # mô phỏng auth.users, auth.u
 psql -d tn -c "insert into auth.users(email) values ('admin@technews.test'),('sv1@technews.test'),('sv2@technews.test')"
 psql -d tn -f 01_schema.sql -f 02_rls.sql -f 03_seed.sql
 psql -d tn -f test-local/kiem_thu.sql           # mong đợi: so_pass = tong = 36
+psql -d tn -f 04_giai_doan_2.sql -f 05_seed_giai_doan_2.sql
+psql -d tn -f test-local/kiem_thu_gd2.sql       # mong đợi: so_pass = tong = 44
 ```

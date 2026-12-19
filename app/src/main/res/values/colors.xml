@@ -3,6 +3,8 @@
 <resources>
     <!-- Màu chính (mận, giống Website Admin): thanh tiêu đề, nút, tab đang chọn -->
     <color name="mau_chinh">#9D3B56</color>
+    <!-- Màu chính nhạt: nền ô hôm nay trong Lịch tháng -->
+    <color name="mau_chinh_nhat">#F3DFE5</color>
     <!-- Nền màn hình -->
     <color name="mau_nen">#FFFFFF</color>
     <!-- Chữ chính -->
@@ -13,6 +15,29 @@
     <color name="mau_vien">#E0E0E0</color>
     <!-- Chữ báo lỗi -->
     <color name="mau_loi">#D32F2F</color>
+    <!-- Tab Tiện ích: nền màn xám nhạt để các thẻ nổi lên -->
+    <color name="mau_nen_phu">#F4F5F8</color>
+    <!-- Số liệu tăng (▲) / giảm (▼) -->
+    <color name="mau_tang">#2E7D32</color>
+    <color name="mau_giam">#D32F2F</color>
+    <!-- Số giá vàng -->
+    <color name="mau_vang">#B8860B</color>
+    <!-- Thẻ Thời tiết: nền trời chuyển từ đậm sang nhạt, ô ngày trắng mờ -->
+    <color name="mau_troi_dam">#3D8FD6</color>
+    <color name="mau_troi_nhat">#9FD3F5</color>
+    <color name="mau_trang_mo">#40FFFFFF</color>
+    <!-- Thẻ Lịch Việt: nền lá chuyển từ đậm sang nhạt, ô ngày xanh đậm -->
+    <color name="mau_la_dam">#5E9C7E</color>
+    <color name="mau_la_nhat">#A8C9A0</color>
+    <color name="mau_o_ngay_lich">#1F7A6B</color>
+    <!-- Nút trong thẻ Lịch: nút cam (Đổi ngày), nút xanh (Xem lịch tháng) -->
+    <color name="mau_nut_cam_nen">#FDE3D8</color>
+    <color name="mau_nut_cam_chu">#C2552E</color>
+    <color name="mau_nut_xanh_nen">#DDF1E8</color>
+    <!-- Thẻ Giá vàng: đầu thẻ vàng chuyển sắc, thân thẻ màu kem -->
+    <color name="mau_vang_dam">#C99A2E</color>
+    <color name="mau_vang_nhat">#E2B54B</color>
+    <color name="mau_kem">#FFFBF2</color>
     <!-- Màu template cũ, giữ để icon launcher dùng -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>

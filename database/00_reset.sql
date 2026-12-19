@@ -5,6 +5,17 @@
 -- Không xóa tài khoản trong Supabase Auth (auth.users).
 -- =====================================================================
 drop trigger if exists trg_auth_user_created on auth.users;
+-- Giai đoạn 2 (04_giai_doan_2.sql)
+drop table if exists public.comments           cascade;
+drop table if exists public.article_likes      cascade;
+drop table if exists public.reading_history    cascade;
+drop table if exists public.gold_price_history cascade;
+drop table if exists public.gold_prices        cascade;
+drop table if exists public.exchange_rates     cascade;
+drop function if exists public.check_comment();
+drop function if exists public.log_gold_price();
+drop function if exists public.keep_prev_rate();
+-- Giai đoạn 1
 drop view  if exists public.admin_stats;
 drop view  if exists public.public_articles;
 drop table if exists public.feedback   cascade;

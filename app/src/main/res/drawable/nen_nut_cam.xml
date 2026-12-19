@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền nút cam nhạt (nút Đổi ngày ở thẻ Lịch), bo 20dp -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/mau_nut_cam_nen" />
+    <corners android:radius="20dp" />
+</shape>

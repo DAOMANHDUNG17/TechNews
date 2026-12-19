@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ Thời tiết ở tab Tiện ích (moduleA – Dũng). KhoiThoiTiet.hien(...) inflate và thêm các ô ngày -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/nen_the_thoi_tiet"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Thành phố đang xem -->
+    <TextView
+        android:id="@+id/txtThanhPho"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/a_thanh_pho_mau"
+        android:textColor="@color/white"
+        android:textSize="15sp" />
+
+    <!-- Hàng hiện tại: nhiệt độ to + mô tả, độ ẩm, gió -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/txtNhietDo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/a_nhiet_do_chua_co"
+            android:textColor="@color/white"
+            android:textSize="42sp"
+            android:textStyle="bold" />
+
+        <!-- Khối mô tả bên phải nhiệt độ -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtMoTaThoiTiet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/chua_co_so_lieu"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/txtChiTietThoiTiet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/a_chi_tiet_thoi_tiet_chua_co"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Hàng các ngày tới: mỗi ngày 1 ô item_ngay_thoi_tiet.xml (Java thêm vào) -->
+    <LinearLayout
+        android:id="@+id/khungCacNgay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal" />
+
+</LinearLayout>

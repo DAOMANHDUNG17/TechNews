@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ 1 danh mục ở tab Danh mục: tên + mô tả (mô tả rỗng thì Java ẩn đi) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/vien_o_tim_kiem"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Tên danh mục -->
+    <TextView
+        android:id="@+id/txtTenDanhMuc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/mau_chu"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <!-- Mô tả danh mục -->
+    <TextView
+        android:id="@+id/txtMoTaDanhMuc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="14sp" />
+
+</LinearLayout>

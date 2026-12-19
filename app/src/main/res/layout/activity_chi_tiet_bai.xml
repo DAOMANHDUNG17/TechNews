@@ -220,6 +220,49 @@
                     android:text="@string/b_nut_bao_link_loi"
                     android:textColor="@color/white" />
             </LinearLayout>
+
+            <!-- Hàng nút Tương tác (GĐ2): Thích, Nghe bài (Thịnh), Bình luận (Khánh, gắn qua NutBinhLuan) -->
+            <LinearLayout
+                android:id="@+id/hangTuongTac"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <!-- Nút Thích -->
+                <Button
+                    android:id="@+id/btnThich"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/mau_chinh"
+                    android:text="@string/b_nut_thich"
+                    android:textColor="@color/white" />
+
+                <!-- Nút Nghe bài -->
+                <Button
+                    android:id="@+id/btnNghe"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/mau_chinh"
+                    android:text="@string/b_nut_nghe"
+                    android:textColor="@color/white" />
+
+                <!-- Nút Bình luận -->
+                <Button
+                    android:id="@+id/btnBinhLuan"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/mau_chinh"
+                    android:text="@string/b_nut_binh_luan"
+                    android:textColor="@color/white" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

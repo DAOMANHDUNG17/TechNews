@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô 1 ngoại tệ trong thẻ Ngoại tệ. Vạch ngăn giữa các ô: View 1dp nằm bên phải ô (vachNgoaiTe);
+     ô cuối cùng thì KhoiNgoaiTe ẩn vạch đi -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="10dp"
+    android:orientation="horizontal">
+
+    <!-- Nội dung ô: mã ngoại tệ, giá, chênh lệch -->
+    <LinearLayout
+        android:layout_width="120dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingEnd="10dp">
+
+        <TextView
+            android:id="@+id/txtMaNgoaiTe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mau_chu"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtGiaNgoaiTe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/chua_co_so_lieu"
+            android:textColor="@color/mau_chu"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtDoiNgoaiTe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/chua_co_so_lieu"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Vạch dọc ngăn với ô bên phải -->
+    <View
+        android:id="@+id/vachNgoaiTe"
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/mau_vien" />
+
+</LinearLayout>

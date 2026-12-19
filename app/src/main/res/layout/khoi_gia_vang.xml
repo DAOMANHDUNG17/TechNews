@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ Giá vàng ở tab Tiện ích (moduleC – Khánh): đầu thẻ vàng + thân thẻ 2 cột Mua | Bán.
+     KhoiGiaVang.hien(...) inflate và điền số liệu -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:orientation="vertical">
+
+    <!-- Đầu thẻ: tên loại vàng -->
+    <TextView
+        android:id="@+id/txtTenVang"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/nen_dau_the_vang"
+        android:paddingStart="14dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="12dp"
+        android:text="@string/c_ten_vang_mau"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <!-- Thân thẻ: giá Mua/Bán, đường kẻ, thời gian cập nhật -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/nen_than_the_vang"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <!-- Hàng 2 cột bằng nhau: Mua | Bán -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <!-- Cột Mua: nhãn, giá, chênh lệch so với lần trước -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/c_nhan_mua"
+                    android:textColor="@color/mau_chu_phu"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/txtGiaMua"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chua_co_so_lieu"
+                    android:textColor="@color/mau_vang"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtDoiMua"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chua_co_so_lieu"
+                    android:textColor="@color/mau_chu_phu"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Cột Bán: nhãn, giá, chênh lệch so với lần trước -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/c_nhan_ban"
+                    android:textColor="@color/mau_chu_phu"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/txtGiaBan"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chua_co_so_lieu"
+                    android:textColor="@color/mau_vang"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtDoiBan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chua_co_so_lieu"
+                    android:textColor="@color/mau_chu_phu"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Đường kẻ -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
+            android:background="@color/mau_vien" />
+
+        <!-- Thời gian cập nhật giá -->
+        <TextView
+            android:id="@+id/txtCapNhatVang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/c_cap_nhat_chua_co"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="12sp"
+            android:textStyle="italic" />
+    </LinearLayout>
+
+</LinearLayout>

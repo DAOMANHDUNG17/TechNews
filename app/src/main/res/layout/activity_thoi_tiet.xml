@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Thời tiết (moduleA – Dũng): chọn thành phố, thời tiết hiện tại, dự báo 7 ngày. Back để quay về -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleA.ThoiTietActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Hàng chọn thành phố (ẩn tới khi tải được danh sách) -->
+    <LinearLayout
+        android:id="@+id/khungChonThanhPho"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:labelFor="@+id/spnThanhPho"
+            android:text="@string/a_nhan_thanh_pho"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="15sp" />
+
+        <!-- Danh sách thành phố (từ API) -->
+        <Spinner
+            android:id="@+id/spnThanhPho"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <!-- Vùng cuộn: mỗi lúc chỉ hiện 1 thứ (đang tải / số liệu / lỗi) -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Vòng xoay khi đang tải -->
+            <ProgressBar
+                android:id="@+id/pbDangTai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="48dp"
+                android:visibility="gone" />
+
+            <!-- Câu lỗi (chữ đỏ) -->
+            <TextView
+                android:id="@+id/txtThongBao"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="48dp"
+                android:gravity="center"
+                android:padding="16dp"
+                android:textColor="@color/mau_loi"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <!-- Nút Thử lại (chỉ hiện khi lỗi) -->
+            <Button
+                android:id="@+id/btnThuLai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nut_thu_lai"
+                android:visibility="gone" />
+
+            <!-- Số liệu -->
+            <LinearLayout
+                android:id="@+id/khungNoiDung"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- Khối hiện tại (nền trời giống thẻ Thời tiết): emoji, nhiệt độ, mô tả, độ ẩm + gió -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/nen_the_thoi_tiet"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/txtBieuTuong"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/white"
+                        android:textSize="52sp" />
+
+                    <TextView
+                        android:id="@+id/txtNhietDo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/white"
+                        android:textSize="48sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txtMoTaThoiTiet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/white"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:id="@+id/txtChiTietThoiTiet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/white"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <!-- Dự báo 7 ngày: mỗi ngày 1 dòng item_du_bao_ngay.xml (Java thêm vào) -->
+                <LinearLayout
+                    android:id="@+id/khungCacNgay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+
+                <!-- "Cập nhật lúc … · Nguồn: Open-Meteo" -->
+                <TextView
+                    android:id="@+id/txtCapNhat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:textColor="@color/mau_chu_phu"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

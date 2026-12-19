@@ -1,5 +1,6 @@
 package com.example.technews.moduleA;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,20 +20,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Đổ danh sách bài vào RecyclerView, mỗi bài 1 dòng layout/item_bai_viet.xml.
-// Dùng chung cho Trang chủ (A01), Danh mục (A02), Tìm kiếm (A03).
+// Dùng chung cho Trang chủ (A01), Danh mục (A02), Tìm kiếm (A03) và Lịch sử đọc (dòng ngày ghi "Đọc lúc …").
 public class BaiVietAdapter extends RecyclerView.Adapter<BaiVietAdapter.DongBai> {
 
     private final List<ArticleCard> danhSach = new ArrayList<>();
 
     // Thay toàn bộ danh sách
-    public void datDanhSach(List<ArticleCard> baiMoi) {
+    public void datDanhSach(List<? extends ArticleCard> baiMoi) {
         danhSach.clear();
         danhSach.addAll(baiMoi);
         notifyDataSetChanged();
     }
 
     // Nối thêm bài vào cuối (phân trang)
-    public void themVao(List<ArticleCard> baiThem) {
+    public void themVao(List<? extends ArticleCard> baiThem) {
         int viTriDau = danhSach.size();
         danhSach.addAll(baiThem);
         notifyItemRangeInserted(viTriDau, baiThem.size());
@@ -53,9 +54,17 @@ public class BaiVietAdapter extends RecyclerView.Adapter<BaiVietAdapter.DongBai>
         dong.txtDanhMuc.setText(bai.category_name);
         dong.txtTieuDe.setText(bai.title);
         dong.txtTomTat.setText(bai.summary);
-        dong.txtNgayDang.setText(NgayGio.hienThi(bai.published_at));
+        dong.txtNgayDang.setText(chuNgay(dong.itemView.getContext(), bai));
         hienAnh(dong.imgAnhBai, bai.image_url);
         dong.itemView.setOnClickListener(v -> ChuyenMan.moChiTietBai(v.getContext(), bai.id));
+    }
+
+    // Dòng ngày: bình thường là ngày đăng; bài trong Lịch sử đọc thì ghi lần đọc gần nhất
+    private String chuNgay(Context context, ArticleCard bai) {
+        if (bai instanceof BaiDaDoc) {
+            return context.getString(R.string.a_doc_luc, NgayGio.hienThi(((BaiDaDoc) bai).last_read_at));
+        }
+        return NgayGio.hienThi(bai.published_at);
     }
 
     // Số dòng

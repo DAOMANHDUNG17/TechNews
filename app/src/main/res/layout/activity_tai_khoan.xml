@@ -122,6 +122,57 @@
                 android:text="@string/nut_thu_lai"
                 android:visibility="gone" />
 
+            <!-- Dòng Bài đã lưu (moduleB – Thịnh) -->
+            <TextView
+                android:id="@+id/btnDaLuu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:drawableStart="@drawable/ic_da_luu"
+                android:drawableEnd="@drawable/c_ic_mui_ten"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:padding="16dp"
+                android:text="@string/c_bai_da_luu"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <!-- Dòng Lịch sử đọc (moduleA – Dũng) -->
+            <TextView
+                android:id="@+id/btnLichSuDoc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:drawableStart="@drawable/ic_lich_su"
+                android:drawableEnd="@drawable/c_ic_mui_ten"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:padding="16dp"
+                android:text="@string/c_lich_su_doc"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <!-- Dòng Bình luận của tôi -->
+            <TextView
+                android:id="@+id/btnBinhLuanCuaToi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/vien_o_tim_kiem"
+                android:drawableStart="@drawable/ic_binh_luan"
+                android:drawableEnd="@drawable/c_ic_mui_ten"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:padding="16dp"
+                android:text="@string/c_binh_luan_cua_toi"
+                android:textColor="@color/mau_chu"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
             <!-- Dòng Gửi phản hồi -->
             <TextView
                 android:id="@+id/btnGuiPhanHoi"

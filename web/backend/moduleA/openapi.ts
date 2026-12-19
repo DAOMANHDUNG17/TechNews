@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê).
+// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, lịch sử đọc, thống kê tương tác).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_A], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -51,7 +51,170 @@ const AdminStats = {
   },
 };
 
+/** Schema thống kê tương tác (GĐ2-BL, R25). */
+const ThongKeTuongTac = {
+  type: "object",
+  required: ["top_read_7d", "top_liked", "pending_comments"],
+  properties: {
+    top_read_7d: {
+      type: "array",
+      maxItems: 5,
+      description: "Bài có nhiều người đọc khác nhau nhất trong 7 ngày (gồm hôm nay, giờ Việt Nam).",
+      items: {
+        type: "object",
+        required: ["article_id", "title", "reader_count"],
+        properties: {
+          article_id: { type: "integer", format: "int64" },
+          title: { type: "string" },
+          reader_count: { type: "integer", minimum: 1 },
+        },
+      },
+    },
+    top_liked: {
+      type: "array",
+      maxItems: 5,
+      description: "Bài được thích nhiều nhất, mọi thời gian.",
+      items: {
+        type: "object",
+        required: ["article_id", "title", "like_count"],
+        properties: {
+          article_id: { type: "integer", format: "int64" },
+          title: { type: "string" },
+          like_count: { type: "integer", minimum: 1 },
+        },
+      },
+    },
+    pending_comments: { type: "integer", minimum: 0, description: "Số bình luận chờ duyệt (chuông Thông báo)." },
+  },
+};
+
+/** Schema 1 ngày Lịch Việt (GĐ2-TI). */
+const LichNgay = {
+  type: "object",
+  required: ["date", "weekday", "lunar", "events"],
+  properties: {
+    date: { type: "string", format: "date", description: "Ngày dương lịch YYYY-MM-DD." },
+    weekday: { type: "string", description: "Thứ Hai … Thứ Bảy, Chủ nhật." },
+    lunar: {
+      type: "object",
+      required: ["day", "month", "year", "is_leap_month", "year_name"],
+      properties: {
+        day: { type: "integer", minimum: 1, maximum: 30 },
+        month: { type: "integer", minimum: 1, maximum: 12 },
+        year: { type: "integer" },
+        is_leap_month: { type: "boolean", description: "true khi đang ở tháng nhuận." },
+        year_name: { type: "string", description: "Năm can chi, vd. Bính Ngọ." },
+      },
+    },
+    events: { type: "array", items: { type: "string" }, description: "Sự kiện cố định (BR35); không có → []." },
+  },
+};
+
+/** Schema Lịch Việt cả tháng (GĐ2-TI). */
+const LichThang = {
+  type: "object",
+  required: ["year", "month", "days"],
+  properties: {
+    year: { type: "integer" },
+    month: { type: "integer" },
+    days: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["date", "day", "weekday", "lunar_day", "lunar_month", "is_leap_month", "is_today", "events"],
+        properties: {
+          date: { type: "string", format: "date" },
+          day: { type: "integer" },
+          weekday: { type: "integer", minimum: 1, maximum: 7, description: "1 = Thứ Hai … 7 = Chủ nhật." },
+          lunar_day: { type: "integer" },
+          lunar_month: { type: "integer" },
+          is_leap_month: { type: "boolean" },
+          is_today: { type: "boolean", description: "So với hôm nay giờ Việt Nam." },
+          events: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
+  },
+};
+
+/** Schema Thời tiết (GĐ2-TI). */
+const ThoiTiet = {
+  type: "object",
+  required: ["city_code", "city_name", "updated_at", "current", "daily"],
+  properties: {
+    city_code: { type: "string" },
+    city_name: { type: "string" },
+    updated_at: { type: "string", format: "date-time", description: "Lúc lấy từ Open-Meteo." },
+    current: {
+      type: "object",
+      required: ["temperature", "humidity", "wind_speed", "weather_code", "description"],
+      properties: {
+        temperature: { type: "number", description: "°C" },
+        humidity: { type: "integer", description: "%" },
+        wind_speed: { type: "number", description: "km/h" },
+        weather_code: { type: "integer", description: "Mã WMO (bổ sung để App chọn biểu tượng)." },
+        description: { type: "string" },
+      },
+    },
+    daily: {
+      type: "array",
+      minItems: 7,
+      maxItems: 7,
+      items: {
+        type: "object",
+        required: ["date", "temp_max", "temp_min", "rain_chance", "weather_code", "description"],
+        properties: {
+          date: { type: "string", format: "date" },
+          temp_max: { type: "number" },
+          temp_min: { type: "number" },
+          rain_chance: { type: "integer", nullable: true, description: "% khả năng mưa; null nếu nguồn không có." },
+          weather_code: { type: "integer" },
+          description: { type: "string" },
+        },
+      },
+    },
+  },
+};
+
 const khongThayDanhMuc = moTaLoi("Không có danh mục này", "NOT_FOUND", "Không tìm thấy danh mục");
+
+/** GĐ2-LS: bài đã đọc = ArticleCard + last_read_at. */
+const BaiDaDoc = {
+  title: "ReadArticle",
+  allOf: [
+    schema("ArticleCard"),
+    {
+      type: "object",
+      required: ["last_read_at"],
+      properties: { last_read_at: { type: "string", format: "date-time", description: "Lần đọc gần nhất." } },
+    },
+  ],
+};
+
+/** GĐ2-LS: kết quả POST /api/me/history. */
+const LuotDoc = {
+  type: "object",
+  required: ["article_id", "read_on", "read_at"],
+  properties: {
+    article_id: { type: "integer", format: "int64" },
+    read_on: { type: "string", format: "date", description: "Ngày đọc theo giờ Việt Nam, máy chủ tự tính." },
+    read_at: { type: "string", format: "date-time", description: "Thời điểm đọc." },
+  },
+};
+
+/** GĐ2-LS: chuỗi ngày đọc (BR23). */
+const ChuoiNgayDoc = {
+  type: "object",
+  required: ["current_streak", "longest_streak", "read_today", "total_days"],
+  properties: {
+    current_streak: { type: "integer", minimum: 0, description: "Số ngày đọc liên tiếp tới hôm nay (hoặc tới hôm qua nếu hôm nay chưa đọc)." },
+    longest_streak: { type: "integer", minimum: 0, description: "Kỷ lục: chuỗi dài nhất từng có." },
+    read_today: { type: "boolean", description: "Hôm nay (giờ Việt Nam) đã đọc chưa." },
+    total_days: { type: "integer", minimum: 0, description: "Tổng số ngày khác nhau có đọc." },
+  },
+};
+
+const taiKhoanKhoa = moTaLoi("Tài khoản bị khóa", "ACCOUNT_LOCKED", "Tài khoản đã bị khóa");
 
 export const duongDanModuleA: MoTaDuongDan = {
   // W06 (A08) — backend/moduleA/tin-cong-khai/api.ts → layDanhSachDanhMuc
@@ -386,5 +549,412 @@ export const duongDanModuleA: MoTaDuongDan = {
       },
     },
   },
+  // GĐ2-BL (R25) — backend/moduleA/thong-ke-tuong-tac/api.ts → layThongKeTuongTac
+  "/api/admin/stats/interactions": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layThongKeTuongTac",
+      summary: "Thống kê tương tác: đọc nhiều, thích nhiều, bình luận chờ duyệt",
+      description:
+        "Chỉ Admin. 2 danh sách tối đa 5 bài, số giảm dần, bằng nhau thì `article_id` nhỏ trước; gồm cả bài đã ẩn. " +
+        "`reader_count` đếm người, 1 người đọc nhiều ngày chỉ tính 1. Không có tham số.",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Số liệu tương tác",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(ThongKeTuongTac),
+              example: {
+                data: {
+                  top_read_7d: [
+                    { article_id: 1, title: "Mô hình ngôn ngữ lớn là gì? Giải thích cho sinh viên năm nhất", reader_count: 8 },
+                  ],
+                  top_liked: [
+                    { article_id: 1, title: "Mô hình ngôn ngữ lớn là gì? Giải thích cho sinh viên năm nhất", like_count: 12 },
+                  ],
+                  pending_comments: 3,
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loi(403),
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR35) — backend/moduleA/lich-viet/api.ts → layLichNgay
+  "/api/utilities/calendar": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layLichNgay",
+      summary: "Lịch Việt 1 ngày: thứ, âm lịch, năm can chi, sự kiện",
+      description: [
+        "Không cần đăng nhập. Âm lịch tính ở máy chủ theo thuật toán Hồ Ngọc Đức, múi giờ +7 (BR35).",
+        "Chỉ hỗ trợ năm 1900–2100. `events`: sự kiện dương lịch trước, âm lịch sau (âm lịch chỉ tính ở tháng không nhuận); không có → `[]`.",
+      ].join("\n\n"),
+      security: [],
+      parameters: [
+        {
+          name: "date",
+          in: "query",
+          required: false,
+          description: "Ngày dương lịch dạng YYYY-MM-DD. Bỏ trống = hôm nay theo giờ Việt Nam.",
+          schema: { type: "string", format: "date" },
+          example: "2027-02-06",
+        },
+      ],
+      responses: {
+        "200": {
+          description: "Thông tin ngày",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LichNgay),
+              example: {
+                data: {
+                  date: "2027-02-06",
+                  weekday: "Thứ Bảy",
+                  lunar: { day: 1, month: 1, year: 2027, is_leap_month: false, year_name: "Đinh Mùi" },
+                  events: ["Tết Nguyên đán"],
+                },
+              },
+            },
+          },
+        },
+        "400": {
+          description: "Ngày sai dạng, không có thật (vd. 2026-02-30) hoặc ngoài 1900–2100",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                saiDang: {
+                  summary: "Sai dạng / không có thật",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Ngày không hợp lệ, dùng dạng YYYY-MM-DD" } },
+                },
+                ngoaiNam: {
+                  summary: "Ngoài 1900–2100",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Chỉ hỗ trợ năm 1900–2100" } },
+                },
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR35) — backend/moduleA/lich-viet/api.ts → layLichThang
+  "/api/utilities/calendar/month": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layLichThang",
+      summary: "Lịch Việt cả tháng (cho lưới 7 cột)",
+      description:
+        "Không cần đăng nhập. Đủ mọi ngày của tháng, theo thứ tự. `weekday` là số 1–7 (1 = Thứ Hai … 7 = Chủ nhật); " +
+        "`is_today` so với hôm nay giờ Việt Nam. Bỏ trống year/month = tháng hiện tại giờ Việt Nam.",
+      security: [],
+      parameters: [
+        {
+          name: "year",
+          in: "query",
+          required: false,
+          description: "Năm dương lịch 1900–2100.",
+          schema: { type: "integer", minimum: 1900, maximum: 2100 },
+          example: 2026,
+        },
+        {
+          name: "month",
+          in: "query",
+          required: false,
+          description: "Tháng 1–12.",
+          schema: { type: "integer", minimum: 1, maximum: 12 },
+          example: 12,
+        },
+      ],
+      responses: {
+        "200": {
+          description: "Các ngày trong tháng",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LichThang),
+              example: {
+                data: {
+                  year: 2026,
+                  month: 12,
+                  days: [
+                    {
+                      date: "2026-12-01", day: 1, weekday: 2, lunar_day: 23, lunar_month: 10,
+                      is_leap_month: false, is_today: false, events: [],
+                    },
+                    {
+                      date: "2026-12-24", day: 24, weekday: 4, lunar_day: 16, lunar_month: 11,
+                      is_leap_month: false, is_today: false, events: ["Đêm Giáng sinh"],
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        "400": {
+          description: "Tháng/năm không phải số nguyên, tháng ngoài 1–12 hoặc năm ngoài 1900–2100",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                saiThangNam: {
+                  summary: "Không phải số nguyên / tháng ngoài 1–12",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Tháng hoặc năm không hợp lệ" } },
+                },
+                ngoaiNam: {
+                  summary: "Ngoài 1900–2100",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Chỉ hỗ trợ năm 1900–2100" } },
+                },
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR19) — backend/moduleA/thoi-tiet/api.ts → layDanhSachThanhPho
+  "/api/utilities/weather/cities": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layDanhSachThanhPho",
+      summary: "Danh sách thành phố xem thời tiết",
+      description: "Không cần đăng nhập. 6 thành phố cố định ở máy chủ (BR19), phần tử đầu (Hà Nội) là mặc định.",
+      security: [],
+      responses: {
+        "200": {
+          description: "6 thành phố, đúng thứ tự hiển thị",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["code", "name"],
+                  properties: { code: { type: "string" }, name: { type: "string" } },
+                },
+              }),
+              example: {
+                data: [
+                  { code: "ha-noi", name: "Hà Nội" },
+                  { code: "hai-phong", name: "Hải Phòng" },
+                  { code: "hue", name: "Huế" },
+                  { code: "da-nang", name: "Đà Nẵng" },
+                  { code: "ho-chi-minh", name: "TP. Hồ Chí Minh" },
+                  { code: "can-tho", name: "Cần Thơ" },
+                ],
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR19) — backend/moduleA/thoi-tiet/api.ts → layThoiTiet
+  "/api/utilities/weather": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layThoiTiet",
+      summary: "Thời tiết hiện tại và 7 ngày của 1 thành phố",
+      description: [
+        "Không cần đăng nhập. Lấy từ Open-Meteo ở máy chủ, giữ trong bộ nhớ 10 phút cho mỗi thành phố; `updated_at` = lúc lấy từ Open-Meteo.",
+        "`daily` có 7 phần tử, ngày đầu là hôm nay giờ Việt Nam. Nhiệt độ °C, gió km/h (1 chữ số thập phân); `humidity`, `rain_chance` là % (số nguyên, `rain_chance` có thể null).",
+        "`weather_code` (mã WMO) bổ sung so với tài liệu để App chọn biểu tượng; `description` là câu tiếng Việt.",
+        "Open-Meteo lỗi mà còn bản cũ → 200 với bản cũ và `updated_at` cũ; không có bản cũ → 502.",
+      ].join("\n\n"),
+      security: [],
+      parameters: [
+        {
+          name: "city",
+          in: "query",
+          required: false,
+          description: "Mã thành phố lấy từ /api/utilities/weather/cities. Bỏ trống = ha-noi.",
+          schema: { type: "string", default: "ha-noi" },
+          example: "da-nang",
+        },
+      ],
+      responses: {
+        "200": {
+          description: "Thời tiết của thành phố",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(ThoiTiet),
+              example: {
+                data: {
+                  city_code: "ha-noi",
+                  city_name: "Hà Nội",
+                  updated_at: "2026-12-18T04:15:02.123Z",
+                  current: { temperature: 18.4, humidity: 72, wind_speed: 9.7, weather_code: 3, description: "Nhiều mây" },
+                  daily: [
+                    {
+                      date: "2026-12-18", temp_max: 21.3, temp_min: 15.8, rain_chance: 10,
+                      weather_code: 3, description: "Nhiều mây",
+                    },
+                    {
+                      date: "2026-12-19", temp_max: 20.1, temp_min: 14.9, rain_chance: 35,
+                      weather_code: 61, description: "Mưa nhỏ",
+                    },
+                    {
+                      date: "2026-12-20", temp_max: 22.4, temp_min: 15.2, rain_chance: null,
+                      weather_code: 2, description: "Có mây",
+                    },
+                    {
+                      date: "2026-12-21", temp_max: 23.0, temp_min: 16.1, rain_chance: 5,
+                      weather_code: 1, description: "Ít mây",
+                    },
+                    {
+                      date: "2026-12-22", temp_max: 22.8, temp_min: 16.4, rain_chance: 15,
+                      weather_code: 3, description: "Nhiều mây",
+                    },
+                    {
+                      date: "2026-12-23", temp_max: 19.6, temp_min: 15.0, rain_chance: 60,
+                      weather_code: 63, description: "Mưa vừa",
+                    },
+                    {
+                      date: "2026-12-24", temp_max: 20.9, temp_min: 16.5, rain_chance: 20,
+                      weather_code: 3, description: "Nhiều mây",
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        "400": moTaLoi("Mã thành phố không có trong danh sách", "VALIDATION_ERROR", "Thành phố không hợp lệ"),
+        "500": loi(500),
+        "502": loi(502),
+      },
+    },
+  },
+  // GĐ2-LS (R19, BR24, BR25) — backend/moduleA/lich-su-doc/api.ts → layLichSuDoc, ghiLichSuDoc, xoaToanBoLichSuDoc
+  "/api/me/history": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layLichSuDoc",
+      summary: "Lịch sử đọc của tôi",
+      description:
+        "Cần đăng nhập. Mỗi bài 1 lần theo lần đọc gần nhất (`last_read_at`), mới nhất trước (BR24). " +
+        "Chỉ trả bài còn công khai, `total` cũng chỉ đếm các bài này. Xét 1000 lượt đọc gần nhất. " +
+        "`page` quá số trang → `data: []`.",
+      security: [{ bearerAuth: [] }],
+      parameters: [{ $ref: "#/components/parameters/page" }, { $ref: "#/components/parameters/limit" }],
+      responses: {
+        "200": {
+          description: "Bài đã đọc còn công khai",
+          content: {
+            "application/json": {
+              schema: taoDanhSach(BaiDaDoc),
+              example: {
+                data: [
+                  {
+                    id: 1,
+                    title: "Mô hình ngôn ngữ lớn là gì? Giải thích cho sinh viên năm nhất",
+                    image_url: null,
+                    summary: "Tổng quan về LLM và cách chúng được huấn luyện.",
+                    category_id: 1,
+                    category_code: "ai",
+                    category_name: "Trí tuệ nhân tạo",
+                    published_at: "2026-12-03T07:45:00Z",
+                    last_read_at: "2026-12-19T02:15:30Z",
+                  },
+                ],
+                meta: { page: 1, limit: 20, total: 1 },
+              },
+            },
+          },
+        },
+        "400": moTaLoi("page / limit sai", "VALIDATION_ERROR", "Tham số limit phải là số nguyên từ 1 đến 50"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "500": loi(500),
+      },
+    },
+    post: {
+      tags: [TAG_MODULE_A],
+      operationId: "ghiLichSuDoc",
+      summary: "Ghi 1 lượt đọc",
+      description:
+        "Cần đăng nhập. App gọi khi mở bài thành công. Người dùng lấy từ token (BR34), `read_on` do máy chủ tính theo giờ Việt Nam. " +
+        "Mỗi bài mỗi ngày 1 dòng: mở lại trong ngày chỉ cập nhật `read_at` (BR24), vẫn trả 200 như lần đầu.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["article_id"],
+              properties: { article_id: { type: "integer", format: "int64", minimum: 1, example: 1 } },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Đã ghi",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LuotDoc),
+              example: { data: { article_id: 1, read_on: "2026-12-19", read_at: "2026-12-19T02:15:30Z" } },
+            },
+          },
+        },
+        "400": moTaLoi("Body không phải JSON, thiếu article_id hoặc không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "404": moTaLoi("Bài không công khai hoặc không tồn tại", "NOT_FOUND", "Không tìm thấy bài viết"),
+        "500": loi(500),
+      },
+    },
+    delete: {
+      tags: [TAG_MODULE_A],
+      operationId: "xoaToanBoLichSuDoc",
+      summary: "Xóa toàn bộ lịch sử đọc của tôi",
+      description:
+        "Cần đăng nhập. Xóa mọi lượt đọc của người gọi, nên **chuỗi ngày đọc và kỷ lục cũng về 0** (BR25); App phải hỏi xác nhận trước. " +
+        "Lịch sử đang trống vẫn trả 204.",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "204": { description: "Đã xóa, không có body" },
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-LS (R20, BR23) — backend/moduleA/lich-su-doc/api.ts → layChuoiNgayDoc
+  "/api/me/reading-streak": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layChuoiNgayDoc",
+      summary: "Chuỗi ngày đọc của tôi",
+      description:
+        "Cần đăng nhập. Ngày đọc = ngày (giờ Việt Nam) có mở ít nhất 1 bài (BR23), kể cả bài nay đã bị ẩn. " +
+        "Hôm nay chưa đọc mà hôm qua có đọc thì chuỗi **chưa đứt**: `current_streak` đếm tới hôm qua và `read_today` là false. " +
+        "Hôm qua và hôm nay đều không đọc → `current_streak` = 0. Xóa lịch sử đọc thì mọi số về 0 (BR25).",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Chuỗi ngày đọc",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(ChuoiNgayDoc),
+              example: { data: { current_streak: 4, longest_streak: 9, read_today: true, total_days: 21 } },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "500": loi(500),
+      },
+    },
+  },
 };
-

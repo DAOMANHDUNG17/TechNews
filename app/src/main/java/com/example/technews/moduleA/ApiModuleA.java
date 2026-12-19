@@ -8,10 +8,14 @@ import com.example.technews.chung.PhanHoiDuLieu;
 import java.util.List;
 
 import retrofit2.Call;
+import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
+import retrofit2.http.POST;
 import retrofit2.http.Query;
 
-// Các API module A (Trang chủ, Danh mục, Tìm kiếm) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleA.class)
+// Các API module A (Trang chủ, Danh mục, Tìm kiếm, Lịch Việt, Thời tiết, Lịch sử đọc) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleA.class)
 public interface ApiModuleA {
 
     // GET /api/articles: danh sách bài đã xuất bản, mới nhất trước.
@@ -27,4 +31,38 @@ public interface ApiModuleA {
     // GET /api/categories: các danh mục đang hiện, sắp theo sort_order rồi tên. Trả { data: [...] }, không có meta
     @GET("api/categories")
     Call<PhanHoiDuLieu<List<Category>>> layDanhMuc();
+
+    // GET /api/utilities/calendar?date=YYYY-MM-DD: âm lịch + sự kiện của 1 ngày; null = hôm nay (giờ Việt Nam)
+    @GET("api/utilities/calendar")
+    Call<PhanHoiDuLieu<NgayLich>> layLichNgay(@Query("date") String ngay);
+
+    // GET /api/utilities/calendar/month?year&month: các ngày của 1 tháng (tháng 1–12)
+    @GET("api/utilities/calendar/month")
+    Call<PhanHoiDuLieu<LichThang>> layLichThang(@Query("year") int nam, @Query("month") int thang);
+
+    // GET /api/utilities/weather/cities: các thành phố xem được thời tiết
+    @GET("api/utilities/weather/cities")
+    Call<PhanHoiDuLieu<List<ThanhPho>>> layCacThanhPho();
+
+    // GET /api/utilities/weather?city=<mã>: thời tiết hiện tại + 7 ngày của 1 thành phố
+    @GET("api/utilities/weather")
+    Call<PhanHoiDuLieu<ThoiTiet>> layThoiTiet(@Query("city") String maThanhPho);
+
+    // POST /api/me/history: ghi 1 lượt đọc (cần đăng nhập)
+    @POST("api/me/history")
+    Call<Void> ghiLichSuDoc(@Header("Authorization") String token, @Body YeuCauGhiDoc yeuCau);
+
+    // GET /api/me/history?page&limit: bài đã đọc, đọc gần nhất trước (cần đăng nhập)
+    @GET("api/me/history")
+    Call<PhanHoiDanhSach<BaiDaDoc>> layLichSuDoc(@Header("Authorization") String token,
+                                                 @Query("page") int trang,
+                                                 @Query("limit") int soBai);
+
+    // DELETE /api/me/history: xóa toàn bộ lịch sử đọc của mình (trả 204 không có nội dung, cần đăng nhập)
+    @DELETE("api/me/history")
+    Call<Void> xoaLichSuDoc(@Header("Authorization") String token);
+
+    // GET /api/me/reading-streak: chuỗi ngày đọc, kỷ lục (cần đăng nhập)
+    @GET("api/me/reading-streak")
+    Call<PhanHoiDuLieu<ChuoiNgayDoc>> layChuoiNgayDoc(@Header("Authorization") String token);
 }

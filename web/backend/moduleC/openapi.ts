@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module C — Khánh (tài khoản, phản hồi, quản lý tài khoản).
+// Mô tả OpenAPI (Swagger) cho API của Module C — Khánh (tài khoản, phản hồi, quản lý tài khoản, giá vàng, bình luận).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_C], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -48,6 +48,188 @@ const thamSoMaPhanHoi = {
   schema: { type: "integer", format: "int64", minimum: 1 },
   example: 1,
 };
+
+/** :id của loại vàng. */
+const thamSoMaGiaVang = {
+  name: "id",
+  in: "path",
+  required: true,
+  description: "Mã loại vàng (số nguyên dương).",
+  schema: { type: "integer", format: "int64", minimum: 1 },
+  example: 1,
+};
+
+/** Schema GoldPriceAdmin (GĐ2-GV) — loại vàng ở API quản trị (cả đang ẩn). */
+const GoldPriceAdmin = {
+  type: "object",
+  required: ["id", "name", "unit", "buy_price", "sell_price", "sort_order", "is_visible", "updated_at", "updated_by_name"],
+  properties: {
+    id: { type: "integer", format: "int64" },
+    name: { type: "string", minLength: 1, maxLength: 100 },
+    unit: { type: "string", enum: ["luong", "chi"] },
+    buy_price: { type: "integer", format: "int64", description: "Đồng, > 0, ≤ 1.000.000.000." },
+    sell_price: { type: "integer", format: "int64", description: "Đồng, ≥ buy_price, ≤ 1.000.000.000." },
+    sort_order: { type: "integer", minimum: 0 },
+    is_visible: { type: "boolean", description: "false → không hiện trên App (BR22)." },
+    updated_at: { type: "string", format: "date-time" },
+    updated_by_name: {
+      type: "string",
+      nullable: true,
+      description: "Họ tên người sửa gần nhất; không có tên thì email; không có người thì null.",
+    },
+  },
+};
+
+/** Schema GoldPriceHistory (GĐ2-GV) — 1 lần ghi giá (do trigger ghi khi thêm mới hoặc đổi giá). */
+const GoldPriceHistory = {
+  type: "object",
+  required: ["id", "buy_price", "sell_price", "recorded_at", "recorded_by_name"],
+  properties: {
+    id: { type: "integer", format: "int64" },
+    buy_price: { type: "integer", format: "int64" },
+    sell_price: { type: "integer", format: "int64" },
+    recorded_at: { type: "string", format: "date-time" },
+    recorded_by_name: { type: "string", nullable: true, description: "Họ tên (không có thì email) Admin đã ghi giá." },
+  },
+};
+
+const viDuGiaVangAdmin = {
+  id: 1,
+  name: "Vàng miếng SJC 1 lượng",
+  unit: "luong",
+  buy_price: 150500000,
+  sell_price: 152300000,
+  sort_order: 1,
+  is_visible: true,
+  updated_at: "2026-12-18T16:27:38.295847+00:00",
+  updated_by_name: "Quản trị viên",
+};
+
+/** 400 của POST/PATCH giá vàng: vài câu lỗi hay gặp (BR22). */
+const loiGiaVang400 = {
+  description: "Dữ liệu không hợp lệ (BR22). Nhiều ô sai → các câu nối bằng \". \".",
+  content: {
+    "application/json": {
+      schema: schema("Loi"),
+      examples: {
+        giaBanNhoHon: {
+          summary: "Giá bán < giá mua",
+          value: { error: { code: "VALIDATION_ERROR", message: "Giá bán phải lớn hơn hoặc bằng giá mua" } },
+        },
+        donViSai: {
+          summary: "Đơn vị sai",
+          value: { error: { code: "VALIDATION_ERROR", message: "Đơn vị chỉ nhận luong hoặc chi" } },
+        },
+        nhieuO: {
+          summary: "Nhiều ô sai",
+          value: {
+            error: {
+              code: "VALIDATION_ERROR",
+              message: "Vui lòng nhập tên loại vàng. Giá mua phải là số nguyên lớn hơn 0",
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+const trungTenGiaVang = moTaLoi("Trùng tên, không phân biệt hoa/thường (BR22)", "DUPLICATE", "Tên loại vàng đã tồn tại");
+const khongThayGiaVang = moTaLoi("Không có loại vàng này", "NOT_FOUND", "Không tìm thấy loại vàng");
+const maGiaVangSai = moTaLoi("Mã loại vàng không phải số nguyên dương", "VALIDATION_ERROR", "Mã loại vàng không hợp lệ");
+
+/** Thuộc tính body của POST/PATCH giá vàng. */
+const oGiaVang = {
+  name: { type: "string", minLength: 1, maxLength: 100, example: "TEST-Vàng A" },
+  unit: { type: "string", enum: ["luong", "chi"], example: "luong" },
+  buy_price: { type: "integer", format: "int64", minimum: 1, maximum: 1000000000, example: 100000000 },
+  sell_price: { type: "integer", format: "int64", minimum: 1, maximum: 1000000000, example: 101000000 },
+  sort_order: { type: "integer", minimum: 0, maximum: 2147483647, example: 10 },
+  is_visible: { type: "boolean", example: true },
+};
+
+const maSo64 = { type: "integer", format: "int64", minimum: 1 };
+const trangThaiBinhLuan = {
+  type: "string",
+  enum: ["pending", "approved", "hidden"],
+  description: "pending Chờ duyệt, approved Đã duyệt, hidden Đã ẩn (BR30).",
+};
+const noiDungBinhLuan = { type: "string", minLength: 1, maxLength: 500 };
+
+/** GĐ2-BL: bình luận ở API công khai — không có email người viết (BR33). */
+const BinhLuanCongKhai = {
+  type: "object",
+  required: ["id", "content", "author_name", "created_at"],
+  properties: {
+    id: maSo64,
+    content: noiDungBinhLuan,
+    author_name: { type: "string", description: "Họ tên người viết; trống thì \"Người dùng\"." },
+    created_at: { type: "string", format: "date-time" },
+  },
+};
+
+/** GĐ2-BL: kết quả POST /api/me/comments. */
+const BinhLuanVuaGui = {
+  type: "object",
+  required: ["id", "article_id", "content", "status", "created_at"],
+  properties: {
+    id: maSo64,
+    article_id: maSo64,
+    content: noiDungBinhLuan,
+    status: trangThaiBinhLuan,
+    created_at: { type: "string", format: "date-time" },
+  },
+};
+
+/** GĐ2-BL: bình luận của tôi = bình luận + tên bài (cả khi bài đã ẩn) + lúc duyệt. */
+const BinhLuanCuaToi = {
+  type: "object",
+  required: [...BinhLuanVuaGui.required, "article_title", "reviewed_at"],
+  properties: {
+    ...BinhLuanVuaGui.properties,
+    article_title: { type: "string" },
+    reviewed_at: { type: "string", format: "date-time", nullable: true, description: "Lúc Admin đổi trạng thái; null nếu chưa duyệt." },
+  },
+};
+
+/** GĐ2-BL: bình luận ở API Admin = thêm người viết và người duyệt. */
+const BinhLuanAdmin = {
+  type: "object",
+  required: [...BinhLuanCuaToi.required, "user_email", "user_full_name", "reviewed_by_name"],
+  properties: {
+    ...BinhLuanCuaToi.properties,
+    user_email: { type: "string" },
+    user_full_name: { type: "string", description: "Có thể là chuỗi rỗng." },
+    reviewed_by_name: { type: "string", nullable: true, description: "Họ tên Admin duyệt; trống thì email; chưa duyệt thì null." },
+  },
+};
+
+const viDuBinhLuanCuaToi = {
+  id: 12,
+  article_id: 1,
+  article_title: "Mô hình ngôn ngữ lớn là gì? Giải thích cho sinh viên năm nhất",
+  content: "Bài viết dễ hiểu, cảm ơn nhóm!",
+  status: "approved",
+  created_at: "2026-12-19T02:15:30Z",
+  reviewed_at: "2026-12-19T03:00:00Z",
+};
+const viDuBinhLuanAdmin = {
+  ...viDuBinhLuanCuaToi,
+  user_email: "sv1@technews.test",
+  user_full_name: "Sinh viên Một",
+  reviewed_by_name: "Quản trị viên",
+};
+
+/** GĐ2-BL: ?status= của danh sách bình luận. */
+const thamSoTrangThaiBinhLuan = {
+  name: "status",
+  in: "query",
+  required: false,
+  description: "Lọc theo trạng thái: pending (Chờ duyệt), approved (Đã duyệt), hidden (Đã ẩn). Bỏ trống = tất cả.",
+  schema: { type: "string", enum: ["pending", "approved", "hidden"] },
+};
+
+const khongThayBai = moTaLoi("Bài không công khai hoặc không tồn tại", "NOT_FOUND", "Không tìm thấy bài viết");
 
 export const duongDanModuleC: MoTaDuongDan = {
   // W03 — backend/moduleC/tai-khoan/api.ts → dangNhap
@@ -671,6 +853,497 @@ export const duongDanModuleC: MoTaDuongDan = {
         "403": loiAdmin403,
         "404": moTaLoi("Không có tài khoản này", "NOT_FOUND", "Không tìm thấy tài khoản"),
         "409": moTaLoi("Admin tự khóa chính mình", "INVALID_STATE", "Không thể tự khóa tài khoản của chính mình"),
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-TI (BR22) — backend/moduleC/gia-vang/api.ts → layGiaVang
+  "/api/utilities/gold-prices": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layGiaVang",
+      summary: "Giá vàng đang hiện",
+      description: [
+        "Không cần đăng nhập. Chỉ loại vàng đang hiện (BR22), sắp `sort_order` tăng rồi `id` tăng. Không có loại nào → `[]`.",
+        "Giá là số nguyên đồng. `buy_change`/`sell_change` = giá hiện tại − giá ở lần ghi lịch sử ngay trước; chưa có lần trước → null.",
+        "`updated_at` = lúc đổi giá gần nhất (dòng lịch sử mới nhất).",
+      ].join("\n\n"),
+      security: [],
+      responses: {
+        "200": {
+          description: "Các loại vàng",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["id", "name", "unit", "buy_price", "sell_price", "buy_change", "sell_change", "updated_at"],
+                  properties: {
+                    id: { type: "integer", format: "int64" },
+                    name: { type: "string" },
+                    unit: { type: "string", enum: ["luong", "chi"] },
+                    buy_price: { type: "integer", format: "int64", description: "Đồng." },
+                    sell_price: { type: "integer", format: "int64", description: "Đồng." },
+                    buy_change: { type: "integer", format: "int64", nullable: true },
+                    sell_change: { type: "integer", format: "int64", nullable: true },
+                    updated_at: { type: "string", format: "date-time" },
+                  },
+                },
+              }),
+              example: {
+                data: [
+                  {
+                    id: 1, name: "Vàng miếng SJC 1 lượng", unit: "luong", buy_price: 150500000, sell_price: 152300000,
+                    buy_change: 500000, sell_change: 300000, updated_at: "2026-12-18T02:00:00+00:00",
+                  },
+                  {
+                    id: 2, name: "Nhẫn tròn 9999", unit: "chi", buy_price: 14800000, sell_price: 15100000,
+                    buy_change: null, sell_change: null, updated_at: "2026-12-17T02:00:00+00:00",
+                  },
+                ],
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
+
+  // GĐ2-GV (BR22) — backend/moduleC/gia-vang/quan-tri.ts → layDanhSachGiaVangAdmin, themGiaVangAdmin
+  "/api/admin/gold-prices": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layDanhSachGiaVangAdmin",
+      summary: "Admin: mọi loại vàng (cả đang ẩn)",
+      description: "Chỉ Admin. Sắp `sort_order` tăng rồi `id` tăng. Giá là số nguyên đồng.",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Mọi loại vàng",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "array", items: GoldPriceAdmin }),
+              example: { data: [viDuGiaVangAdmin] },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "500": loi(500),
+      },
+    },
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "themGiaVangAdmin",
+      summary: "Admin: thêm loại vàng",
+      description: [
+        "Chỉ Admin. Giá phải là số nguyên kiểu number (không nhận chuỗi, không nhận số lẻ), 0 < giá mua ≤ giá bán ≤ 1.000.000.000 (BR22).",
+        "Tên 1–100 ký tự, duy nhất không phân biệt hoa/thường. Mặc định `sort_order` 0, `is_visible` true. Trường lạ bị bỏ qua.",
+        "`updated_by` = Admin lấy từ token; database tự ghi 1 dòng lịch sử giá.",
+      ].join("\n\n"),
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["name", "unit", "buy_price", "sell_price"],
+              properties: oGiaVang,
+            },
+            example: { name: "TEST-Vàng A", unit: "luong", buy_price: 100000000, sell_price: 101000000 },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã thêm",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(GoldPriceAdmin),
+              example: {
+                data: {
+                  ...viDuGiaVangAdmin, id: 4, name: "TEST-Vàng A", buy_price: 100000000, sell_price: 101000000,
+                  sort_order: 0, updated_by_name: "Test GV Admin",
+                },
+              },
+            },
+          },
+        },
+        "400": loiGiaVang400,
+        "401": loi(401),
+        "403": loiAdmin403,
+        "409": trungTenGiaVang,
+        "500": loi(500),
+      },
+    },
+  },
+
+  // GĐ2-GV (BR22) — backend/moduleC/gia-vang/quan-tri.ts → suaGiaVangAdmin, xoaGiaVangAdmin
+  "/api/admin/gold-prices/{id}": {
+    patch: {
+      tags: [TAG_MODULE_C],
+      operationId: "suaGiaVangAdmin",
+      summary: "Admin: sửa loại vàng (đổi giá, tên, thứ tự, ẩn/hiện)",
+      description: [
+        "Chỉ Admin. Gửi 1 hay nhiều ô; trường lạ bị bỏ qua; không có ô hợp lệ nào → 400.",
+        "Chỉ gửi 1 giá → so với giá còn lại đang có, giá bán < giá mua → 400.",
+        "Đổi giá → database tự ghi 1 dòng lịch sử; chỉ đổi tên/thứ tự/ẩn hiện hoặc gửi đúng giá đang có → không ghi.",
+      ].join("\n\n"),
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaGiaVang],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: { type: "object", properties: oGiaVang },
+            example: { buy_price: 100500000, sell_price: 101300000 },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Loại vàng sau khi sửa",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(GoldPriceAdmin),
+              example: { data: viDuGiaVangAdmin },
+            },
+          },
+        },
+        "400": {
+          description: "Mã sai, dữ liệu sai (BR22) hoặc body không có ô nào hợp lệ",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                ...loiGiaVang400.content["application/json"].examples,
+                maSai: {
+                  summary: "Mã loại vàng sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Mã loại vàng không hợp lệ" } },
+                },
+                rong: {
+                  summary: "Không có ô hợp lệ",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Không có thông tin nào để cập nhật" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": khongThayGiaVang,
+        "409": trungTenGiaVang,
+        "500": loi(500),
+      },
+    },
+    delete: {
+      tags: [TAG_MODULE_C],
+      operationId: "xoaGiaVangAdmin",
+      summary: "Admin: xóa loại vàng (xóa luôn lịch sử giá)",
+      description: "Chỉ Admin. Lịch sử giá của loại này bị xóa theo (ON DELETE CASCADE).",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaGiaVang],
+      responses: {
+        "204": { description: "Đã xóa, không có body" },
+        "400": maGiaVangSai,
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": khongThayGiaVang,
+        "500": loi(500),
+      },
+    },
+  },
+
+  // GĐ2-GV (BR22) — backend/moduleC/gia-vang/quan-tri.ts → layLichSuGiaVangAdmin
+  "/api/admin/gold-prices/{id}/history": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layLichSuGiaVangAdmin",
+      summary: "Admin: lịch sử giá của 1 loại vàng",
+      description:
+        "Chỉ Admin. Mới nhất trước (`recorded_at` giảm rồi `id` giảm). Trang vượt quá → `data: []`, `meta.total` vẫn đúng.",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        thamSoMaGiaVang,
+        { $ref: "#/components/parameters/page" },
+        { $ref: "#/components/parameters/limit" },
+      ],
+      responses: {
+        "200": {
+          description: "Lịch sử giá",
+          content: {
+            "application/json": {
+              schema: taoDanhSach(GoldPriceHistory),
+              example: {
+                data: [
+                  {
+                    id: 4, buy_price: 150500000, sell_price: 152300000,
+                    recorded_at: "2026-12-18T16:27:38.295847+00:00", recorded_by_name: "Quản trị viên",
+                  },
+                  {
+                    id: 1, buy_price: 150000000, sell_price: 152000000,
+                    recorded_at: "2026-12-18T16:27:38.295847+00:00", recorded_by_name: "Quản trị viên",
+                  },
+                ],
+                meta: { page: 1, limit: 20, total: 2 },
+              },
+            },
+          },
+        },
+        "400": {
+          description: "Mã loại vàng sai, hoặc page/limit sai",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                maSai: {
+                  summary: "Mã loại vàng sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Mã loại vàng không hợp lệ" } },
+                },
+                limitSai: {
+                  summary: "limit ngoài 1–50",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Tham số limit phải là số nguyên từ 1 đến 50" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": khongThayGiaVang,
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-BL (R23, BR30, BR33) — backend/moduleC/binh-luan/api.ts → layBinhLuanCuaBai
+  "/api/articles/{id}/comments": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layBinhLuanCuaBai",
+      summary: "Bình luận đã duyệt của 1 bài",
+      description:
+        "Không cần đăng nhập. Chỉ bình luận Đã duyệt (BR30), mới nhất trước. Không bao giờ có email người viết (BR33). " +
+        "`meta.total` = số bình luận đã duyệt, App dùng làm số trên nút Bình luận.",
+      security: [],
+      parameters: [
+        { name: "id", in: "path", required: true, description: "Mã bài viết (số nguyên dương).", schema: maSo64, example: 1 },
+        { $ref: "#/components/parameters/page" },
+        { $ref: "#/components/parameters/limit" },
+      ],
+      responses: {
+        "200": {
+          description: "Bình luận đã duyệt",
+          content: {
+            "application/json": {
+              schema: taoDanhSach(BinhLuanCongKhai),
+              example: {
+                data: [
+                  { id: 12, content: "Bài viết dễ hiểu, cảm ơn nhóm!", author_name: "Sinh viên Một", created_at: "2026-12-19T02:15:30Z" },
+                ],
+                meta: { page: 1, limit: 20, total: 1 },
+              },
+            },
+          },
+        },
+        "400": moTaLoi("id / page / limit sai", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "404": khongThayBai,
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-BL (R23, BR29–BR32) — backend/moduleC/binh-luan/api.ts → layDanhSachBinhLuanCuaToi, guiBinhLuan
+  "/api/me/comments": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layDanhSachBinhLuanCuaToi",
+      summary: "Bình luận của tôi",
+      description:
+        "Cần đăng nhập. Chỉ bình luận của người gọi, đủ mọi trạng thái, mới nhất trước. " +
+        "`article_title` có cả khi bài nay đã ẩn.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoTrangThaiBinhLuan, { $ref: "#/components/parameters/page" }, { $ref: "#/components/parameters/limit" }],
+      responses: {
+        "200": {
+          description: "Bình luận của tôi",
+          content: {
+            "application/json": {
+              schema: taoDanhSach(BinhLuanCuaToi),
+              example: { data: [viDuBinhLuanCuaToi], meta: { page: 1, limit: 20, total: 1 } },
+            },
+          },
+        },
+        "400": moTaLoi("status / page / limit sai", "VALIDATION_ERROR", "Trạng thái chỉ nhận pending, approved hoặc hidden"),
+        "401": loi(401),
+        "403": taiKhoanBiKhoa,
+        "500": loi(500),
+      },
+    },
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "guiBinhLuan",
+      summary: "Gửi bình luận",
+      description:
+        "Cần đăng nhập. Người viết lấy từ token (BR34). Nội dung cắt khoảng trắng 2 đầu, 1–500 ký tự; chỉ bình luận bài đang công khai (BR29). " +
+        "Bình luận mới luôn Chờ duyệt (BR30), gửi kèm `status` cũng bị bỏ qua. Gửi rồi không sửa, không xóa được (BR31).",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["article_id", "content"],
+              properties: { article_id: maSo64, content: noiDungBinhLuan },
+            },
+            example: { article_id: 1, content: "Bài viết dễ hiểu, cảm ơn nhóm!" },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã gửi, đang chờ duyệt",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(BinhLuanVuaGui),
+              example: {
+                data: {
+                  id: 12, article_id: 1, content: "Bài viết dễ hiểu, cảm ơn nhóm!",
+                  status: "pending", created_at: "2026-12-19T02:15:30Z",
+                },
+              },
+            },
+          },
+        },
+        "400": {
+          description: "Dữ liệu không hợp lệ. Nhiều ô sai → các câu nối bằng \". \".",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                noiDungTrong: {
+                  summary: "Nội dung trống",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Vui lòng nhập nội dung bình luận" } },
+                },
+                noiDungDai: {
+                  summary: "Quá 500 ký tự",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Bình luận tối đa 500 ký tự" } },
+                },
+                maBaiSai: {
+                  summary: "article_id sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Mã bài viết không hợp lệ" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": taiKhoanBiKhoa,
+        "404": khongThayBai,
+        "409": moTaLoi(
+          "Cùng người, cùng bài, cùng nội dung trong 1 phút (BR32)",
+          "DUPLICATE",
+          "Bình luận trùng nội dung vừa gửi, vui lòng đợi 1 phút (BR32)",
+        ),
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-BL (R24) — backend/moduleC/quan-ly-binh-luan/api.ts → layDanhSachBinhLuanAdmin
+  "/api/admin/comments": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layDanhSachBinhLuanAdmin",
+      summary: "Admin: bình luận của mọi người dùng",
+      description:
+        "Chỉ Admin (BR17). Mới nhất trước, kèm người viết và người duyệt. Lọc `status`, `article_id`, `q` kết hợp được. " +
+        "`page` quá số trang → `data: []`, `total` vẫn đúng theo bộ lọc.",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        thamSoTrangThaiBinhLuan,
+        { name: "article_id", in: "query", required: false, description: "Chỉ bình luận của bài này.", schema: maSo64 },
+        {
+          name: "q",
+          in: "query",
+          required: false,
+          description: "Tìm trong nội dung bình luận, không phân biệt hoa/thường, tối đa 100 ký tự.",
+          schema: { type: "string", maxLength: 100 },
+        },
+        { $ref: "#/components/parameters/page" },
+        { $ref: "#/components/parameters/limit" },
+      ],
+      responses: {
+        "200": {
+          description: "Bình luận theo bộ lọc",
+          content: {
+            "application/json": {
+              schema: taoDanhSach(BinhLuanAdmin),
+              example: { data: [viDuBinhLuanAdmin], meta: { page: 1, limit: 20, total: 1 } },
+            },
+          },
+        },
+        "400": moTaLoi("status / article_id / q / page / limit sai", "VALIDATION_ERROR", "Trạng thái chỉ nhận pending, approved hoặc hidden"),
+        "401": loi(401),
+        "403": loiAdmin403,
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-BL (R24, BR30, BR31) — backend/moduleC/quan-ly-binh-luan/api.ts → doiTrangThaiBinhLuanAdmin
+  "/api/admin/comments/{id}/status": {
+    patch: {
+      tags: [TAG_MODULE_C],
+      operationId: "doiTrangThaiBinhLuanAdmin",
+      summary: "Admin: duyệt, ẩn hoặc hiện lại bình luận",
+      description:
+        "Chỉ Admin. Chờ duyệt → Đã duyệt hoặc Đã ẩn; Đã duyệt ⇄ Đã ẩn; không quay lại Chờ duyệt (BR30). " +
+        "Người duyệt lấy từ token, `reviewed_at` do database ghi. Không sửa được nội dung (BR31).",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        { name: "id", in: "path", required: true, description: "Mã bình luận (số nguyên dương).", schema: maSo64, example: 12 },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["status"],
+              properties: { status: { type: "string", enum: ["approved", "hidden"] } },
+            },
+            example: { status: "approved" },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Bình luận sau khi đổi trạng thái",
+          content: { "application/json": { schema: taoDuLieu(BinhLuanAdmin), example: { data: viDuBinhLuanAdmin } } },
+        },
+        "400": {
+          description: "Mã bình luận hoặc trạng thái sai",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                trangThaiSai: {
+                  summary: "status không phải approved / hidden",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Trạng thái chỉ nhận approved hoặc hidden" } },
+                },
+                maSai: {
+                  summary: "id sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Mã bình luận không hợp lệ" } },
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": moTaLoi("Không có bình luận này", "NOT_FOUND", "Không tìm thấy bình luận"),
+        "409": moTaLoi("Trùng trạng thái hiện tại", "INVALID_STATE", "Bình luận đã ở trạng thái Đã duyệt"),
         "500": loi(500),
       },
     },
