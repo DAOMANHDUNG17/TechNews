@@ -2,16 +2,16 @@
 <resources>
     <!-- Chi tiết bài -->
     <string name="b_tieu_de_chi_tiet">Chi tiết bài</string>
-    <string name="b_giu_cho_chi_tiet">Chi tiết bài số %1$d (đang chờ kết nối API)</string>
+    <string name="b_mo_ta_quay_lai">Quay lại</string>
     <string name="b_thieu_ma_bai">Không tìm thấy bài viết</string>
     <string name="b_mo_ta_anh_bai">Ảnh bài viết</string>
     <string name="b_tieu_de_ghi_chu_sv">Dành cho sinh viên CNTT</string>
     <!-- %1$s = tên nguồn (source_name) -->
     <string name="b_nguon_bai">Nguồn: %1$s</string>
-    <string name="b_nut_doc_bai_goc">Đọc bài gốc</string>
+    <string name="b_nut_doc_bai_goc">Đọc bài gốc ↗</string>
     <string name="b_nut_luu_bai">Lưu bài</string>
     <string name="b_nut_bo_luu">Bỏ lưu</string>
-    <string name="b_nut_bao_link_loi">Báo link lỗi</string>
+    <string name="b_nut_bao_link_loi">Báo lỗi</string>
     <string name="b_khong_co_noi_dung">Bài viết chưa có nội dung</string>
     <string name="b_link_goc_khong_hop_le">Đường dẫn bài gốc không hợp lệ</string>
     <string name="b_khong_mo_duoc_link">Không tìm thấy ứng dụng để mở liên kết</string>
@@ -38,7 +38,6 @@
     <string name="b_chua_co_giong_doc_viet">Máy chưa có giọng đọc tiếng Việt</string>
     <string name="b_dang_chuan_bi_giong_doc">Đang chuẩn bị giọng đọc…</string>
     <string name="b_nut_binh_luan">Bình luận</string>
-    <string name="b_dang_phat_trien">Chức năng đang được phát triển</string>
 
     <!-- Màn giữ chỗ GĐ2 (Thịnh làm thật) -->
     <string name="b_tieu_de_ty_gia">Tỷ giá ngoại tệ</string>
