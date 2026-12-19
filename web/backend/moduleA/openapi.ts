@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, lịch sử đọc).
+// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, lịch sử đọc, thống kê tương tác).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_A], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -48,6 +48,43 @@ const AdminStats = {
         },
       },
     },
+  },
+};
+
+/** Schema thống kê tương tác (GĐ2-BL, R25). */
+const ThongKeTuongTac = {
+  type: "object",
+  required: ["top_read_7d", "top_liked", "pending_comments"],
+  properties: {
+    top_read_7d: {
+      type: "array",
+      maxItems: 5,
+      description: "Bài có nhiều người đọc khác nhau nhất trong 7 ngày (gồm hôm nay, giờ Việt Nam).",
+      items: {
+        type: "object",
+        required: ["article_id", "title", "reader_count"],
+        properties: {
+          article_id: { type: "integer", format: "int64" },
+          title: { type: "string" },
+          reader_count: { type: "integer", minimum: 1 },
+        },
+      },
+    },
+    top_liked: {
+      type: "array",
+      maxItems: 5,
+      description: "Bài được thích nhiều nhất, mọi thời gian.",
+      items: {
+        type: "object",
+        required: ["article_id", "title", "like_count"],
+        properties: {
+          article_id: { type: "integer", format: "int64" },
+          title: { type: "string" },
+          like_count: { type: "integer", minimum: 1 },
+        },
+      },
+    },
+    pending_comments: { type: "integer", minimum: 0, description: "Số bình luận chờ duyệt (chuông Thông báo)." },
   },
 };
 
@@ -501,6 +538,42 @@ export const duongDanModuleA: MoTaDuongDan = {
                     { category_id: 1, category_name: "Trí tuệ nhân tạo", count: 2 },
                     { category_id: 7, category_name: "Blockchain", count: 1 },
                   ],
+                },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loi(403),
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-BL (R25) — backend/moduleA/thong-ke-tuong-tac/api.ts → layThongKeTuongTac
+  "/api/admin/stats/interactions": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layThongKeTuongTac",
+      summary: "Thống kê tương tác: đọc nhiều, thích nhiều, bình luận chờ duyệt",
+      description:
+        "Chỉ Admin. 2 danh sách tối đa 5 bài, số giảm dần, bằng nhau thì `article_id` nhỏ trước; gồm cả bài đã ẩn. " +
+        "`reader_count` đếm người, 1 người đọc nhiều ngày chỉ tính 1. Không có tham số.",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Số liệu tương tác",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(ThongKeTuongTac),
+              example: {
+                data: {
+                  top_read_7d: [
+                    { article_id: 1, title: "Mô hình ngôn ngữ lớn là gì? Giải thích cho sinh viên năm nhất", reader_count: 8 },
+                  ],
+                  top_liked: [
+                    { article_id: 1, title: "Mô hình ngôn ngữ lớn là gì? Giải thích cho sinh viên năm nhất", like_count: 12 },
+                  ],
+                  pending_comments: 3,
                 },
               },
             },
