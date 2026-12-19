@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 1 nút danh mục trong hàng "danh mục nổi bật" ở Trang chủ (chữ đặt trong Java) -->
+<!-- Chip danh mục trắng tinh tế chuẩn Crystal SuperApp -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/txtNutDanhMuc"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_marginEnd="8dp"
-    android:background="@drawable/nen_nut_danh_muc"
-    android:paddingStart="12dp"
-    android:paddingTop="6dp"
-    android:paddingEnd="12dp"
-    android:paddingBottom="6dp"
-    android:textColor="@color/mau_chinh"
-    android:textSize="14sp" />
+    android:background="@drawable/nen_chip_trang"
+    android:elevation="2dp"
+    android:paddingStart="14dp"
+    android:paddingTop="7dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="7dp"
+    android:textColor="@color/mau_chu"
+    android:textSize="12sp"
+    android:textStyle="bold" />
