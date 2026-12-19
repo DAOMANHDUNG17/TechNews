@@ -48,4 +48,19 @@ public interface ApiModuleB {
     // GET /api/utilities/exchange-rates: lấy tỷ giá tham khảo 8 ngoại tệ (công khai)
     @GET("api/utilities/exchange-rates")
     Call<PhanHoiDuLieu<TyGia>> layTyGia();
+
+    // GET /api/articles/{id}/likes: lấy số lượt thích và trạng thái đã thích (token không bắt buộc)
+    @GET("api/articles/{id}/likes")
+    Call<PhanHoiDuLieu<LuotThich>> layLuotThich(@Header("Authorization") String token,
+                                                @Path("id") long maBai);
+
+    // POST /api/me/likes: thích bài viết (cần đăng nhập; đã thích -> 409)
+    @POST("api/me/likes")
+    Call<PhanHoiDuLieu<LuotThich>> thichBai(@Header("Authorization") String token,
+                                            @Body YeuCauThichBai yeuCau);
+
+    // DELETE /api/me/likes/{id}: bỏ thích bài viết (cần đăng nhập; chưa thích -> 404)
+    @DELETE("api/me/likes/{id}")
+    Call<PhanHoiDuLieu<LuotThich>> boThichBai(@Header("Authorization") String token,
+                                              @Path("id") long maBai);
 }

@@ -350,7 +350,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:backgroundTint="@color/mau_chinh_nhat"
+                        android:backgroundTint="@color/mau_nen_o"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:maxLines="1"
@@ -360,17 +360,10 @@
                         android:paddingEnd="6dp"
                         android:paddingBottom="10dp"
                         android:text="@string/b_nut_thich"
-                        android:textColor="@color/mau_chinh_dam"
-                        android:textSize="12.5sp"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="13sp"
                         android:textStyle="bold"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_tim"
-                        app:iconGravity="textStart"
-                        app:iconPadding="5dp"
-                        app:iconSize="16dp"
-                        app:iconTint="@color/mau_chinh"
-                        app:strokeColor="#FECDD3"
-                        app:strokeWidth="1dp" />
+                        app:cornerRadius="12dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnNghe"

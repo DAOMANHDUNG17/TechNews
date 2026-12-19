@@ -2,6 +2,7 @@ package com.example.technews.moduleB;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -23,8 +24,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.resource.bitmap.CenterCrop;
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
@@ -73,6 +72,10 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private boolean dangGuiBaoLoi = false; // khóa nút Báo link lỗi trong lúc gửi
     private boolean daLuu = false; // bài hiện tại đã được lưu hay chưa
     private boolean dangXuLyLuu = false; // khóa nút Lưu/Bỏ lưu trong lúc gọi API
+    private int soLuotThich = 0; // tổng số lượt thích của bài
+    private boolean daThich = false; // người dùng hiện tại đã thích bài hay chưa
+    private boolean dangXuLyThich = false; // khóa nút Thích trong lúc gọi API
+    private Call<PhanHoiDuLieu<LuotThich>> lanGoiLuotThich;
 
     // (2) Mở màn
     @Override
@@ -93,13 +96,25 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         taiDuLieu();
     }
 
-    // Mỗi lần quay lại màn Chi tiết (vd. sau khi đăng nhập) thì kiểm tra lại trạng thái đã lưu
+    // Mỗi lần quay lại màn Chi tiết (vd. sau khi đăng nhập) thì kiểm tra lại trạng thái đã lưu và lượt thích
     @Override
     protected void onResume() {
         super.onResume();
         if (maBai > 0) {
             kiemTraTrangThaiLuu();
+            if (baiHienTai != null) {
+                taiLuotThich();
+            }
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (lanGoiLuotThich != null) {
+            lanGoiLuotThich.cancel();
+            lanGoiLuotThich = null;
+        }
+        super.onDestroy();
     }
 
     // Không để thanh trạng thái / thanh điều hướng che nội dung
@@ -146,8 +161,8 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         btnDocBaiGoc.setOnClickListener(v -> moBaiGoc());
         btnLuuBai.setOnClickListener(v -> xuLyLuuBai());
         btnBaoLinkLoi.setOnClickListener(v -> xuLyBaoLinkLoi());
-        // Thích, Nghe bài: Thịnh làm ở task Thích + Nghe đọc; tạm thời chỉ báo đang phát triển
-        btnThich.setOnClickListener(v -> baoDangPhatTrien());
+        // Thích bài (B12); Nghe bài (B13 làm ở bước sau)
+        btnThich.setOnClickListener(v -> xuLyThichBai());
         btnNghe.setOnClickListener(v -> baoDangPhatTrien());
         View btnQuayLaiTrangThai = findViewById(R.id.btnQuayLaiTrangThai);
         if (btnQuayLaiTrangThai != null) btnQuayLaiTrangThai.setOnClickListener(v -> finish());
@@ -247,7 +262,8 @@ public class ChiTietBaiActivity extends AppCompatActivity {
 
         hienNoiDung();
 
-        // Móc nối GĐ2 (chỉ chạy khi tải bài thành công): ghi Lịch sử đọc (Dũng), nút Bình luận (Khánh)
+        // Móc nối GĐ2 (chỉ chạy khi tải bài thành công): Thích bài (Thịnh), Lịch sử đọc (Dũng), Bình luận (Khánh)
+        taiLuotThich();
         GhiLichSuDoc.ghi(this, maBai);
         NutBinhLuan.gan(this, btnBinhLuan, maBai);
     }
@@ -429,6 +445,160 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     // Đổi chữ nút theo trạng thái đã lưu / chưa lưu
     private void capNhatNutLuu() {
         btnLuuBai.setText(daLuu ? R.string.b_nut_bo_luu : R.string.b_nut_luu_bai);
+    }
+
+    // Gọi API GET /api/articles/{id}/likes lấy số lượt thích và trạng thái đã thích (token không bắt buộc)
+    private void taiLuotThich() {
+        if (lanGoiLuotThich != null) {
+            lanGoiLuotThich.cancel();
+        }
+        String token = PhienDangNhap.daDangNhap(this) ? PhienDangNhap.layToken(this) : null;
+        lanGoiLuotThich = ApiClient.taoApi(ApiModuleB.class).layLuotThich(token, maBai);
+        lanGoiLuotThich.enqueue(new Callback<PhanHoiDuLieu<LuotThich>>() {
+            @Override
+            public void onResponse(@NonNull Call<PhanHoiDuLieu<LuotThich>> call,
+                                   @NonNull Response<PhanHoiDuLieu<LuotThich>> phanHoi) {
+                if (call.isCanceled() || isFinishing() || isDestroyed()) return;
+                if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().data != null) {
+                    LuotThich duLieu = phanHoi.body().data;
+                    soLuotThich = Math.max(0, duLieu.like_count);
+                    daThich = duLieu.liked;
+                    capNhatNutThich();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PhanHoiDuLieu<LuotThich>> call, @NonNull Throwable loi) {
+                // Mất mạng lúc tải số lượt thích: không văng, giữ trạng thái hiện tại
+            }
+        });
+    }
+
+    // Xử lý bấm nút Thích / Bỏ thích: chưa đăng nhập -> mở Đăng nhập; đang gửi -> bỏ qua
+    private void xuLyThichBai() {
+        if (baiHienTai == null || dangXuLyThich) return;
+        if (!PhienDangNhap.daDangNhap(this)) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        if (daThich) {
+            boThichBai();
+        } else {
+            thichBai();
+        }
+    }
+
+    // Gọi API POST /api/me/likes để thích bài viết
+    private void thichBai() {
+        String token = PhienDangNhap.layToken(this);
+        if (token == null) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        dangXuLyThich = true;
+        btnThich.setEnabled(false);
+
+        ApiClient.taoApi(ApiModuleB.class)
+                .thichBai(token, new YeuCauThichBai(maBai))
+                .enqueue(new Callback<PhanHoiDuLieu<LuotThich>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiDuLieu<LuotThich>> call,
+                                           @NonNull Response<PhanHoiDuLieu<LuotThich>> phanHoi) {
+                        dangXuLyThich = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnThich.setEnabled(true);
+                        if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().data != null) {
+                            LuotThich duLieu = phanHoi.body().data;
+                            soLuotThich = Math.max(0, duLieu.like_count);
+                            daThich = duLieu.liked;
+                            capNhatNutThich();
+                        } else if (phanHoi.code() == 409) {
+                            // Đã thích từ trước -> coi như đã thích và gọi lại GET likes đồng bộ số
+                            daThich = true;
+                            capNhatNutThich();
+                            taiLuotThich();
+                        } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                            xuLyHetPhienThich(phanHoi);
+                        } else {
+                            // 403 tài khoản bị khóa hoặc lỗi khác -> hiện câu của API
+                            Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.layThongBao(phanHoi), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiDuLieu<LuotThich>> call, @NonNull Throwable loi) {
+                        dangXuLyThich = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnThich.setEnabled(true);
+                        Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.thongBaoMatMang(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    // Gọi API DELETE /api/me/likes/{articleId} để bỏ thích bài viết
+    private void boThichBai() {
+        String token = PhienDangNhap.layToken(this);
+        if (token == null) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        dangXuLyThich = true;
+        btnThich.setEnabled(false);
+
+        ApiClient.taoApi(ApiModuleB.class)
+                .boThichBai(token, maBai)
+                .enqueue(new Callback<PhanHoiDuLieu<LuotThich>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiDuLieu<LuotThich>> call,
+                                           @NonNull Response<PhanHoiDuLieu<LuotThich>> phanHoi) {
+                        dangXuLyThich = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnThich.setEnabled(true);
+                        if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().data != null) {
+                            LuotThich duLieu = phanHoi.body().data;
+                            soLuotThich = Math.max(0, duLieu.like_count);
+                            daThich = duLieu.liked;
+                            capNhatNutThich();
+                        } else if (phanHoi.code() == 404) {
+                            // Chưa thích -> đặt lại chưa thích và gọi lại GET likes đồng bộ số
+                            daThich = false;
+                            capNhatNutThich();
+                            taiLuotThich();
+                        } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                            xuLyHetPhienThich(phanHoi);
+                        } else {
+                            Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.layThongBao(phanHoi), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiDuLieu<LuotThich>> call, @NonNull Throwable loi) {
+                        dangXuLyThich = false;
+                        if (isFinishing() || isDestroyed()) return;
+                        btnThich.setEnabled(true);
+                        Toast.makeText(ChiTietBaiActivity.this, XuLyLoi.thongBaoMatMang(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    // Xử lý lỗi 401 khi thích / bỏ thích: xóa phiên, đặt lại nút và mở màn Đăng nhập
+    private void xuLyHetPhienThich(Response<?> phanHoi) {
+        PhienDangNhap.xoa(this);
+        daLuu = false;
+        daThich = false;
+        capNhatNutLuu();
+        capNhatNutThich();
+        Toast.makeText(this, XuLyLoi.layThongBao(phanHoi), Toast.LENGTH_SHORT).show();
+        ChuyenMan.moDangNhap(this);
+    }
+
+    // Cập nhật chữ "♡ N" / "♥ N" và màu nút Thích theo trạng thái đã thích
+    private void capNhatNutThich() {
+        btnThich.setText(getString(daThich ? R.string.b_thich_roi : R.string.b_thich_chua, soLuotThich));
+        int mauChu = ContextCompat.getColor(this, daThich ? R.color.mau_chinh : R.color.mau_chu);
+        int mauNen = ContextCompat.getColor(this, daThich ? R.color.mau_chinh_nhat : R.color.mau_nen_o);
+        btnThich.setTextColor(mauChu);
+        btnThich.setBackgroundTintList(ColorStateList.valueOf(mauNen));
     }
 
     // Xử lý bấm nút Báo link lỗi: chưa đăng nhập -> mở Đăng nhập; đã đăng nhập -> hỏi xác nhận

@@ -30,6 +30,9 @@
 
     <!-- Hàng nút Tương tác ở Chi tiết bài (GĐ2) -->
     <string name="b_nut_thich">Thích</string>
+    <!-- %1$d = số lượt thích -->
+    <string name="b_thich_chua">♡ %1$d</string>
+    <string name="b_thich_roi">♥ %1$d</string>
     <string name="b_nut_nghe">Nghe bài</string>
     <string name="b_nut_binh_luan">Bình luận</string>
     <string name="b_dang_phat_trien">Chức năng đang được phát triển</string>
