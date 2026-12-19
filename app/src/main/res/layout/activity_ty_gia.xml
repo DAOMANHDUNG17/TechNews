@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Tỷ giá ngoại tệ và Đổi tiền (B11 – Thịnh). Không có thanh tab dưới -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen_phu"
+    android:orientation="vertical"
+    tools:context=".moduleB.TyGiaActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Vùng trạng thái: đang tải, trống hoặc lỗi kèm nút Thử lại -->
+    <LinearLayout
+        android:id="@+id/khungTrangThai"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <!-- Vòng xoay khi đang tải -->
+        <ProgressBar
+            android:id="@+id/pbDangTai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <!-- Câu thông báo trống hoặc lỗi -->
+        <TextView
+            android:id="@+id/txtThongBao"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="12dp"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- Nút Thử lại khi lỗi -->
+        <Button
+            android:id="@+id/btnThuLai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/mau_chinh"
+            android:text="@string/nut_thu_lai"
+            android:textColor="@color/white"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Vùng nội dung chính cuộn được: khối Đổi tiền + bảng 8 ngoại tệ -->
+    <ScrollView
+        android:id="@+id/khungNoiDung"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <!-- Khối chứa toàn bộ nội dung màn Tỷ giá -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <!-- Khối Đổi tiền (tính trực tiếp trên App, không gọi API) -->
+            <LinearLayout
+                android:id="@+id/khungDoiTien"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/nen_the"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <!-- Tiêu đề khối Đổi tiền -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/b_tieu_de_doi_tien"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <!-- Nhãn chọn ngoại tệ -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/b_chon_ngoai_te"
+                    android:textColor="@color/mau_chu_phu"
+                    android:textSize="13sp" />
+
+                <!-- Danh sách chọn ngoại tệ -->
+                <Spinner
+                    android:id="@+id/spNgoaiTe"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:minHeight="44dp" />
+
+                <!-- Ô nhập số tiền cần đổi -->
+                <EditText
+                    android:id="@+id/edtSoTien"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/vien_o_tim_kiem"
+                    android:hint="@string/b_goi_y_so_tien"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLength="30"
+                    android:maxLines="1"
+                    android:padding="12dp"
+                    android:textColor="@color/mau_chu"
+                    android:textColorHint="@color/mau_chu_phu"
+                    android:textSize="15sp" />
+
+                <!-- Nút đổi chiều giữa Ngoại tệ -> VND và VND -> Ngoại tệ -->
+                <Button
+                    android:id="@+id/btnDoiChieu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="@color/mau_chu_phu"
+                    android:text="@string/b_chieu_ngoai_te_sang_vnd"
+                    android:textColor="@color/white" />
+
+                <!-- Nút thực hiện tính đổi tiền -->
+                <Button
+                    android:id="@+id/btnDoiTien"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:backgroundTint="@color/mau_chinh"
+                    android:text="@string/b_nut_doi_tien"
+                    android:textColor="@color/white" />
+
+                <!-- Kết quả quy đổi -->
+                <TextView
+                    android:id="@+id/txtKetQuaDoi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:padding="8dp"
+                    android:textColor="@color/mau_chinh"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Tiêu đề bảng 8 ngoại tệ -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/b_tieu_de_bang_ty_gia"
+                android:textColor="@color/mau_chu"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Khung chứa 8 dòng tỷ giá (Java thêm item_dong_ty_gia.xml) -->
+            <LinearLayout
+                android:id="@+id/khungDanhSachTyGia"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/nen_the"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="4dp" />
+
+            <!-- Dòng ghi rõ nguồn và thời gian cập nhật (BR20 bắt buộc) -->
+            <TextView
+                android:id="@+id/txtNguonCapNhat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="12sp"
+                android:textStyle="italic" />
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

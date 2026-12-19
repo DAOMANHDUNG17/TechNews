@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 dòng ngoại tệ trong bảng tỷ giá ở màn TyGiaActivity (B11 – Thịnh) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Nội dung 1 dòng: bên trái cờ + mã + tên, bên phải giá VND + % thay đổi -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <!-- Cột trái: cờ + mã và tên ngoại tệ -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- Cờ và mã ngoại tệ -->
+            <TextView
+                android:id="@+id/txtCoMa"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/mau_chu"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Tên tiếng Việt của ngoại tệ -->
+            <TextView
+                android:id="@+id/txtTenNgoaiTe"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Cột phải: giá quy đổi VND và phần trăm thay đổi -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <!-- Giá VND làm tròn tới đồng -->
+            <TextView
+                android:id="@+id/txtGiaVnd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/mau_chu"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Phần trăm tăng/giảm (ẩn khi null hoặc 0) -->
+            <TextView
+                android:id="@+id/txtPhanTram"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Đường kẻ ngang ngăn cách giữa các dòng -->
+    <View
+        android:id="@+id/vachNganDong"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/mau_vien" />
+</LinearLayout>

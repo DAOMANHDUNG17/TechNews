@@ -44,4 +44,8 @@ public interface ApiModuleB {
     @POST("api/me/feedback")
     Call<PhanHoiDuLieu<Object>> baoLinkLoi(@Header("Authorization") String token,
                                            @Body YeuCauBaoLoi yeuCau);
+
+    // GET /api/utilities/exchange-rates: lấy tỷ giá tham khảo 8 ngoại tệ (công khai)
+    @GET("api/utilities/exchange-rates")
+    Call<PhanHoiDuLieu<TyGia>> layTyGia();
 }

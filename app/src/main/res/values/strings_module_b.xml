@@ -42,6 +42,37 @@
     <string name="b_ngoai_te_eur">🇪🇺 EUR</string>
     <string name="b_ngoai_te_jpy">🇯🇵 JPY</string>
     <string name="b_nguon_ty_gia_chua_co">Tỷ giá tham khảo · Nguồn: —\nCập nhật: —</string>
+    <!-- %1$s = tên nguồn (ExchangeRate-API) -->
+    <string name="b_nguon_ty_gia_the">Tỷ giá tham khảo · %1$s</string>
+    <!-- %1$s = %2$s: cờ và mã ngoại tệ -->
+    <string name="b_co_va_ma">%1$s %2$s</string>
+    <!-- %1$s = số phần trăm đã định dạng -->
+    <string name="b_ty_gia_tang">▲ %1$s%%</string>
+    <string name="b_ty_gia_giam">▼ %1$s%%</string>
+
+    <!-- Màn Tỷ giá và Đổi tiền (B11) -->
+    <string name="b_tieu_de_doi_tien">Đổi tiền</string>
+    <string name="b_chon_ngoai_te">Chọn ngoại tệ</string>
+    <string name="b_goi_y_so_tien">Nhập số tiền…</string>
+    <string name="b_chieu_ngoai_te_sang_vnd">Ngoại tệ → VND</string>
+    <string name="b_chieu_vnd_sang_ngoai_te">VND → Ngoại tệ</string>
+    <string name="b_nut_doi_tien">Đổi tiền</string>
+    <string name="b_tieu_de_bang_ty_gia">Bảng tỷ giá tham khảo (1 đơn vị → VND)</string>
+    <!-- %1$s = cờ, %2$s = mã, %3$s = tên ngoại tệ -->
+    <string name="b_muc_spinner_ngoai_te">%1$s %2$s - %3$s</string>
+    <!-- %1$s = số VND đã định dạng -->
+    <string name="b_gia_vnd">%1$s VND</string>
+    <!-- %1$s = nguồn, %2$s = ngày giờ cập nhật -->
+    <string name="b_nguon_va_cap_nhat">Tỷ giá tham khảo – Nguồn: %1$s · Cập nhật lúc %2$s</string>
+    <!-- %1$s = số gốc, %2$s = đơn vị gốc, %3$s = kết quả, %4$s = đơn vị đích -->
+    <string name="b_ket_qua_doi_tien">%1$s %2$s = %3$s %4$s</string>
+    <string name="b_don_vi_vnd">VND</string>
+    <string name="b_loi_so_tien_trong">Vui lòng nhập số tiền</string>
+    <string name="b_loi_so_tien_khong_hop_le">Số tiền không hợp lệ</string>
+    <string name="b_loi_so_tien_nho_hon_0">Số tiền phải lớn hơn 0</string>
+    <string name="b_loi_so_tien_qua_lon">Số tiền tối đa 1.000.000.000</string>
+    <string name="b_loi_thap_phan">Tối đa 2 chữ số thập phân</string>
+    <string name="b_khong_co_du_lieu_ty_gia">Chưa có dữ liệu tỷ giá</string>
 
     <!-- Đã lưu -->
     <string name="b_tieu_de_da_luu">Đã lưu</string>
