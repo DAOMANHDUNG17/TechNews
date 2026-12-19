@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module B — Thịnh (chi tiết bài, soạn/sửa bài, trạng thái bài, bài đã lưu, tỷ giá).
+// Mô tả OpenAPI (Swagger) cho API của Module B — Thịnh (chi tiết bài, soạn/sửa bài, trạng thái bài, bài đã lưu, tỷ giá, thích bài).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_B], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -73,6 +73,16 @@ const KetQuaLuuBai = {
 
 /** W18: tài khoản bị khóa (BR12). */
 const taiKhoanKhoa = moTaLoi("Tài khoản bị khóa", "ACCOUNT_LOCKED", "Tài khoản đã bị khóa");
+
+/** GĐ2-LK: số lượt thích của bài và người gọi đã thích chưa. */
+const LuotThich = {
+  type: "object",
+  required: ["like_count", "liked"],
+  properties: {
+    like_count: { type: "integer", minimum: 0, description: "Số lượt thích mới nhất của bài." },
+    liked: { type: "boolean", description: "Người gọi đã thích bài chưa; khách luôn là false." },
+  },
+};
 
 export const duongDanModuleB: MoTaDuongDan = {
   // W14 (B09) — backend/moduleB/chi-tiet-bai/api.ts → layChiTietBai
@@ -477,5 +487,98 @@ export const duongDanModuleB: MoTaDuongDan = {
       },
     },
   },
+  // GĐ2-LK (R21, BR27) — backend/moduleB/thich-bai/api.ts → layLuotThich
+  "/api/articles/{id}/likes": {
+    get: {
+      tags: [TAG_MODULE_B],
+      operationId: "layLuotThich",
+      summary: "Số lượt thích của 1 bài",
+      description:
+        "Token **không bắt buộc**: ai cũng xem được số lượt thích (BR27). `liked` chỉ đúng khi gửi token hợp lệ; " +
+        "không có token, token sai hoặc hết hạn → coi như khách, `liked` = false, không trả 401.",
+      security: [{}, { bearerAuth: [] }],
+      parameters: [thamSoMaBai],
+      responses: {
+        "200": {
+          description: "Số lượt thích",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LuotThich),
+              example: { data: { like_count: 12, liked: true } },
+            },
+          },
+        },
+        "400": moTaLoi("Mã bài viết không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "404": moTaLoi("Bài không công khai hoặc không tồn tại", "NOT_FOUND", "Không tìm thấy bài viết"),
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-LK (R21, BR26) — backend/moduleB/thich-bai/api.ts → thichBai
+  "/api/me/likes": {
+    post: {
+      tags: [TAG_MODULE_B],
+      operationId: "thichBai",
+      summary: "Thích 1 bài",
+      description:
+        "Cần đăng nhập. Người dùng lấy từ token (BR34). Chỉ thích được bài đang công khai, mỗi bài 1 lần (BR26); thích lại → 409.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["article_id"],
+              properties: { article_id: { type: "integer", format: "int64", minimum: 1, example: 1 } },
+            },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã thích",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LuotThich),
+              example: { data: { like_count: 13, liked: true } },
+            },
+          },
+        },
+        "400": moTaLoi("Body không phải JSON, thiếu article_id hoặc không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "404": moTaLoi("Bài không công khai hoặc không tồn tại", "NOT_FOUND", "Không tìm thấy bài viết"),
+        "409": moTaLoi("Đã thích bài này rồi (BR26)", "DUPLICATE", "Bạn đã thích bài này"),
+        "500": loi(500),
+      },
+    },
+  },
+  // GĐ2-LK (R21, BR26) — backend/moduleB/thich-bai/api.ts → boThichBai
+  "/api/me/likes/{articleId}": {
+    delete: {
+      tags: [TAG_MODULE_B],
+      operationId: "boThichBai",
+      summary: "Bỏ thích 1 bài",
+      description: "Cần đăng nhập. Bỏ thích được cả khi bài đang bị ẩn (BR26). Trả số lượt thích mới nhất.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBaiLuu],
+      responses: {
+        "200": {
+          description: "Đã bỏ thích",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LuotThich),
+              example: { data: { like_count: 12, liked: false } },
+            },
+          },
+        },
+        "400": moTaLoi("Mã bài viết không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "404": moTaLoi("Chưa thích bài này", "NOT_FOUND", "Bạn chưa thích bài này"),
+        "500": loi(500),
+      },
+    },
+  },
 };
-
