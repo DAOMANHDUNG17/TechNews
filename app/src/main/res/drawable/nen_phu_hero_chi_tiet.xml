@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lớp phủ nhẹ trên ảnh bìa chi tiết để nút quay lại và nhãn danh mục luôn nổi rõ -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="#14000000"
+        android:endColor="#52000000"
+        android:startColor="#42000000"
+        android:type="linear" />
+</shape>
