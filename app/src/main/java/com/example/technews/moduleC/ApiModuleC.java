@@ -5,6 +5,8 @@ import com.example.technews.chung.PhanHoiDanhSach;
 import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.Profile;
 
+import java.util.List;
+
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
@@ -14,7 +16,7 @@ import retrofit2.http.POST;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
-// Các API module C (Tài khoản, Phản hồi) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleC.class)
+// Các API module C (Tài khoản, Phản hồi, Giá vàng) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleC.class)
 public interface ApiModuleC {
 
     // POST /api/auth/login: đăng nhập. Sai email/mật khẩu → 401; tài khoản bị khóa → 403
@@ -50,6 +52,11 @@ public interface ApiModuleC {
     // GET /api/me/feedback/{id}: 1 phản hồi của mình. Của người khác hoặc không có → 404
     @GET("api/me/feedback/{id}")
     Call<PhanHoiDuLieu<Feedback>> layChiTietPhanHoi(@Header("Authorization") String token, @Path("id") long maPhanHoi);
+
+    // GET /api/utilities/gold-prices: các loại vàng đang hiện theo thứ tự Admin xếp, không cần đăng nhập.
+    // Chưa có loại nào → data rỗng
+    @GET("api/utilities/gold-prices")
+    Call<PhanHoiDuLieu<List<GoldPrice>>> layGiaVang();
 
     // Body gửi lên khi đăng nhập: { email, password }
     class ThongTinDangNhap {
