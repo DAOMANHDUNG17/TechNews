@@ -68,10 +68,11 @@ public class TrangChuActivity extends AppCompatActivity {
         ganSuKien();
     }
 
-    // Mỗi lần quay lại Trang chủ thì tải lại để thấy bài mới xuất bản, danh mục mới hiện
+    // Mỗi lần quay lại Trang chủ thì tải lại để thấy bài mới xuất bản, danh mục mới hiện, chuỗi ngày đọc mới
     @Override
     protected void onResume() {
         super.onResume();
+        NhanChuoiDoc.hien(this, findViewById(R.id.txtChuoiTieuDe));
         taiDanhMuc();
         taiDuLieu();
     }

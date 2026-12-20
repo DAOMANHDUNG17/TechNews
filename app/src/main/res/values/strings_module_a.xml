@@ -128,6 +128,9 @@
 
     <!-- Màn Lịch sử đọc -->
     <string name="a_chuoi_ngay">🔥 %1$d ngày liên tiếp</string>
+    <!-- Nhãn ngắn ở Trang chủ và thẻ hồ sơ -->
+    <string name="a_nhan_chuoi">🔥 %1$d</string>
+    <string name="a_mo_ta_nhan_chuoi">Chuỗi đọc %1$d ngày liên tiếp, mở lịch sử đọc</string>
     <!-- %1$d = kỷ lục, %2$d = tổng số ngày có đọc -->
     <string name="a_ky_luc">Kỷ lục %1$d ngày · Đã đọc %2$d ngày</string>
     <string name="a_nhac_giu_chuoi">Đọc 1 bài hôm nay để giữ chuỗi</string>

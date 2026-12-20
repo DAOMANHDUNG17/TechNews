@@ -29,6 +29,7 @@ import com.example.technews.chung.Profile;
 import com.example.technews.chung.ThanhTabDuoi;
 import com.example.technews.chung.XuLyLoi;
 import com.example.technews.moduleA.LichSuDocActivity;
+import com.example.technews.moduleA.NhanChuoiDoc;
 import com.example.technews.moduleB.DaLuuActivity;
 
 import retrofit2.Call;
@@ -61,6 +62,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private View theVipTaiKhoan;
     private View txtTieuDeKhach;
     private TextView txtHuyHieuVip;
+    private TextView txtChuoiDoc;
     private View khungLoiTaiKhoan;
     private View khungDichVuCrystal;
     private View khungTienIchKhach;
@@ -128,6 +130,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         theVipTaiKhoan = findViewById(R.id.theVipTaiKhoan);
         txtTieuDeKhach = findViewById(R.id.txtTieuDeKhach);
         txtHuyHieuVip = findViewById(R.id.txtHuyHieuVip);
+        txtChuoiDoc = findViewById(R.id.txtChuoiDoc);
         khungLoiTaiKhoan = findViewById(R.id.khungLoiTaiKhoan);
         khungDichVuCrystal = findViewById(R.id.khungDichVuCrystal);
         khungTienIchKhach = findViewById(R.id.khungTienIchKhach);
@@ -284,7 +287,8 @@ public class TaiKhoanActivity extends AppCompatActivity {
         khungNoiDung.setGravity(Gravity.TOP);
         View[] cacView = {pbDangTai, imgChuaDangNhap, txtTieuDeKhach, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen,
                 txtEmail, btnDangNhap, btnThuLai, btnDaLuu, btnLichSuDoc, btnBinhLuanCuaToi, btnGuiPhanHoi,
-                btnPhanHoiCuaToi, btnDoiTen, btnDangXuat, khungLoiTaiKhoan, khungDichVuCrystal, khungTienIchKhach};
+                btnPhanHoiCuaToi, btnDoiTen, btnDangXuat, khungLoiTaiKhoan, khungDichVuCrystal, khungTienIchKhach,
+                txtChuoiDoc};
         for (View v : cacView) v.setVisibility(View.GONE);
     }
 
@@ -319,6 +323,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail.setText(hoSo.email);
         txtHoTen.setVisibility(View.VISIBLE);
         txtEmail.setVisibility(View.VISIBLE);
+        NhanChuoiDoc.hien(this, txtChuoiDoc);
         khungDichVuCrystal.setVisibility(View.VISIBLE);
         btnDaLuu.setVisibility(View.VISIBLE);
         btnLichSuDoc.setVisibility(View.VISIBLE);

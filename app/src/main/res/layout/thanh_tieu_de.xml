@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Thanh tiêu đề hiện đại: có nút quay lại cho mọi màn phụ, logo tối giản ở màn chính, nút tìm kiếm gọn -->
+<!-- Thanh tiêu đề hiện đại: có nút quay lại cho mọi màn phụ, logo chữ T ở 4 tab chính, nút tìm kiếm gọn -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -24,14 +24,15 @@
         android:visibility="gone"
         app:tint="@color/mau_chu" />
 
-    <!-- Logo TechNews tối giản (hiện ở 4 tab chính) -->
+    <!-- Logo chữ T (dùng luôn icon App), hiện ở 4 tab chính; TechNewsApp bật/tắt -->
     <ImageView
         android:id="@+id/imgLogoTieuDe"
         android:layout_width="38dp"
         android:layout_height="38dp"
         android:layout_marginEnd="10dp"
         android:contentDescription="@string/app_name"
-        android:src="@drawable/ic_logo_technews" />
+        android:src="@mipmap/ic_launcher"
+        android:visibility="gone" />
 
     <!-- Khối tiêu đề chính + phụ đề -->
     <LinearLayout
@@ -63,6 +64,22 @@
             android:textSize="11.5sp"
             android:visibility="gone" />
     </LinearLayout>
+
+    <!-- Chuỗi ngày đọc "🔥 5" (chỉ Trang chủ bật khi đã đăng nhập, xem NhanChuoiDoc) -->
+    <TextView
+        android:id="@+id/txtChuoiTieuDe"
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/nen_the"
+        android:gravity="center"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:textColor="@color/mau_nut_cam_chu"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <!-- Nút kính lúp tìm kiếm dạng tròn tinh gọn -->
     <ImageView
