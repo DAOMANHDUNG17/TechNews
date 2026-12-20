@@ -1,50 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn Trang chủ (moduleA – Dũng): hàng danh mục, danh sách tin mới nhất -->
+<!-- Màn Trang chủ Crystal SuperApp (moduleA – Dũng) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mau_nen"
+    android:background="@drawable/nen_man_hinh"
     android:orientation="vertical"
     tools:context=".moduleA.TrangChuActivity">
 
-    <!-- Thanh tiêu đề (có kính lúp mở màn Tìm kiếm) -->
+    <!-- Thanh tiêu đề 2 dòng + badge cam + nút tìm kiếm -->
     <include layout="@layout/thanh_tieu_de" />
 
-    <!-- Hàng danh mục nổi bật: vuốt ngang, nút do Java thêm vào khungDanhMuc -->
+    <!-- Hàng chip danh mục vuốt ngang (chip đầu 'Mới nhất' xanh #2B6EFF) -->
     <HorizontalScrollView
         android:id="@+id/cuonDanhMuc"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="6dp"
+        android:clipToPadding="false"
         android:scrollbars="none">
 
-        <!-- Khung chứa các nút danh mục (item_nut_danh_muc.xml) -->
         <LinearLayout
             android:id="@+id/khungDanhMuc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp" />
+            android:paddingStart="14dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="4dp" />
     </HorizontalScrollView>
 
-    <!-- Tiêu đề mục -->
+    <!-- Giữ ID txtTieuDeMuc ẩn để tương thích, tiêu đề mục đã nằm đẹp dưới dải 4 nút kẹo -->
     <TextView
         android:id="@+id/txtTieuDeMuc"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="4dp"
-        android:text="@string/a_tin_moi_nhat"
-        android:textColor="@color/mau_chu"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:visibility="gone" />
 
-    <!-- Vùng nội dung: mỗi lúc chỉ hiện 1 thứ (đang tải / danh sách / thông báo) -->
+    <!-- Vùng nội dung chính -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -52,46 +48,44 @@
         android:gravity="center"
         android:orientation="vertical">
 
-        <!-- Vòng xoay khi đang tải -->
         <ProgressBar
             android:id="@+id/pbDangTai"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:visibility="gone" />
 
-        <!-- Danh sách bài viết -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/dsBaiViet"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="10dp"
             android:visibility="gone" />
 
-        <!-- Câu thông báo: trống (chữ xám) hoặc lỗi (chữ đỏ) -->
         <TextView
             android:id="@+id/txtThongBao"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:padding="16dp"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:visibility="gone" />
 
-        <!-- Nút Thử lại (chỉ hiện khi lỗi) -->
         <Button
             android:id="@+id/btnThuLai"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:backgroundTint="@color/mau_chinh"
             android:text="@string/nut_thu_lai"
+            android:textColor="@color/white"
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Đường kẻ trên thanh tab -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/mau_vien" />
 
-    <!-- Thanh tab dưới -->
     <include layout="@layout/thanh_tab_duoi" />
 
 </LinearLayout>

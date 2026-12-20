@@ -58,6 +58,12 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private TextView btnPhanHoiCuaToi;
     private TextView btnDoiTen;
     private TextView btnDangXuat;
+    private View theVipTaiKhoan;
+    private View txtTieuDeKhach;
+    private TextView txtHuyHieuVip;
+    private View khungLoiTaiKhoan;
+    private View khungDichVuCrystal;
+    private View khungTienIchKhach;
 
     private ApiModuleC api;
     // Lần gọi GET /api/me gần nhất, giữ lại để hủy khi tải lại, đăng xuất hoặc rời màn
@@ -119,6 +125,12 @@ public class TaiKhoanActivity extends AppCompatActivity {
         btnPhanHoiCuaToi = findViewById(R.id.btnPhanHoiCuaToi);
         btnDoiTen = findViewById(R.id.btnDoiTen);
         btnDangXuat = findViewById(R.id.btnDangXuat);
+        theVipTaiKhoan = findViewById(R.id.theVipTaiKhoan);
+        txtTieuDeKhach = findViewById(R.id.txtTieuDeKhach);
+        txtHuyHieuVip = findViewById(R.id.txtHuyHieuVip);
+        khungLoiTaiKhoan = findViewById(R.id.khungLoiTaiKhoan);
+        khungDichVuCrystal = findViewById(R.id.khungDichVuCrystal);
+        khungTienIchKhach = findViewById(R.id.khungTienIchKhach);
     }
 
     // Gắn sự kiện: thanh tab dưới và các nút
@@ -133,6 +145,18 @@ public class TaiKhoanActivity extends AppCompatActivity {
         btnPhanHoiCuaToi.setOnClickListener(v -> startActivity(new Intent(this, PhanHoiCuaToiActivity.class)));
         btnDoiTen.setOnClickListener(v -> moHopThoaiDoiTen());
         btnDangXuat.setOnClickListener(v -> dangXuat());
+        findViewById(R.id.bannerTyGiaCrystal).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.technews.moduleB.TyGiaActivity.class)));
+        findViewById(R.id.btnMoTienIchTk).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.technews.chung.TienIchActivity.class)));
+        findViewById(R.id.khachLich).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.technews.moduleA.LichActivity.class)));
+        findViewById(R.id.khachThoiTiet).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.technews.moduleA.ThoiTietActivity.class)));
+        findViewById(R.id.khachGiaVang).setOnClickListener(v ->
+                startActivity(new Intent(this, GiaVangActivity.class)));
+        findViewById(R.id.khachTyGia).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.technews.moduleB.TyGiaActivity.class)));
     }
 
     // (3) Tải dữ liệu: có phiên thì gọi GET /api/me, chưa có thì mời đăng nhập
@@ -255,40 +279,47 @@ public class TaiKhoanActivity extends AppCompatActivity {
         });
     }
 
-    // (4) Hiển thị: ẩn hết các view và căn giữa, mỗi trạng thái tự bật phần của mình
+    // (4) Hiển thị: ẩn hết các view, mỗi trạng thái tự bật phần của mình
     private void anTatCa() {
-        khungNoiDung.setGravity(Gravity.CENTER);
-        View[] cacView = {pbDangTai, imgChuaDangNhap, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen, txtEmail,
-                btnDangNhap, btnThuLai, btnDaLuu, btnLichSuDoc, btnBinhLuanCuaToi, btnGuiPhanHoi, btnPhanHoiCuaToi,
-                btnDoiTen, btnDangXuat};
+        khungNoiDung.setGravity(Gravity.TOP);
+        View[] cacView = {pbDangTai, imgChuaDangNhap, txtTieuDeKhach, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen,
+                txtEmail, btnDangNhap, btnThuLai, btnDaLuu, btnLichSuDoc, btnBinhLuanCuaToi, btnGuiPhanHoi,
+                btnPhanHoiCuaToi, btnDoiTen, btnDangXuat, khungLoiTaiKhoan, khungDichVuCrystal, khungTienIchKhach};
         for (View v : cacView) v.setVisibility(View.GONE);
     }
 
     // Hiển thị: đang tải hồ sơ
     private void hienDangTai() {
         anTatCa();
+        theVipTaiKhoan.setVisibility(View.GONE);
         pbDangTai.setVisibility(View.VISIBLE);
     }
 
-    // Hiển thị: chưa đăng nhập → câu nhắc (mời đăng nhập / hết phiên) + nút Đăng nhập
+    // Hiển thị: chưa đăng nhập → Thẻ VIP khách + nút Đăng nhập + dải tiện ích
     private void hienChuaDangNhap(int cauNhac) {
         anTatCa();
+        theVipTaiKhoan.setVisibility(View.VISIBLE);
+        txtHuyHieuVip.setText("Khách");
         txtTrangThai.setText(cauNhac);
         imgChuaDangNhap.setVisibility(View.VISIBLE);
+        txtTieuDeKhach.setVisibility(View.VISIBLE);
         txtTrangThai.setVisibility(View.VISIBLE);
         btnDangNhap.setVisibility(View.VISIBLE);
+        khungTienIchKhach.setVisibility(View.VISIBLE);
     }
 
-    // Hiển thị: hồ sơ lấy từ API, xếp từ trên xuống
+    // Hiển thị: hồ sơ lấy từ API trong thẻ VIP Crystal + Lưới dịch vụ 4×2
     private void hienHoSo(Profile hoSo) {
         anTatCa();
-        khungNoiDung.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        theVipTaiKhoan.setVisibility(View.VISIBLE);
+        txtHuyHieuVip.setText("Thành viên");
         txtChuCaiTen.setText(layChuCaiTen(hoSo.full_name));
         txtChuCaiTen.setVisibility(View.VISIBLE);
         txtHoTen.setText(hoSo.full_name);
         txtEmail.setText(hoSo.email);
         txtHoTen.setVisibility(View.VISIBLE);
         txtEmail.setVisibility(View.VISIBLE);
+        khungDichVuCrystal.setVisibility(View.VISIBLE);
         btnDaLuu.setVisibility(View.VISIBLE);
         btnLichSuDoc.setVisibility(View.VISIBLE);
         btnBinhLuanCuaToi.setVisibility(View.VISIBLE);
@@ -309,9 +340,12 @@ public class TaiKhoanActivity extends AppCompatActivity {
     // Hiển thị: lỗi tải hồ sơ → câu lỗi + Thử lại, vẫn cho đăng xuất
     private void hienLoi(String cauLoi) {
         anTatCa();
+        theVipTaiKhoan.setVisibility(View.GONE);
+        khungLoiTaiKhoan.setVisibility(View.VISIBLE);
         txtLoi.setText(cauLoi);
         txtLoi.setVisibility(View.VISIBLE);
         btnThuLai.setVisibility(View.VISIBLE);
+        khungDichVuCrystal.setVisibility(View.VISIBLE);
         btnDangXuat.setVisibility(View.VISIBLE);
     }
 

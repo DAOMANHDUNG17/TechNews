@@ -1,253 +1,559 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn Tài khoản (moduleC – Khánh) -->
+<!-- Màn Tài khoản hiện đại tối giản: Thẻ hồ sơ Slate Navy thanh lịch + Thẻ tiện ích + Lưới dịch vụ nét mảnh -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mau_nen"
+    android:background="@drawable/nen_man_hinh"
     android:orientation="vertical"
     tools:context=".moduleC.TaiKhoanActivity">
 
-    <!-- Thanh tiêu đề -->
     <include layout="@layout/thanh_tieu_de" />
 
-    <!-- Vùng nội dung: mỗi lúc chỉ hiện các view của một trạng thái -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
             android:id="@+id/khungNoiDung"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="18dp">
 
-            <!-- Vòng xoay khi đang tải hồ sơ -->
             <ProgressBar
                 android:id="@+id/pbDangTai"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="48dp"
                 android:visibility="gone" />
 
-            <!-- Hình người (khi chưa đăng nhập) -->
-            <ImageView
-                android:id="@+id/imgChuaDangNhap"
-                android:layout_width="88dp"
-                android:layout_height="88dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/c_vien_tron"
-                android:importantForAccessibility="no"
-                android:padding="20dp"
-                android:src="@drawable/ic_tai_khoan"
-                android:visibility="gone" />
-
-            <!-- Câu mời đăng nhập hoặc báo hết phiên -->
-            <TextView
-                android:id="@+id/txtTrangThai"
+            <!-- 1. Thẻ hồ sơ Slate Navy thanh lịch -->
+            <LinearLayout
+                android:id="@+id/theVipTaiKhoan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textColor="@color/mau_chu_phu"
-                android:textSize="16sp"
-                android:visibility="gone" />
+                android:background="@drawable/nen_the_ho_so"
+                android:elevation="3dp"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-            <!-- Câu báo lỗi khi không tải được hồ sơ -->
-            <TextView
-                android:id="@+id/txtLoi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textColor="@color/mau_loi"
-                android:textSize="16sp"
-                android:visibility="gone" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-            <!-- Ảnh đại diện: chữ cái đầu của tên -->
-            <TextView
-                android:id="@+id/txtChuCaiTen"
-                android:layout_width="88dp"
-                android:layout_height="88dp"
-                android:background="@drawable/c_nen_tron"
-                android:gravity="center"
-                android:importantForAccessibility="no"
-                android:textColor="@color/mau_nen"
-                android:textSize="36sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                    <ImageView
+                        android:id="@+id/imgChuaDangNhap"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/nen_vong_avatar"
+                        android:importantForAccessibility="no"
+                        android:padding="13dp"
+                        android:src="@drawable/ic_tai_khoan"
+                        android:visibility="gone"
+                        app:tint="@color/white" />
 
-            <!-- Họ tên -->
-            <TextView
-                android:id="@+id/txtHoTen"
+                    <TextView
+                        android:id="@+id/txtChuCaiTen"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/nen_vong_avatar"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:textColor="@color/white"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/txtHoTen"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/white"
+                            android:textSize="17.5sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/txtEmail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="#CBD5E1"
+                            android:textSize="12.5sp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/txtTieuDeKhach"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Chưa đăng nhập"
+                            android:textColor="@color/white"
+                            android:textSize="17.5sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/txtTrangThai"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="#CBD5E1"
+                            android:textSize="12.5sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtHuyHieuVip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/nen_nhan_kinh"
+                        android:paddingStart="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="4dp"
+                        android:text="Thành viên"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Khối báo lỗi -->
+            <LinearLayout
+                android:id="@+id/khungLoiTaiKhoan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:background="@drawable/nen_the"
+                android:elevation="1dp"
                 android:gravity="center"
-                android:textColor="@color/mau_chu"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
 
-            <!-- Email -->
-            <TextView
-                android:id="@+id/txtEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="24dp"
-                android:gravity="center"
-                android:textColor="@color/mau_chu_phu"
-                android:textSize="14sp"
-                android:visibility="gone" />
+                <TextView
+                    android:id="@+id/txtLoi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="@color/mau_loi"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
 
-            <!-- Nút mở màn Đăng nhập (chỉ hiện khi chưa đăng nhập) -->
-            <Button
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnThuLai"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="@color/mau_chinh"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="46dp"
+                    android:paddingTop="11dp"
+                    android:paddingBottom="11dp"
+                    android:text="@string/nut_thu_lai"
+                    android:textColor="@color/white"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
+
+            <!-- Nút Đăng nhập gọn sắc nét, không khuất chữ -->
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDangNhap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="@color/mau_chinh"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="48dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
                 android:text="@string/c_nut_dang_nhap"
-                android:visibility="gone" />
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="14dp" />
 
-            <!-- Nút tải lại hồ sơ khi lỗi -->
-            <Button
-                android:id="@+id/btnThuLai"
+            <!-- 2. Thẻ lối tắt Tỷ giá & Đổi tiền sạch sẽ tinh tế -->
+            <LinearLayout
+                android:id="@+id/bannerTyGiaCrystal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp"
-                android:text="@string/nut_thu_lai"
-                android:visibility="gone" />
-
-            <!-- Dòng Bài đã lưu (moduleB – Thịnh) -->
-            <TextView
-                android:id="@+id/btnDaLuu"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/vien_o_tim_kiem"
-                android:drawableStart="@drawable/ic_da_luu"
-                android:drawableEnd="@drawable/c_ic_mui_ten"
-                android:drawablePadding="16dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/nen_the"
+                android:elevation="1dp"
                 android:gravity="center_vertical"
-                android:padding="16dp"
-                android:text="@string/c_bai_da_luu"
-                android:textColor="@color/mau_chu"
-                android:textSize="16sp"
-                android:visibility="gone" />
+                android:orientation="horizontal"
+                android:padding="14dp">
 
-            <!-- Dòng Lịch sử đọc (moduleA – Dũng) -->
-            <TextView
-                android:id="@+id/btnLichSuDoc"
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/nen_icon_tim"
+                    android:importantForAccessibility="no"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_ty_gia" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tỷ giá ngoại tệ &amp; Đổi tiền"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Tra cứu 8 ngoại tệ và tính quy đổi ngay"
+                        android:textColor="@color/mau_chu_phu"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/c_ic_mui_ten" />
+            </LinearLayout>
+
+            <!-- 3. Lưới dịch vụ 4×2 dùng icon nét mảnh Lucide -->
+            <LinearLayout
+                android:id="@+id/khungDichVuCrystal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/vien_o_tim_kiem"
-                android:drawableStart="@drawable/ic_lich_su"
-                android:drawableEnd="@drawable/c_ic_mui_ten"
-                android:drawablePadding="16dp"
-                android:gravity="center_vertical"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/nen_the"
+                android:elevation="1dp"
+                android:orientation="vertical"
                 android:padding="16dp"
-                android:text="@string/c_lich_su_doc"
-                android:textColor="@color/mau_chu"
-                android:textSize="16sp"
-                android:visibility="gone" />
+                android:visibility="gone">
 
-            <!-- Dòng Bình luận của tôi -->
-            <TextView
-                android:id="@+id/btnBinhLuanCuaToi"
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Quản lý tài khoản"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnDaLuu"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="7dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:padding="4dp"
+                        android:text="Bài đã lưu"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="11.5sp"
+                        android:visibility="gone"
+                        app:drawableTint="@color/mau_chu"
+                        app:drawableTopCompat="@drawable/ic_da_luu" />
+
+                    <TextView
+                        android:id="@+id/btnLichSuDoc"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="7dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:padding="4dp"
+                        android:text="Lịch sử đọc"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="11.5sp"
+                        android:visibility="gone"
+                        app:drawableTint="@color/mau_chu"
+                        app:drawableTopCompat="@drawable/ic_lich_su" />
+
+                    <TextView
+                        android:id="@+id/btnBinhLuanCuaToi"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="7dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:padding="4dp"
+                        android:text="Bình luận"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="11.5sp"
+                        android:visibility="gone"
+                        app:drawableTint="@color/mau_chu"
+                        app:drawableTopCompat="@drawable/ic_binh_luan" />
+
+                    <TextView
+                        android:id="@+id/btnGuiPhanHoi"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="7dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:padding="4dp"
+                        android:text="Gửi góp ý"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="11.5sp"
+                        android:visibility="gone"
+                        app:drawableTint="@color/mau_chu"
+                        app:drawableTopCompat="@drawable/c_ic_gui" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnPhanHoiCuaToi"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="7dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:padding="4dp"
+                        android:text="Phản hồi"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="11.5sp"
+                        android:visibility="gone"
+                        app:drawableTint="@color/mau_chu"
+                        app:drawableTopCompat="@drawable/c_ic_phan_hoi" />
+
+                    <TextView
+                        android:id="@+id/btnDoiTen"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="7dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:padding="4dp"
+                        android:text="Đổi họ tên"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="11.5sp"
+                        android:visibility="gone"
+                        app:drawableTint="@color/mau_chu"
+                        app:drawableTopCompat="@drawable/c_ic_sua" />
+
+                    <TextView
+                        android:id="@+id/btnMoTienIchTk"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="7dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:padding="4dp"
+                        android:text="Tiện ích"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="11.5sp"
+                        app:drawableTint="@color/mau_chu"
+                        app:drawableTopCompat="@drawable/ic_tien_ich" />
+
+                    <TextView
+                        android:id="@+id/btnDangXuat"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="7dp"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:padding="4dp"
+                        android:text="Đăng xuất"
+                        android:textColor="@color/mau_loi"
+                        android:textSize="11.5sp"
+                        android:visibility="gone"
+                        app:drawableTint="@color/mau_loi"
+                        app:drawableTopCompat="@drawable/c_ic_dang_xuat" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Tiện ích cho khách chưa đăng nhập -->
+            <LinearLayout
+                android:id="@+id/khungTienIchKhach"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/vien_o_tim_kiem"
-                android:drawableStart="@drawable/ic_binh_luan"
-                android:drawableEnd="@drawable/c_ic_mui_ten"
-                android:drawablePadding="16dp"
-                android:gravity="center_vertical"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/nen_the"
+                android:elevation="1dp"
+                android:orientation="vertical"
                 android:padding="16dp"
-                android:text="@string/c_binh_luan_cua_toi"
-                android:textColor="@color/mau_chu"
-                android:textSize="16sp"
-                android:visibility="gone" />
+                android:visibility="gone">
 
-            <!-- Dòng Gửi phản hồi -->
-            <TextView
-                android:id="@+id/btnGuiPhanHoi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/vien_o_tim_kiem"
-                android:drawableStart="@drawable/c_ic_gui"
-                android:drawableEnd="@drawable/c_ic_mui_ten"
-                android:drawablePadding="16dp"
-                android:gravity="center_vertical"
-                android:padding="16dp"
-                android:text="@string/c_gui_phan_hoi"
-                android:textColor="@color/mau_chu"
-                android:textSize="16sp"
-                android:visibility="gone" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Tiện ích nhanh"
+                    android:textColor="@color/mau_chu"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
 
-            <!-- Dòng Phản hồi của tôi -->
-            <TextView
-                android:id="@+id/btnPhanHoiCuaToi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/vien_o_tim_kiem"
-                android:drawableStart="@drawable/c_ic_phan_hoi"
-                android:drawableEnd="@drawable/c_ic_mui_ten"
-                android:drawablePadding="16dp"
-                android:gravity="center_vertical"
-                android:padding="16dp"
-                android:text="@string/c_phan_hoi_cua_toi"
-                android:textColor="@color/mau_chu"
-                android:textSize="16sp"
-                android:visibility="gone" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
 
-            <!-- Dòng Đổi họ tên -->
-            <TextView
-                android:id="@+id/btnDoiTen"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/vien_o_tim_kiem"
-                android:drawableStart="@drawable/c_ic_sua"
-                android:drawableEnd="@drawable/c_ic_mui_ten"
-                android:drawablePadding="16dp"
-                android:gravity="center_vertical"
-                android:padding="16dp"
-                android:text="@string/c_nut_doi_ten"
-                android:textColor="@color/mau_chu"
-                android:textSize="16sp"
-                android:visibility="gone" />
+                    <LinearLayout
+                        android:id="@+id/khachLich"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
 
-            <!-- Dòng Đăng xuất (hiện cả khi tải hồ sơ bị lỗi) -->
-            <TextView
-                android:id="@+id/btnDangXuat"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/vien_o_tim_kiem"
-                android:drawableStart="@drawable/c_ic_dang_xuat"
-                android:drawablePadding="16dp"
-                android:gravity="center_vertical"
-                android:padding="16dp"
-                android:text="@string/c_nut_dang_xuat"
-                android:textColor="@color/mau_loi"
-                android:textSize="16sp"
-                android:visibility="gone" />
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/nen_icon_xanh_la"
+                            android:contentDescription="@string/tien_ich_lich_viet"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_lich" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Lịch Việt"
+                            android:textColor="@color/mau_chu"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/khachThoiTiet"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/nen_icon_xanh_duong"
+                            android:contentDescription="@string/tien_ich_thoi_tiet"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_thoi_tiet" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Thời tiết"
+                            android:textColor="@color/mau_chu"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/khachGiaVang"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/nen_icon_vang"
+                            android:contentDescription="@string/tien_ich_gia_vang"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_gia_vang" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Giá vàng"
+                            android:textColor="@color/mau_chu"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/khachTyGia"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/nen_icon_tim"
+                            android:contentDescription="@string/tien_ich_ngoai_te"
+                            android:padding="9dp"
+                            android:src="@drawable/ic_ty_gia" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Tỷ giá"
+                            android:textColor="@color/mau_chu"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 
-    <!-- Đường kẻ trên thanh tab -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/mau_vien" />
 
-    <!-- Thanh tab dưới -->
     <include layout="@layout/thanh_tab_duoi" />
 
 </LinearLayout>

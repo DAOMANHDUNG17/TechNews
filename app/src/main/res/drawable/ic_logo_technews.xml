@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo TechNews chuẩn: chữ 3D phóng lớn rõ nét trên nền đỏ bo góc mềm 12dp -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:endColor="#B30E20"
+                android:startColor="#FF4A5B"
+                android:type="linear" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item
+        android:bottom="-10dp"
+        android:drawable="@drawable/ic_launcher_foreground"
+        android:left="-10dp"
+        android:right="-10dp"
+        android:top="-10dp" />
+</layer-list>

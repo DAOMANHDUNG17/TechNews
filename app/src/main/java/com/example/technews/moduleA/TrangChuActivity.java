@@ -1,6 +1,9 @@
 package com.example.technews.moduleA;
 
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -85,7 +88,12 @@ public class TrangChuActivity extends AppCompatActivity {
     // Tìm các view trong XML, gắn danh sách với adapter
     private void anhXa() {
         txtTieuDeMan = findViewById(R.id.txtTieuDeMan);
-        txtTieuDeMan.setText(R.string.a_tieu_de_trang_chu);
+        SpannableString logo = new SpannableString("TechNews");
+        logo.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.mau_chinh)),
+                4, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        txtTieuDeMan.setText(logo);
+        View txtPhuDeMan = findViewById(R.id.txtPhuDeMan);
+        if (txtPhuDeMan != null) txtPhuDeMan.setVisibility(View.VISIBLE);
         cuonDanhMuc = findViewById(R.id.cuonDanhMuc);
         khungDanhMuc = findViewById(R.id.khungDanhMuc);
         pbDangTai = findViewById(R.id.pbDangTai);
@@ -93,7 +101,7 @@ public class TrangChuActivity extends AppCompatActivity {
         txtThongBao = findViewById(R.id.txtThongBao);
         btnThuLai = findViewById(R.id.btnThuLai);
 
-        adapterBai = new BaiVietAdapter();
+        adapterBai = new BaiVietAdapter(true);
         dsBaiViet.setLayoutManager(new LinearLayoutManager(this));
         dsBaiViet.setAdapter(adapterBai);
     }
@@ -164,6 +172,12 @@ public class TrangChuActivity extends AppCompatActivity {
             return;
         }
         LayoutInflater boTaoView = LayoutInflater.from(this);
+        // Chip 'Mới nhất' xanh nổi bật ở đầu hàng giống chuẩn Crystal SuperApp
+        TextView chipMoiNhat = (TextView) boTaoView.inflate(R.layout.item_nut_danh_muc, khungDanhMuc, false);
+        chipMoiNhat.setText("Mới nhất");
+        chipMoiNhat.setBackgroundResource(R.drawable.nen_chip_chon);
+        chipMoiNhat.setTextColor(ContextCompat.getColor(this, R.color.white));
+        khungDanhMuc.addView(chipMoiNhat);
         for (Category danhMuc : danhSach) {
             TextView nut = (TextView) boTaoView.inflate(R.layout.item_nut_danh_muc, khungDanhMuc, false);
             nut.setText(danhMuc.name);

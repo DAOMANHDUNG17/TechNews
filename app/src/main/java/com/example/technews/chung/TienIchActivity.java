@@ -88,5 +88,9 @@ public class TienIchActivity extends AppCompatActivity {
         btnXemGiaVang.setOnClickListener(v -> startActivity(new Intent(this, GiaVangActivity.class)));
         btnDoiTien.setOnClickListener(v -> startActivity(new Intent(this, TyGiaActivity.class)));
         btnXemThoiTiet.setOnClickListener(v -> startActivity(new Intent(this, ThoiTietActivity.class)));
+        findViewById(R.id.oNhanhLich).setOnClickListener(v -> startActivity(new Intent(this, LichActivity.class)));
+        findViewById(R.id.oNhanhGiaVang).setOnClickListener(v -> startActivity(new Intent(this, GiaVangActivity.class)));
+        findViewById(R.id.oNhanhNgoaiTe).setOnClickListener(v -> startActivity(new Intent(this, TyGiaActivity.class)));
+        findViewById(R.id.oNhanhThoiTiet).setOnClickListener(v -> startActivity(new Intent(this, ThoiTietActivity.class)));
     }
 }

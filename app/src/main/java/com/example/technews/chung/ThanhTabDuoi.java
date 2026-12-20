@@ -1,6 +1,7 @@
 package com.example.technews.chung;
 
 import android.app.Activity;
+import android.app.ActivityOptions;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
@@ -36,15 +37,17 @@ public class ThanhTabDuoi {
     private static void ganMotTab(Activity manHinh, int idTab, int maTab, int tabDangChon, Class<?> manDich) {
         TextView tab = manHinh.findViewById(idTab);
         boolean dangChon = maTab == tabDangChon;
-        int mau = ContextCompat.getColor(manHinh, dangChon ? R.color.mau_chinh : R.color.mau_chu_phu);
+        int mau = ContextCompat.getColor(manHinh, dangChon ? R.color.mau_chinh : R.color.mau_chu_nhat);
         tab.setTextColor(mau);
         tab.setTypeface(null, dangChon ? Typeface.BOLD : Typeface.NORMAL);
         tab.setCompoundDrawableTintList(ColorStateList.valueOf(mau));
+        tab.setBackgroundResource(0);
         tab.setOnClickListener(v -> {
             if (dangChon) return;
             Intent yDinh = new Intent(manHinh, manDich);
-            yDinh.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-            manHinh.startActivity(yDinh);
+            yDinh.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            ActivityOptions tuyChon = ActivityOptions.makeCustomAnimation(manHinh, R.anim.tab_vao, R.anim.tab_ra);
+            manHinh.startActivity(yDinh, tuyChon.toBundle());
         });
     }
 }

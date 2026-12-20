@@ -10,6 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CenterCrop;
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.example.technews.R;
 import com.example.technews.chung.ChuyenMan;
 import com.example.technews.chung.NgayGio;
@@ -71,15 +73,15 @@ public class BaiDaLuuAdapter extends RecyclerView.Adapter<BaiDaLuuAdapter.DongBa
 
     // Tải ảnh bài bằng Glide; không có ảnh hoặc lỗi -> ảnh mặc định
     private void hienAnh(ImageView imgAnhBai, String duongDanAnh) {
+        imgAnhBai.setBackgroundResource(R.drawable.anh_mac_dinh);
         if (duongDanAnh == null || duongDanAnh.trim().isEmpty()) {
             Glide.with(imgAnhBai).clear(imgAnhBai);
-            imgAnhBai.setImageResource(R.drawable.anh_mac_dinh);
+            imgAnhBai.setImageDrawable(null);
             return;
         }
         Glide.with(imgAnhBai)
                 .load(duongDanAnh.trim())
-                .placeholder(R.drawable.anh_mac_dinh)
-                .error(R.drawable.anh_mac_dinh)
+                .transform(new CenterCrop(), new RoundedCorners(32))
                 .into(imgAnhBai);
     }
 

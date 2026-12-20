@@ -3,6 +3,10 @@ package com.example.technews.moduleA;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -42,6 +46,8 @@ public class TimKiemActivity extends AppCompatActivity {
 
     // Số bài mỗi trang. Dữ liệu demo ít nên để 5 cho thấy phân trang; muốn đổi chỉ sửa dòng này
     private static final int SO_BAI_MOI_TRANG = 5;
+    // Độ trễ gợi ý khi đang gõ (ms) để tránh gọi API liên tục mỗi phím
+    private static final long DO_TRE_GO_MS = 300L;
 
     // Tên khóa gửi từ khóa sang màn này (null/rỗng = mở với ô trống)
     public static final String TU_KHOA = "tu_khoa";
@@ -62,6 +68,9 @@ public class TimKiemActivity extends AppCompatActivity {
     private String tuKhoaDangTim;        // từ khóa của kết quả đang hiện
     private int trangDaTai = 0;          // đã tải tới trang nào
     private int trangBiLoi = 1;          // trang vừa gọi lỗi (để Thử lại gọi đúng trang đó)
+    private Call<PhanHoiDanhSach<ArticleCard>> lanGoiHienTai;
+    private final Handler boDemGio = new Handler(Looper.getMainLooper());
+    private Runnable lenhTimTuDong;
 
     // Mở màn Tìm kiếm: có từ khóa thì tìm luôn, vd. TimKiemActivity.mo(this, "android");
     // truyền null thì ô trống, bàn phím bật sẵn (kính lúp gọi kiểu này)
@@ -85,6 +94,13 @@ public class TimKiemActivity extends AppCompatActivity {
             nhanTuKhoa(getIntent());
             if (edtTuKhoa.getText().toString().trim().isEmpty()) moBanPhim();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        huyHenGio();
+        huyLanGoi();
+        super.onDestroy();
     }
 
     // Xoay màn: Android điền lại chữ cũ vào ô ở bước này (sau onCreate) → tìm lại để hiện kết quả
@@ -131,8 +147,20 @@ public class TimKiemActivity extends AppCompatActivity {
         dsBaiViet.setAdapter(adapterBai);
     }
 
-    // Gắn sự kiện: nút Tìm, nút tìm trên bàn phím, Thử lại, Tải thêm
+    // Gắn sự kiện: gõ đến đâu gợi ý đến đó, nút Tìm, nút tìm trên bàn phím, Thử lại, Tải thêm
     private void ganSuKien() {
+        edtTuKhoa.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                xuLyKhiDangGo(s != null ? s.toString().trim() : "");
+            }
+        });
         btnTim.setOnClickListener(v -> timMoi());
         edtTuKhoa.setOnEditorActionListener((v, hanhDong, suKien) -> {
             boolean bamTim = hanhDong == EditorInfo.IME_ACTION_SEARCH;
@@ -148,20 +176,58 @@ public class TimKiemActivity extends AppCompatActivity {
         btnTaiThem.setOnClickListener(v -> taiThem());
     }
 
-    // Bấm Tìm: kiểm tra ô, ẩn bàn phím, tải trang 1. Đang tải thì bỏ qua (tránh gọi thừa);
-    // đã tải xong thì luôn tìm lại, kể cả cùng từ khóa, để lấy dữ liệu mới nhất
+    // Gõ đến đâu gợi ý đến đó: dừng gõ 300ms tự tìm (không ẩn bàn phím); xóa trắng thì về trạng thái ban đầu
+    private void xuLyKhiDangGo(String tuKhoa) {
+        huyHenGio();
+        if (tuKhoa.isEmpty()) {
+            huyLanGoi();
+            tuKhoaDangTim = null;
+            trangDaTai = 0;
+            hienChuaTim();
+            return;
+        }
+        lenhTimTuDong = () -> timTuDong(tuKhoa);
+        boDemGio.postDelayed(lenhTimTuDong, DO_TRE_GO_MS);
+    }
+
+    // Tự động tìm khi người dùng đang gõ (giữ bàn phím mở, hủy lần gọi cũ nếu còn dang dở)
+    private void timTuDong(String tuKhoa) {
+        if (tuKhoa.equals(tuKhoaDangTim) && trangDaTai > 0) return;
+        huyLanGoi();
+        tuKhoaDangTim = tuKhoa;
+        trangDaTai = 0;
+        goiApi(1);
+    }
+
+    // Bấm Tìm: kiểm tra ô, ẩn bàn phím, tải trang 1 mới nhất
     private void timMoi() {
+        huyHenGio();
         String tuKhoa = edtTuKhoa.getText().toString().trim();
         if (tuKhoa.isEmpty()) {
             Toast.makeText(this, R.string.a_hay_nhap_tu_khoa, Toast.LENGTH_SHORT).show();
             return;
         }
         anBanPhim();
-        if (dangTai) return;
+        huyLanGoi();
         tuKhoaDangTim = tuKhoa;
         trangDaTai = 0;
         adapterBai.datDanhSach(new ArrayList<>());
         goiApi(1);
+    }
+
+    private void huyHenGio() {
+        if (lenhTimTuDong != null) {
+            boDemGio.removeCallbacks(lenhTimTuDong);
+            lenhTimTuDong = null;
+        }
+    }
+
+    private void huyLanGoi() {
+        if (lanGoiHienTai != null) {
+            lanGoiHienTai.cancel();
+            lanGoiHienTai = null;
+        }
+        dangTai = false;
     }
 
     // Bấm "Tải thêm": tải trang kế tiếp của từ khóa đang tìm
@@ -190,26 +256,28 @@ public class TimKiemActivity extends AppCompatActivity {
         dangTai = true;
         if (trang == 1) hienDangTai();
         else hienDangTaiThem();
-        ApiClient.taoApi(ApiModuleA.class)
-                .layDanhSachBai(null, tuKhoaDangTim, trang, SO_BAI_MOI_TRANG)
-                .enqueue(new Callback<PhanHoiDanhSach<ArticleCard>>() {
-                    @Override
-                    public void onResponse(@NonNull Call<PhanHoiDanhSach<ArticleCard>> call,
-                                           @NonNull Response<PhanHoiDanhSach<ArticleCard>> phanHoi) {
-                        dangTai = false;
-                        if (phanHoi.isSuccessful() && phanHoi.body() != null) {
-                            xuLyKetQua(trang, phanHoi.body());
-                        } else {
-                            xuLyLoi(trang, XuLyLoi.layThongBao(phanHoi));
-                        }
-                    }
+        lanGoiHienTai = ApiClient.taoApi(ApiModuleA.class)
+                .layDanhSachBai(null, tuKhoaDangTim, trang, SO_BAI_MOI_TRANG);
+        lanGoiHienTai.enqueue(new Callback<PhanHoiDanhSach<ArticleCard>>() {
+            @Override
+            public void onResponse(@NonNull Call<PhanHoiDanhSach<ArticleCard>> call,
+                                   @NonNull Response<PhanHoiDanhSach<ArticleCard>> phanHoi) {
+                if (call.isCanceled() || isFinishing() || isDestroyed()) return;
+                dangTai = false;
+                if (phanHoi.isSuccessful() && phanHoi.body() != null) {
+                    xuLyKetQua(trang, phanHoi.body());
+                } else {
+                    xuLyLoi(trang, XuLyLoi.layThongBao(phanHoi));
+                }
+            }
 
-                    @Override
-                    public void onFailure(@NonNull Call<PhanHoiDanhSach<ArticleCard>> call, @NonNull Throwable loi) {
-                        dangTai = false;
-                        xuLyLoi(trang, XuLyLoi.thongBaoMatMang());
-                    }
-                });
+            @Override
+            public void onFailure(@NonNull Call<PhanHoiDanhSach<ArticleCard>> call, @NonNull Throwable loi) {
+                if (call.isCanceled() || isFinishing() || isDestroyed()) return;
+                dangTai = false;
+                xuLyLoi(trang, XuLyLoi.thongBaoMatMang());
+            }
+        });
     }
 
     // Có kết quả: trang 1 thì thay danh sách, trang sau thì nối thêm
@@ -244,14 +312,16 @@ public class TimKiemActivity extends AppCompatActivity {
         hienThongBao(getString(R.string.a_chua_tim), R.color.mau_chu_phu, false);
     }
 
-    // Hiển thị: đang tải trang 1
+    // Hiển thị: đang tải trang 1 (giữ danh sách cũ nếu đang gõ đổi từ khóa để không nháy trắng)
     private void hienDangTai() {
-        txtKetQua.setVisibility(View.GONE);
-        dsBaiViet.setVisibility(View.GONE);
         txtThongBao.setVisibility(View.GONE);
         btnThuLai.setVisibility(View.GONE);
         btnTaiThem.setVisibility(View.GONE);
-        pbDangTai.setVisibility(View.VISIBLE);
+        if (adapterBai.getItemCount() == 0) {
+            txtKetQua.setVisibility(View.GONE);
+            dsBaiViet.setVisibility(View.GONE);
+            pbDangTai.setVisibility(View.VISIBLE);
+        }
     }
 
     // Hiển thị: đang tải thêm (nút đổi chữ và bị khóa)
