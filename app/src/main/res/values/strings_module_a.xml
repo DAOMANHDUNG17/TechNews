@@ -91,6 +91,23 @@
         <item>T7</item>
     </string-array>
 
+    <!-- Giá xăng: thẻ ở tab Tiện ích + màn Bảng giá xăng dầu -->
+    <string name="a_tien_ich_gia_xang">Giá xăng</string>
+    <string name="a_xem_bang_gia_xang">Xem bảng giá ›</string>
+    <string name="a_dang_tai_gia_xang">Đang tải giá xăng…</string>
+    <string name="a_loi_gia_xang">Chưa lấy được giá xăng</string>
+    <string name="a_ky_dieu_chinh">Kỳ điều chỉnh: %1$s</string>
+    <!-- %1$s = giá, %2$s = đơn vị, vd. "17.340 đ/lít" -->
+    <string name="a_gia_xang_don_vi">%1$s %2$s</string>
+    <string name="a_tieu_de_gia_xang">Bảng giá xăng dầu</string>
+    <string name="a_cot_mat_hang">Mặt hàng</string>
+    <string name="a_cot_vung_1">Vùng 1</string>
+    <string name="a_cot_vung_2">Vùng 2</string>
+    <!-- %1$s = nguồn, %2$s = "dd/MM/yyyy" -->
+    <string name="a_nguon_gia_xang">Nguồn: %1$s, kỳ %2$s. Giá chỉ mang tính tham khảo.</string>
+    <string name="a_nguon_gia_xang_khong_ky">Nguồn: %1$s. Giá chỉ mang tính tham khảo.</string>
+    <string name="a_giai_thich_vung_2">Vùng 2: các địa bàn xa cảng, kho.</string>
+
     <!-- Màn Thời tiết -->
     <string name="a_nhan_thanh_pho">Thành phố</string>
     <!-- %1$s = thứ, %2$d/%3$d = ngày/tháng, vd. "Thứ Bảy 20/12" -->

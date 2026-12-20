@@ -46,6 +46,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".moduleA.DanhSachDanhMucActivity" />
         <activity android:name=".moduleA.ThoiTietActivity" />
+        <activity android:name=".moduleA.GiaXangActivity" />
         <activity android:name=".moduleA.LichSuDocActivity" />
         <activity android:name=".moduleA.LichActivity" />
 
