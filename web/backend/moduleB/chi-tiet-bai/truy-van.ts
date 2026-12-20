@@ -7,9 +7,9 @@ import type { ArticleDetail } from "@/shared/kieu-du-lieu";
 // BR05: chỉ đọc view public_articles (đã lọc bài published + danh mục đang hiện).
 // KHÔNG đọc thẳng bảng articles — nếu không, bài nháp/ẩn sẽ lộ ra App.
 
-/** Đúng 12 trường ArticleDetail = 8 trường ArticleCard + content, student_note, source_name, source_url. */
+/** Đúng 13 trường ArticleDetail = 9 trường ArticleCard + content, student_note, source_name, source_url. */
 const COT_ARTICLE_DETAIL =
-  "id, title, image_url, summary, category_id, category_code, category_name, published_at, " +
+  "id, title, image_url, summary, category_id, category_code, category_name, categories, published_at, " +
   "content, student_note, source_name, source_url";
 
 /**

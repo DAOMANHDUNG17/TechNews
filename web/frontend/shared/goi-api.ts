@@ -62,10 +62,11 @@ function xuLyChuaDangNhap(duongDan: string): void {
   }
 }
 
-/** Gửi yêu cầu, trả nguyên JSON khi thành công (204 → null); lỗi → ném LoiApi. */
+/** Gửi yêu cầu (body là JSON, hoặc FormData khi tải file), trả nguyên JSON khi thành công (204 → null); lỗi → ném LoiApi. */
 async function guiYeuCau(method: PhuongThuc, duongDan: string, body?: unknown): Promise<unknown> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const laFormData = body instanceof FormData; // trình duyệt tự đặt Content-Type kèm ranh giới multipart
+  if (body !== undefined && !laFormData) headers["Content-Type"] = "application/json";
   const token = layToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -74,7 +75,7 @@ async function guiYeuCau(method: PhuongThuc, duongDan: string, body?: unknown): 
     phanHoi = await fetch(duongDan, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || laFormData ? body : JSON.stringify(body),
     });
   } catch {
     throw loiMang(); // mất mạng, máy chủ không chạy

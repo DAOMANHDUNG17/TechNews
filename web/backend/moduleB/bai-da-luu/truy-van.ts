@@ -10,8 +10,8 @@ import type { ArticleCard, KetQuaLuuBai, SavedArticle } from "@/shared/kieu-du-l
 
 type KetQua<T> = ({ loi: null } & T) | { loi: PostgrestError };
 
-/** Đúng 8 trường ArticleCard — không lấy content, student_note, source_*. */
-const COT_ARTICLE_CARD = "id, title, image_url, summary, category_id, category_code, category_name, published_at";
+/** Đúng 9 trường ArticleCard — không lấy content, student_note, source_*. */
+const COT_ARTICLE_CARD = "id, title, image_url, summary, category_id, category_code, category_name, categories, published_at";
 
 /**
  * Toàn bộ bài đã lưu CÒN CÔNG KHAI của 1 người, lưu mới nhất trước (saved_at giảm, trùng thì article_id giảm).

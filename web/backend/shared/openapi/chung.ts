@@ -103,7 +103,7 @@ export const thongTinChung = {
       ArticleCard: {
         type: "object",
         description: "Bài trong danh sách công khai.",
-        required: ["id", "title", "image_url", "summary", "category_id", "category_code", "category_name", "published_at"],
+        required: ["id", "title", "image_url", "summary", "category_id", "category_code", "category_name", "categories", "published_at"],
         properties: {
           id: maSo,
           title: { type: "string" },
@@ -112,6 +112,15 @@ export const thongTinChung = {
           category_id: maSo,
           category_code: { type: "string", example: "ai" },
           category_name: { type: "string", example: "Trí tuệ nhân tạo" },
+          categories: {
+            type: "array",
+            description: "Mọi danh mục đang hiển thị của bài, danh mục chính (category_id) đứng đầu.",
+            items: {
+              type: "object",
+              required: ["id", "code", "name"],
+              properties: { id: maSo, code: { type: "string", example: "ai" }, name: { type: "string", example: "Trí tuệ nhân tạo" } },
+            },
+          },
           published_at: ngayGio,
         },
       },
@@ -133,9 +142,9 @@ export const thongTinChung = {
       },
       AdminArticle: {
         type: "object",
-        description: "Bài ở trang Admin: mọi cột của bảng articles + category_name.",
+        description: "Bài ở trang Admin: mọi cột của bảng articles + category_name (danh mục chính) + extra_categories (danh mục phụ).",
         required: [
-          "id", "title", "category_id", "category_name", "image_url", "summary", "student_note",
+          "id", "title", "category_id", "category_name", "extra_categories", "image_url", "summary", "student_note",
           "source_name", "source_url", "status", "published_at", "created_by", "updated_by",
           "created_at", "updated_at",
         ],
@@ -144,6 +153,11 @@ export const thongTinChung = {
           title: { type: "string" },
           category_id: maSo,
           category_name: { type: "string" },
+          extra_categories: {
+            type: "array",
+            description: "Danh mục phụ, gồm cả danh mục đang ẩn.",
+            items: { type: "object", required: ["id", "name"], properties: { id: maSo, name: { type: "string", example: "Bảo mật" } } },
+          },
           image_url: linkCoTheRong,
           summary: { type: "string", nullable: true },
           content: { type: "string", nullable: true, description: "Danh sách Admin không trả content; chỉ có ở API chi tiết." },

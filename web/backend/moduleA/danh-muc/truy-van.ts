@@ -4,24 +4,24 @@ import { taoSupabaseQuanTri } from "@/backend/shared/supabase-may-chu";
 import type { Category } from "@/shared/kieu-du-lieu";
 
 // Truy vấn database cho quản lý danh mục (A05). Không có logic HTTP ở đây.
-// Chỉ đọc/ghi bảng categories. KHÔNG đụng tới articles: ẩn/hiện danh mục không đổi trạng thái bài (BR06).
+// Chỉ đọc/ghi bảng categories. KHÔNG đụng tới bài: ẩn/hiện danh mục không đổi trạng thái bài (BR06).
 
 /** Lỗi database trả về cho api.ts tự đổi sang mã HTTP. */
 type KetQua<T> = ({ loi: null } & T) | { loi: PostgrestError };
 
 /**
- * Cột Category ở API Admin + đếm bài bằng truy vấn nhúng articles(count) của Supabase
- * (đếm MỌI trạng thái bài: draft, published, hidden — dùng cho BR07). Không cần sửa schema.
+ * Cột Category ở API Admin + đếm bài bằng truy vấn nhúng article_categories(count) của Supabase:
+ * MỌI trạng thái bài (draft, published, hidden), cả bài dùng làm danh mục chính lẫn danh mục phụ — dùng cho BR07.
  */
-const COT_DANH_MUC = "id, code, name, description, sort_order, is_visible, articles(count)";
+const COT_DANH_MUC = "id, code, name, description, sort_order, is_visible, article_categories(count)";
 
-/** Dòng Supabase trả về: số bài nằm trong articles: [{ count }]. */
-type DongDanhMuc = Omit<Category, "article_count"> & { articles: { count: number }[] | null };
+/** Dòng Supabase trả về: số bài nằm trong article_categories: [{ count }]. */
+type DongDanhMuc = Omit<Category, "article_count"> & { article_categories: { count: number }[] | null };
 
-/** articles: [{ count: 3 }] → article_count: 3. */
+/** article_categories: [{ count: 3 }] → article_count: 3. */
 function doiDong(dong: DongDanhMuc): Category {
-  const { articles, ...danhMuc } = dong;
-  return { ...danhMuc, article_count: articles?.[0]?.count ?? 0 };
+  const { article_categories, ...danhMuc } = dong;
+  return { ...danhMuc, article_count: article_categories?.[0]?.count ?? 0 };
 }
 
 export type DanhMucMoi = {
@@ -86,7 +86,7 @@ export async function suaDanhMuc(id: number, thayDoi: ThayDoiDanhMuc): Promise<K
 
 /**
  * Xóa danh mục. daXoa = false khi không có dòng nào (id không tồn tại).
- * Còn bài → khóa ngoại "on delete restrict" chặn, lỗi 23503 (BR07).
+ * Còn bài (kể cả chỉ làm danh mục phụ) → khóa ngoại "on delete restrict" chặn, lỗi 23503 (BR07).
  */
 export async function xoaDanhMuc(id: number): Promise<KetQua<{ daXoa: boolean }>> {
   const { data, error } = await taoSupabaseQuanTri()

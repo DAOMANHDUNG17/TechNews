@@ -12,7 +12,10 @@ const MO_TA_TOI_DA = 500;
 /** Các ô Admin được gửi khi thêm/sửa bài. Ô không có = không đổi (PATCH) / để trống (POST). */
 export type DuLieuBai = {
   title?: string;
+  /** Danh mục chính. */
   category_id?: number;
+  /** Danh mục phụ (không nằm trong bảng articles); gửi = thay toàn bộ. */
+  extra_category_ids?: number[];
   image_url?: string | null;
   summary?: string | null;
   content?: string | null;
@@ -55,6 +58,15 @@ function kiemTraDanhMuc(giaTri: unknown): KiemTra<number> {
     return { loi: "Danh mục không hợp lệ" };
   }
   return { giaTri };
+}
+
+/** Danh mục phụ: mảng số nguyên dương (bỏ số trùng); null hoặc [] = không có danh mục phụ. */
+function kiemTraDanhMucPhu(giaTri: unknown): KiemTra<number[]> {
+  if (giaTri === null) return { giaTri: [] };
+  if (!Array.isArray(giaTri) || !giaTri.every((id) => Number.isSafeInteger(id) && id > 0)) {
+    return { loi: "Danh mục phụ không hợp lệ" };
+  }
+  return { giaTri: [...new Set<number>(giaTri)] };
 }
 
 function kiemTraMoTaNgan(giaTri: unknown): KiemTra<string | null> {
@@ -105,6 +117,11 @@ export function kiemTraDuLieuBai(
     if ("loi" in ketQua) cacLoi.push(ketQua.loi);
     else duLieu.category_id = ketQua.giaTri;
   }
+  if (coGui("extra_category_ids")) {
+    const ketQua = kiemTraDanhMucPhu(body.extra_category_ids);
+    if ("loi" in ketQua) cacLoi.push(ketQua.loi);
+    else duLieu.extra_category_ids = ketQua.giaTri;
+  }
 
   const cacO: Array<[keyof DuLieuBai, (giaTri: unknown) => KiemTra<string | null>]> = [
     ["image_url", (g) => kiemTraLink(g, "Link ảnh")],
@@ -118,7 +135,7 @@ export function kiemTraDuLieuBai(
     if (!coGui(ten)) continue;
     const ketQua = kiemTra(body[ten]);
     if ("loi" in ketQua) cacLoi.push(ketQua.loi);
-    else (duLieu as Record<string, string | null>)[ten] = ketQua.giaTri;
+    else (duLieu as Record<string, unknown>)[ten] = ketQua.giaTri;
   }
 
   if (cacLoi.length > 0) return { loi: cacLoi.join(". ") };

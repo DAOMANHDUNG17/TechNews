@@ -22,15 +22,21 @@ export type MaLoi =
   | "UPSTREAM_ERROR"; // 502 — dịch vụ bên ngoài lỗi (thời tiết, tỷ giá)
 
 // ===== Dữ liệu =====
+/** 1 danh mục của bài trong API công khai. */
+export type DanhMucCuaBai = { id: number; code: string; name: string };
+
 /** Bài trong danh sách công khai (đọc từ view public_articles). */
 export type ArticleCard = {
   id: number;
   title: string;
   image_url: string | null;
   summary: string;
+  /** category_* = danh mục chính. */
   category_id: number;
   category_code: string;
   category_name: string;
+  /** Mọi danh mục đang hiển thị của bài, danh mục chính đứng đầu. */
+  categories: DanhMucCuaBai[];
   published_at: string;
 };
 
@@ -51,12 +57,15 @@ export type TrangThaiLuu = { saved: boolean };
 /** POST /api/me/favorites — kết quả lưu bài. */
 export type KetQuaLuuBai = { article_id: number; saved_at: string };
 
-/** Bài ở trang Admin: mọi cột của bảng articles + category_name. */
+/** Bài ở trang Admin: mọi cột của bảng articles + category_name + extra_categories. */
 export type AdminArticle = {
   id: number;
   title: string;
+  /** category_* = danh mục chính. */
   category_id: number;
   category_name: string;
+  /** Danh mục phụ (gồm cả danh mục đang ẩn), theo thứ tự trang Danh mục. */
+  extra_categories: { id: number; name: string }[];
   image_url: string | null;
   summary: string | null;
   /** Danh sách Admin không trả content; chỉ có ở API chi tiết. */
@@ -128,7 +137,10 @@ export type AdminStats = {
   total_categories: number;
   /** Phản hồi chưa xử lý xong: new + in_progress. */
   open_feedback: number;
-  /** Mọi danh mục (cả ẩn, cả 0 bài), thứ tự sort_order rồi name; count đếm mọi trạng thái bài. */
+  /**
+   * Mọi danh mục (cả ẩn, cả 0 bài), thứ tự sort_order rồi name; count đếm mọi trạng thái bài, kể cả bài có
+   * danh mục này làm danh mục phụ → 1 bài được đếm ở nhiều danh mục, tổng count có thể lớn hơn total_articles.
+   */
   articles_by_category: { category_id: number; category_name: string; count: number }[];
 };
 

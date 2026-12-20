@@ -72,7 +72,21 @@ const COT: TableColumnsType<AdminArticle> = [
       </Tooltip>
     ),
   },
-  { title: "Danh mục", dataIndex: "category_name", width: 170, ellipsis: true },
+  {
+    title: "Danh mục",
+    dataIndex: "category_name",
+    width: 190,
+    render: (ten: string, { extra_categories: phu }) => (
+      <>
+        {ten}
+        {phu.length > 0 && (
+          <Tooltip title={`Danh mục phụ: ${phu.map((d) => d.name).join(", ")}`}>
+            <Tag style={{ marginInlineStart: 6, marginInlineEnd: 0 }}>+{phu.length}</Tag>
+          </Tooltip>
+        )}
+      </>
+    ),
+  },
   {
     title: "Trạng thái",
     dataIndex: "status",
