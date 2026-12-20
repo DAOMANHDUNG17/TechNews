@@ -24,6 +24,9 @@ Thiết kế chi tiết: `docs/design.md`. Quy tắc nghiệp vụ: `docs/spec.m
    `articles.category_id` giữ nguyên, là danh mục **chính**; dòng còn lại trong `article_categories` là danh mục **phụ**.
 10. Chạy lại 06 không lỗi. Sau 06 **không chạy lại 01** (báo `cannot drop columns from view`, không mất dữ liệu).
 
+## Giá vàng tự cập nhật – chạy thêm, không sửa giá đang có
+11. Chạy `07_gia_vang_tu_dong.sql` → bảng cuối: `so_loai_tu_dong` 4 · `so_loai_nhap_tay` 1 (với dữ liệu mẫu). Thêm cột `gold_prices.source_code` và 2 loại vàng DOJI, PNJ. Chạy lại không lỗi, không nhân đôi.
+
 `00_reset.sql` **xóa sạch** dữ liệu TechNews — chỉ chạy khi cả nhóm đồng ý.
 
 ## Lấy key cho Backend
@@ -41,4 +44,5 @@ psql -d tn -f 04_giai_doan_2.sql -f 05_seed_giai_doan_2.sql
 psql -d tn -f test-local/kiem_thu_gd2.sql       # mong đợi: so_pass = tong = 44
 psql -d tn -f 06_nhieu_danh_muc.sql
 psql -d tn -f test-local/kiem_thu_nhieu_danh_muc.sql   # mong đợi: so_pass = tong = 23
+psql -d tn -f 07_gia_vang_tu_dong.sql           # mong đợi: 4 tự động, 1 nhập tay
 ```

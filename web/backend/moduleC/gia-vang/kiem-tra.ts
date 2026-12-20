@@ -2,7 +2,7 @@ import "server-only";
 import { traVeLoi } from "@/backend/shared/phan-hoi";
 
 // Kiểm tra dữ liệu gửi lên API quản trị giá vàng (BR22). Câu lỗi cố định theo đề GD2-GV-BE.
-// Database còn chặn lần cuối bằng CHECK gold_prices_* và unique index gold_prices_name_uq.
+// Database còn chặn lần cuối bằng CHECK gold_prices_* và unique index gold_prices_name_uq, gold_prices_source_code_uq.
 
 const TEN_TOI_DA = 100;
 const GIA_TOI_DA = 1_000_000_000;
@@ -66,6 +66,15 @@ export function kiemTraThuTu(giaTri: unknown): KiemTra<number> {
     return { loi: "Thứ tự hiển thị phải là số nguyên từ 0 trở lên" };
   }
   return { giaTri };
+}
+
+/** Mã nguồn vang.today: chuỗi rỗng hoặc null → null (nhập tay); còn lại viết hoa, 2–20 chữ cái/số không dấu. */
+export function kiemTraMaNguon(giaTri: unknown): KiemTra<string | null> {
+  if (giaTri === null) return { giaTri: null };
+  const ma = typeof giaTri === "string" ? giaTri.trim().toUpperCase() : null;
+  if (ma === "") return { giaTri: null };
+  if (ma === null || !/^[A-Z0-9]{2,20}$/.test(ma)) return { loi: "Mã nguồn không hợp lệ" };
+  return { giaTri: ma };
 }
 
 /** Ẩn/hiện: chỉ true/false (chuỗi "false" là truthy, dễ hiểu nhầm nên không nhận). */

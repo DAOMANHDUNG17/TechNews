@@ -62,7 +62,7 @@ const thamSoMaGiaVang = {
 /** Schema GoldPriceAdmin (GĐ2-GV) — loại vàng ở API quản trị (cả đang ẩn). */
 const GoldPriceAdmin = {
   type: "object",
-  required: ["id", "name", "unit", "buy_price", "sell_price", "sort_order", "is_visible", "updated_at", "updated_by_name"],
+  required: ["id", "name", "unit", "buy_price", "sell_price", "sort_order", "is_visible", "source_code", "updated_at", "updated_by_name"],
   properties: {
     id: { type: "integer", format: "int64" },
     name: { type: "string", minLength: 1, maxLength: 100 },
@@ -71,11 +71,17 @@ const GoldPriceAdmin = {
     sell_price: { type: "integer", format: "int64", description: "Đồng, ≥ buy_price, ≤ 1.000.000.000." },
     sort_order: { type: "integer", minimum: 0 },
     is_visible: { type: "boolean", description: "false → không hiện trên App (BR22)." },
+    source_code: {
+      type: "string",
+      nullable: true,
+      pattern: "^[A-Z0-9]{2,20}$",
+      description: "Mã của vang.today → giá tự cập nhật. null → Admin nhập tay.",
+    },
     updated_at: { type: "string", format: "date-time" },
     updated_by_name: {
       type: "string",
       nullable: true,
-      description: "Họ tên người sửa gần nhất; không có tên thì email; không có người thì null.",
+      description: "Họ tên người sửa gần nhất; không có tên thì email; giá do máy chủ tự cập nhật thì \"Tự động\"; không rõ thì null.",
     },
   },
 };
@@ -89,7 +95,11 @@ const GoldPriceHistory = {
     buy_price: { type: "integer", format: "int64" },
     sell_price: { type: "integer", format: "int64" },
     recorded_at: { type: "string", format: "date-time" },
-    recorded_by_name: { type: "string", nullable: true, description: "Họ tên (không có thì email) Admin đã ghi giá." },
+    recorded_by_name: {
+      type: "string",
+      nullable: true,
+      description: "Họ tên (không có thì email) Admin đã ghi giá; máy chủ tự cập nhật từ vang.today thì \"Tự động\".",
+    },
   },
 };
 
@@ -101,6 +111,7 @@ const viDuGiaVangAdmin = {
   sell_price: 152300000,
   sort_order: 1,
   is_visible: true,
+  source_code: "SJL1L10",
   updated_at: "2026-12-18T16:27:38.295847+00:00",
   updated_by_name: "Quản trị viên",
 };
@@ -120,6 +131,10 @@ const loiGiaVang400 = {
           summary: "Đơn vị sai",
           value: { error: { code: "VALIDATION_ERROR", message: "Đơn vị chỉ nhận luong hoặc chi" } },
         },
+        maNguonSai: {
+          summary: "Mã nguồn sai",
+          value: { error: { code: "VALIDATION_ERROR", message: "Mã nguồn không hợp lệ" } },
+        },
         nhieuO: {
           summary: "Nhiều ô sai",
           value: {
@@ -134,7 +149,22 @@ const loiGiaVang400 = {
   },
 };
 
-const trungTenGiaVang = moTaLoi("Trùng tên, không phân biệt hoa/thường (BR22)", "DUPLICATE", "Tên loại vàng đã tồn tại");
+/** 409 của POST/PATCH giá vàng. */
+const trungGiaVang = {
+  description: "Trùng tên (không phân biệt hoa/thường, BR22) hoặc mã nguồn đã gắn cho loại vàng khác",
+  content: {
+    "application/json": {
+      schema: schema("Loi"),
+      examples: {
+        trungTen: { summary: "Trùng tên", value: { error: { code: "DUPLICATE", message: "Tên loại vàng đã tồn tại" } } },
+        trungMaNguon: {
+          summary: "Trùng mã nguồn",
+          value: { error: { code: "DUPLICATE", message: "Mã nguồn đã được dùng cho loại vàng khác" } },
+        },
+      },
+    },
+  },
+};
 const khongThayGiaVang = moTaLoi("Không có loại vàng này", "NOT_FOUND", "Không tìm thấy loại vàng");
 const maGiaVangSai = moTaLoi("Mã loại vàng không phải số nguyên dương", "VALIDATION_ERROR", "Mã loại vàng không hợp lệ");
 
@@ -146,6 +176,12 @@ const oGiaVang = {
   sell_price: { type: "integer", format: "int64", minimum: 1, maximum: 1000000000, example: 101000000 },
   sort_order: { type: "integer", minimum: 0, maximum: 2147483647, example: 10 },
   is_visible: { type: "boolean", example: true },
+  source_code: {
+    type: "string",
+    nullable: true,
+    description: "Mã của vang.today (tự viết hoa, 2–20 chữ cái/số). Chuỗi rỗng hoặc null → nhập tay.",
+    example: "DOHCML",
+  },
 };
 
 const maSo64 = { type: "integer", format: "int64", minimum: 1 };
@@ -867,6 +903,7 @@ export const duongDanModuleC: MoTaDuongDan = {
         "Không cần đăng nhập. Chỉ loại vàng đang hiện (BR22), sắp `sort_order` tăng rồi `id` tăng. Không có loại nào → `[]`.",
         "Giá là số nguyên đồng. `buy_change`/`sell_change` = giá hiện tại − giá ở lần ghi lịch sử ngay trước; chưa có lần trước → null.",
         "`updated_at` = lúc đổi giá gần nhất (dòng lịch sử mới nhất).",
+        "Loại có mã nguồn được máy chủ tự cập nhật từ vang.today trước khi trả (tối đa 15 phút/lần). Nguồn lỗi → vẫn 200 với giá đang lưu. **Giá chỉ mang tính tham khảo.**",
       ].join("\n\n"),
       security: [],
       responses: {
@@ -917,7 +954,8 @@ export const duongDanModuleC: MoTaDuongDan = {
       tags: [TAG_MODULE_C],
       operationId: "layDanhSachGiaVangAdmin",
       summary: "Admin: mọi loại vàng (cả đang ẩn)",
-      description: "Chỉ Admin. Sắp `sort_order` tăng rồi `id` tăng. Giá là số nguyên đồng.",
+      description:
+        "Chỉ Admin. Sắp `sort_order` tăng rồi `id` tăng. Giá là số nguyên đồng. Loại có `source_code` được tự cập nhật từ vang.today trước khi trả (tối đa 15 phút/lần).",
       security: [{ bearerAuth: [] }],
       responses: {
         "200": {
@@ -966,7 +1004,7 @@ export const duongDanModuleC: MoTaDuongDan = {
               example: {
                 data: {
                   ...viDuGiaVangAdmin, id: 4, name: "TEST-Vàng A", buy_price: 100000000, sell_price: 101000000,
-                  sort_order: 0, updated_by_name: "Test GV Admin",
+                  sort_order: 0, source_code: null, updated_by_name: "Test GV Admin",
                 },
               },
             },
@@ -975,8 +1013,49 @@ export const duongDanModuleC: MoTaDuongDan = {
         "400": loiGiaVang400,
         "401": loi(401),
         "403": loiAdmin403,
-        "409": trungTenGiaVang,
+        "409": trungGiaVang,
         "500": loi(500),
+      },
+    },
+  },
+
+  // GĐ2-GVTD — backend/moduleC/gia-vang/quan-tri.ts → dongBoGiaVangAdmin
+  "/api/admin/gold-prices/sync": {
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "dongBoGiaVangAdmin",
+      summary: "Admin: cập nhật giá vàng từ vang.today ngay",
+      description: [
+        "Chỉ Admin, không có body. Lấy giá mới cho mọi loại có `source_code` (cả đang ẩn), không chờ 15 phút.",
+        "Nguồn tính theo lượng; loại có đơn vị `chi` được chia 10. Giá khác giá đang lưu mới ghi, nên lịch sử không bị trùng.",
+        "`ma_khong_thay` = mã đang gắn nhưng nguồn không có giá VND. Nguồn lỗi → 502, giá đang lưu giữ nguyên.",
+      ].join("\n\n"),
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Đã đồng bộ",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({
+                type: "object",
+                required: ["so_cap_nhat", "so_khong_doi", "ma_khong_thay", "dong_bo_luc"],
+                properties: {
+                  so_cap_nhat: { type: "integer", description: "Số loại vừa đổi giá." },
+                  so_khong_doi: { type: "integer", description: "Số loại giá vẫn như cũ." },
+                  ma_khong_thay: { type: "array", items: { type: "string" } },
+                  dong_bo_luc: { type: "string", format: "date-time" },
+                },
+              }),
+              example: {
+                data: { so_cap_nhat: 3, so_khong_doi: 1, ma_khong_thay: [], dong_bo_luc: "2026-12-21T02:15:00.000Z" },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "500": loi(500),
+        "502": loi(502),
       },
     },
   },
@@ -1035,7 +1114,7 @@ export const duongDanModuleC: MoTaDuongDan = {
         "401": loi(401),
         "403": loiAdmin403,
         "404": khongThayGiaVang,
-        "409": trungTenGiaVang,
+        "409": trungGiaVang,
         "500": loi(500),
       },
     },

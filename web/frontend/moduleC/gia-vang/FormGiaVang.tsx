@@ -2,13 +2,20 @@
 
 // Modal + Form dùng chung cho Thêm và Sửa loại vàng (GĐ2-GV-FE, BR22).
 // Kiểm tra ngay trên form với CÙNG câu lỗi như API (backend/moduleC/gia-vang/kiem-tra.ts) để không gửi
-// request sai; API vẫn kiểm tra lại (trùng tên chỉ API biết → hiện lỗi dưới ô Tên).
+// request sai; API vẫn kiểm tra lại (trùng tên, trùng mã nguồn chỉ API biết → hiện lỗi dưới ô đó).
 // Sửa: chỉ gửi các ô đã đổi; không đổi gì → đóng hộp thoại, không gọi API.
 
 import { useEffect, useState } from "react";
 import { Form, Input, InputNumber, Modal, Select, Switch, type message } from "antd";
 import { goiApi, LoiApi } from "@/frontend/shared/goi-api";
-import { GIA_TOI_DA, NHAN_DON_VI, TEN_TOI_DA, type DonViVang, type GoldPriceAdmin } from "@/frontend/moduleC/gia-vang/kieu";
+import {
+  GIA_TOI_DA,
+  MA_NGUON,
+  NHAN_DON_VI,
+  TEN_TOI_DA,
+  type DonViVang,
+  type GoldPriceAdmin,
+} from "@/frontend/moduleC/gia-vang/kieu";
 
 /** Đối tượng thông báo trả về từ message.useMessage(). */
 export type ThongBao = ReturnType<typeof message.useMessage>[0];
@@ -19,6 +26,8 @@ export type MoTaFormGiaVang = { cheDo: "them" } | { cheDo: "sua"; giaVang: GoldP
 type DuLieuForm = {
   name: string;
   unit: DonViVang;
+  /** "" = nhập tay (gửi API là null). */
+  source_code: string;
   buy_price: number | null;
   sell_price: number | null;
   sort_order: number | null;
@@ -78,7 +87,9 @@ function chiaLoiTheoO(thongBao: string): { theoO: Partial<Record<TenO, string[]>
             ? "unit"
             : cau.startsWith("Thứ tự")
               ? "sort_order"
-              : null;
+              : cau.startsWith("Mã nguồn")
+                ? "source_code"
+                : null;
     if (o) (theoO[o] ??= []).push(cau);
     else conLai.push(cau);
   }
@@ -98,14 +109,15 @@ export default function FormGiaVang({ moTa, onXong, onDong, thongBao }: Props) {
   const [form] = Form.useForm<DuLieuForm>();
   const [dangLuu, setDangLuu] = useState(false);
   const laSua = moTa?.cheDo === "sua";
+  const maNguon = Form.useWatch("source_code", form);
 
   // Mỗi lần mở: xóa dữ liệu lần trước rồi điền giá trị mới (Thêm → mặc định; Sửa → dữ liệu loại vàng)
   useEffect(() => {
     if (!moTa) return;
     form.resetFields();
     if (moTa.cheDo === "sua") {
-      const { name, unit, buy_price, sell_price, sort_order, is_visible } = moTa.giaVang;
-      form.setFieldsValue({ name, unit, buy_price, sell_price, sort_order, is_visible });
+      const { name, unit, source_code, buy_price, sell_price, sort_order, is_visible } = moTa.giaVang;
+      form.setFieldsValue({ name, unit, source_code: source_code ?? "", buy_price, sell_price, sort_order, is_visible });
     }
   }, [moTa, form]);
 
@@ -114,6 +126,7 @@ export default function FormGiaVang({ moTa, onXong, onDong, thongBao }: Props) {
     const moi = {
       name: giaTri.name.normalize("NFC").trim(),
       unit: giaTri.unit,
+      source_code: giaTri.source_code || null,
       buy_price: giaTri.buy_price as number,
       sell_price: giaTri.sell_price as number,
       sort_order: giaTri.sort_order ?? 0,
@@ -146,8 +159,8 @@ export default function FormGiaVang({ moTa, onXong, onDong, thongBao }: Props) {
       if (!(loi instanceof LoiApi)) {
         thongBao.error("Có lỗi xảy ra, vui lòng thử lại");
       } else if (loi.maHttp === 409) {
-        // Trùng tên → lỗi dưới ô Tên, giữ hộp thoại để sửa
-        form.setFields([{ name: "name", errors: [loi.message] }]);
+        // Trùng tên hoặc trùng mã nguồn → lỗi dưới ô đó, giữ hộp thoại để sửa
+        form.setFields([{ name: loi.message.startsWith("Mã nguồn") ? "source_code" : "name", errors: [loi.message] }]);
       } else if (loi.maHttp === 404) {
         thongBao.error("Loại vàng không còn tồn tại");
         onXong(); // người khác vừa xóa → đóng hộp thoại, tải lại bảng
@@ -184,7 +197,15 @@ export default function FormGiaVang({ moTa, onXong, onDong, thongBao }: Props) {
         layout="vertical"
         onFinish={luu}
         disabled={dangLuu}
-        initialValues={{ name: "", unit: "luong", buy_price: null, sell_price: null, sort_order: 0, is_visible: true }}
+        initialValues={{
+          name: "",
+          unit: "luong",
+          source_code: "",
+          buy_price: null,
+          sell_price: null,
+          sort_order: 0,
+          is_visible: true,
+        }}
       >
         <Form.Item label="Tên" name="name" rules={[{ validator: kiemTraTen }]}>
           <Input placeholder="vd. Vàng miếng SJC 1 lượng" maxLength={110} />
@@ -192,6 +213,18 @@ export default function FormGiaVang({ moTa, onXong, onDong, thongBao }: Props) {
         <Form.Item label="Đơn vị" name="unit">
           <Select
             options={(Object.keys(NHAN_DON_VI) as DonViVang[]).map((dv) => ({ value: dv, label: NHAN_DON_VI[dv] }))}
+          />
+        </Form.Item>
+        <Form.Item
+          label="Mã nguồn (tự động)"
+          name="source_code"
+          extra={maNguon ? "Giá sẽ bị ghi đè ở lần cập nhật tự động tiếp theo" : undefined}
+        >
+          <Select
+            options={[
+              { value: "", label: "Không (nhập tay)" },
+              ...MA_NGUON.map(({ ma, ten }) => ({ value: ma, label: `${ma} · ${ten}` })),
+            ]}
           />
         </Form.Item>
         <Form.Item label="Giá mua" name="buy_price" rules={[{ validator: kiemTraGia("Giá mua") }]}>
