@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Giá vàng (C11 – moduleC – Khánh): danh sách mọi loại vàng đang hiện -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen_phu"
+    android:orientation="vertical"
+    tools:context=".moduleC.GiaVangActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Vùng cuộn chứa các dòng giá (mỗi loại 1 dòng item_gia_vang) -->
+    <ScrollView
+        android:id="@+id/khungCuon"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <!-- Danh sách dòng giá, thêm trong Java -->
+        <LinearLayout
+            android:id="@+id/dsGiaVang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp" />
+    </ScrollView>
+
+    <!-- Vùng thay danh sách khi đang tải / trống / lỗi -->
+    <LinearLayout
+        android:id="@+id/khungTrangThai"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Vòng xoay khi đang tải -->
+        <ProgressBar
+            android:id="@+id/pbDangTai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <!-- Câu thông báo: trống (chữ xám) hoặc lỗi (chữ đỏ) -->
+        <TextView
+            android:id="@+id/txtThongBao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:gravity="center"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- Nút Thử lại (khi lỗi) -->
+        <Button
+            android:id="@+id/btnThuLai"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nut_thu_lai"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</LinearLayout>
