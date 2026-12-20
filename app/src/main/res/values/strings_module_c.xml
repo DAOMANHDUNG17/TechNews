@@ -41,7 +41,7 @@
     <!-- %1$d = mã bài -->
     <string name="c_binh_luan_giu_cho">Bình luận của bài số %1$d (đang phát triển)</string>
 
-    <!-- Giá vàng (GĐ2, màn giữ chỗ – Khánh làm thật) -->
+    <!-- Giá vàng (C11) -->
     <string name="c_tieu_de_gia_vang">Giá vàng</string>
 
     <!-- Thẻ Giá vàng ở tab Tiện ích -->
@@ -49,6 +49,14 @@
     <string name="c_nhan_mua">Mua</string>
     <string name="c_nhan_ban">Bán</string>
     <string name="c_cap_nhat_chua_co">Cập nhật: —</string>
+    <string name="c_chua_co_gia_vang">Chưa có giá vàng</string>
+    <!-- %1$s = giờ cập nhật dạng HH:mm dd/MM -->
+    <string name="c_cap_nhat_vang">Cập nhật %1$s</string>
+    <!-- %1$s = số tiền chênh lệch so với lần trước -->
+    <string name="c_gia_tang">▲ %1$s</string>
+    <string name="c_gia_giam">▼ %1$s</string>
+    <string name="c_don_vi_luong">đ/lượng</string>
+    <string name="c_don_vi_chi">đ/chỉ</string>
 
     <!-- Đổi họ tên -->
     <string name="c_nut_doi_ten">Đổi họ tên</string>
