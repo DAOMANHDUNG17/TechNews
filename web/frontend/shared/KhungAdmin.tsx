@@ -21,6 +21,7 @@ import {
   LogoutOutlined,
   MessageOutlined,
   RightOutlined,
+  StopOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
 import { useNguoiDungAdmin } from "@/frontend/shared/BaoVeAdmin";
@@ -40,6 +41,7 @@ const CAC_MUC_MENU = [
   { url: "/admin/bai-viet", nhan: "Bài viết", icon: <FileTextOutlined />, nhom: "Nội dung" },
   { url: "/admin/phan-hoi", nhan: "Phản hồi", icon: <MessageOutlined />, nhom: "Người dùng" },
   { url: "/admin/binh-luan", nhan: "Bình luận", icon: <CommentOutlined />, nhom: "Người dùng" },
+  { url: "/admin/tu-cam", nhan: "Từ cấm", icon: <StopOutlined />, nhom: "Người dùng" },
   { url: "/admin/tai-khoan", nhan: "Tài khoản", icon: <TeamOutlined />, nhom: "Người dùng" },
   { url: "/admin/gia-vang", nhan: "Giá vàng", icon: <GoldOutlined />, nhom: "Tiện ích" },
 ];

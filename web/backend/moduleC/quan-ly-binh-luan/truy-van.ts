@@ -18,32 +18,49 @@ type KetQua<T> = ({ loi: null } & T) | { loi: PostgrestError };
 
 type NguoiDung = { email: string; full_name: string | null } | null;
 
-/** Bình luận ở API Admin = bình luận của tôi + người viết + người duyệt. */
+/** Người duyệt của bình luận do hệ thống tự ẩn (chưa Admin nào đổi tay). */
+const TEN_TU_DONG = "Tự động";
+
+/** Bình luận ở API Admin = bình luận của tôi + người viết + người duyệt + kết quả lọc từ cấm. */
 export type BinhLuanAdmin = BinhLuanCuaToi & {
   user_email: string;
   user_full_name: string;
-  /** Họ tên Admin duyệt, trống thì email; chưa duyệt → null. */
+  /** Họ tên Admin duyệt, trống thì email; tự ẩn → "Tự động"; chưa ai đổi → null. */
   reviewed_by_name: string | null;
+  /** true = hệ thống tự ẩn, Admin chưa xem lại. Admin đổi trạng thái → false. */
+  auto_hidden: boolean;
+  /** Từ cấm đã khớp lúc gửi (giữ cả khi Admin đã bỏ ẩn); không có → null. */
+  blocked_word: string | null;
 };
 
 const COT_BINH_LUAN_ADMIN =
-  `${COT_BINH_LUAN}, nguoi_viet:profiles!comments_user_id_fkey(email, full_name), ` +
+  `${COT_BINH_LUAN}, auto_hidden, blocked_word, nguoi_viet:profiles!comments_user_id_fkey(email, full_name), ` +
   "nguoi_duyet:profiles!comments_reviewed_by_fkey(email, full_name)";
 
-type DongBinhLuanAdmin = DongBinhLuan & { nguoi_viet: NguoiDung; nguoi_duyet: NguoiDung };
+type DongBinhLuanAdmin = DongBinhLuan & {
+  nguoi_viet: NguoiDung;
+  nguoi_duyet: NguoiDung;
+  auto_hidden: boolean;
+  blocked_word: string | null;
+};
 
 function doiDongAdmin(dong: DongBinhLuanAdmin): BinhLuanAdmin {
   return {
     ...doiDong(dong),
     user_email: dong.nguoi_viet?.email ?? "",
     user_full_name: dong.nguoi_viet?.full_name ?? "",
-    reviewed_by_name: dong.nguoi_duyet?.full_name?.trim() || dong.nguoi_duyet?.email || null,
+    reviewed_by_name:
+      dong.nguoi_duyet?.full_name?.trim() || dong.nguoi_duyet?.email || (dong.auto_hidden ? TEN_TU_DONG : null),
+    auto_hidden: dong.auto_hidden,
+    blocked_word: dong.blocked_word,
   };
 }
 
 export type BoLocBinhLuan = {
   /** null = mọi trạng thái. */
   trangThai: TrangThaiBinhLuan | null;
+  /** true = chỉ bình luận bị tự ẩn, false = trừ chúng ra, null = không lọc. */
+  tuAn: boolean | null;
   /** null = mọi bài. */
   maBai: number | null;
   /** Từ khóa đã chuẩn hóa (chuanHoaTuKhoa), tìm trong content; null = không tìm. */
@@ -61,6 +78,7 @@ export async function layBangBinhLuan(
 
   let truyVan = supabase.from("comments").select(COT_BINH_LUAN_ADMIN, { count: "exact" });
   if (boLoc.trangThai) truyVan = truyVan.eq("status", boLoc.trangThai);
+  if (boLoc.tuAn !== null) truyVan = truyVan.eq("auto_hidden", boLoc.tuAn);
   if (boLoc.maBai) truyVan = truyVan.eq("article_id", boLoc.maBai);
   if (boLocTimKiem) truyVan = truyVan.or(boLocTimKiem);
   const { data, error, count } = await truyVan
@@ -73,6 +91,7 @@ export async function layBangBinhLuan(
     // Trang vượt quá số trang → data: [] với total đúng: đếm lại với CÙNG bộ lọc như trên.
     let truyVanDem = supabase.from("comments").select("id", { count: "exact", head: true });
     if (boLoc.trangThai) truyVanDem = truyVanDem.eq("status", boLoc.trangThai);
+    if (boLoc.tuAn !== null) truyVanDem = truyVanDem.eq("auto_hidden", boLoc.tuAn);
     if (boLoc.maBai) truyVanDem = truyVanDem.eq("article_id", boLoc.maBai);
     if (boLocTimKiem) truyVanDem = truyVanDem.or(boLocTimKiem);
     const dem = await truyVanDem;
@@ -97,7 +116,8 @@ export async function layTrangThaiBinhLuan(
 }
 
 /**
- * Đổi trạng thái, ghi người duyệt; trigger check_comment tự ghi reviewed_at và chặn sai luồng (BR30).
+ * Đổi trạng thái, ghi người duyệt; trigger check_comment tự ghi reviewed_at, đặt auto_hidden = false
+ * và chặn sai luồng (BR30).
  * Chỉ sửa khi trạng thái vẫn là trangThaiCu: 2 Admin bấm cùng lúc thì người sau không ghi đè tên người duyệt.
  * Không còn khớp (vừa bị đổi hoặc bị xóa) → null.
  */

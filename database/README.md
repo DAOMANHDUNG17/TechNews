@@ -27,6 +27,11 @@ Thiết kế chi tiết: `docs/design.md`. Quy tắc nghiệp vụ: `docs/spec.m
 ## Giá vàng tự cập nhật – chạy thêm, không sửa giá đang có
 11. Chạy `07_gia_vang_tu_dong.sql` → bảng cuối: `so_loai_tu_dong` 4 · `so_loai_nhap_tay` 1 (với dữ liệu mẫu). Thêm cột `gold_prices.source_code` và 2 loại vàng DOJI, PNJ. Chạy lại không lỗi, không nhân đôi.
 
+## Tự lọc bình luận bằng từ cấm – chạy thêm, không xóa bình luận nào
+12. Chạy `08_loc_tu_cam.sql` → bảng cuối: `so_tu_cam` 17 (lần đầu) · `cho_duyet` 0. Thêm bảng `banned_words`, 2 cột `comments.auto_hidden`, `comments.blocked_word`, hàm `chuan_hoa_binh_luan`, `tim_tu_cam`.
+    Bình luận mới không còn chờ duyệt: sạch → `approved`, có từ cấm → `hidden`. Bình luận cũ đang `pending` được lọc 1 lần khi chạy file này.
+13. Chạy lại 08 không lỗi (từ mẫu đã xóa sẽ được thêm lại). Nếu chạy lại **04** thì phải chạy lại **08** ngay sau đó, vì 04 đưa trigger bình luận về bản chờ duyệt.
+
 `00_reset.sql` **xóa sạch** dữ liệu TechNews — chỉ chạy khi cả nhóm đồng ý.
 
 ## Lấy key cho Backend
@@ -45,4 +50,6 @@ psql -d tn -f test-local/kiem_thu_gd2.sql       # mong đợi: so_pass = tong = 
 psql -d tn -f 06_nhieu_danh_muc.sql
 psql -d tn -f test-local/kiem_thu_nhieu_danh_muc.sql   # mong đợi: so_pass = tong = 23
 psql -d tn -f 07_gia_vang_tu_dong.sql           # mong đợi: 4 tự động, 1 nhập tay
+psql -d tn -f 08_loc_tu_cam.sql                 # mong đợi: 17 từ cấm, 0 chờ duyệt
+psql -d tn -f test-local/kiem_thu_loc_tu_cam.sql       # mong đợi: so_pass = tong = 30
 ```

@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module C — Khánh (tài khoản, phản hồi, quản lý tài khoản, giá vàng, bình luận).
+// Mô tả OpenAPI (Swagger) cho API của Module C — Khánh (tài khoản, phản hồi, quản lý tài khoản, giá vàng, bình luận, từ cấm).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_C], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -188,7 +188,7 @@ const maSo64 = { type: "integer", format: "int64", minimum: 1 };
 const trangThaiBinhLuan = {
   type: "string",
   enum: ["pending", "approved", "hidden"],
-  description: "pending Chờ duyệt, approved Đã duyệt, hidden Đã ẩn (BR30).",
+  description: "approved Đang hiện, hidden Đã ẩn (BR30). pending Chờ duyệt: chỉ còn ở dữ liệu cũ, bình luận mới không có.",
 };
 const noiDungBinhLuan = { type: "string", minLength: 1, maxLength: 500 };
 
@@ -224,19 +224,29 @@ const BinhLuanCuaToi = {
   properties: {
     ...BinhLuanVuaGui.properties,
     article_title: { type: "string" },
-    reviewed_at: { type: "string", format: "date-time", nullable: true, description: "Lúc Admin đổi trạng thái; null nếu chưa duyệt." },
+    reviewed_at: { type: "string", format: "date-time", nullable: true, description: "Lúc hệ thống lọc hoặc Admin đổi trạng thái gần nhất." },
   },
 };
 
-/** GĐ2-BL: bình luận ở API Admin = thêm người viết và người duyệt. */
+/** GĐ2-BL, GĐ2-LOC: bình luận ở API Admin = thêm người viết, người duyệt và kết quả lọc từ cấm. */
 const BinhLuanAdmin = {
   type: "object",
-  required: [...BinhLuanCuaToi.required, "user_email", "user_full_name", "reviewed_by_name"],
+  required: [...BinhLuanCuaToi.required, "user_email", "user_full_name", "reviewed_by_name", "auto_hidden", "blocked_word"],
   properties: {
     ...BinhLuanCuaToi.properties,
     user_email: { type: "string" },
     user_full_name: { type: "string", description: "Có thể là chuỗi rỗng." },
-    reviewed_by_name: { type: "string", nullable: true, description: "Họ tên Admin duyệt; trống thì email; chưa duyệt thì null." },
+    reviewed_by_name: {
+      type: "string",
+      nullable: true,
+      description: "Họ tên Admin đổi trạng thái; trống thì email; hệ thống tự ẩn thì \"Tự động\"; chưa ai đổi thì null.",
+    },
+    auto_hidden: { type: "boolean", description: "true = hệ thống tự ẩn vì có từ cấm, Admin chưa đổi tay." },
+    blocked_word: {
+      type: "string",
+      nullable: true,
+      description: "Từ cấm đã khớp lúc gửi (giữ cả khi Admin đã bỏ ẩn). Chỉ API Admin có trường này.",
+    },
   },
 };
 
@@ -254,7 +264,32 @@ const viDuBinhLuanAdmin = {
   user_email: "sv1@technews.test",
   user_full_name: "Sinh viên Một",
   reviewed_by_name: "Quản trị viên",
+  auto_hidden: false,
+  blocked_word: null,
 };
+const viDuBinhLuanTuAn = {
+  ...viDuBinhLuanAdmin,
+  id: 13,
+  content: "Trang này lừa đảo",
+  status: "hidden",
+  reviewed_at: "2026-12-19T02:15:30Z",
+  reviewed_by_name: "Tự động",
+  auto_hidden: true,
+  blocked_word: "lừa đảo",
+};
+
+/** GĐ2-LOC: 1 từ cấm. */
+const TuCam = {
+  type: "object",
+  required: ["id", "word", "created_by_name", "created_at"],
+  properties: {
+    id: maSo64,
+    word: { type: "string", minLength: 1, maxLength: 50 },
+    created_by_name: { type: "string", nullable: true, description: "Họ tên Admin thêm; trống thì email; từ mẫu có sẵn thì null." },
+    created_at: { type: "string", format: "date-time" },
+  },
+};
+const viDuTuCam = { id: 18, word: "hàng giả", created_by_name: "Quản trị viên", created_at: "2026-12-21T02:00:00Z" };
 
 /** GĐ2-BL: ?status= của danh sách bình luận. */
 const thamSoTrangThaiBinhLuan = {
@@ -1202,9 +1237,9 @@ export const duongDanModuleC: MoTaDuongDan = {
     get: {
       tags: [TAG_MODULE_C],
       operationId: "layBinhLuanCuaBai",
-      summary: "Bình luận đã duyệt của 1 bài",
+      summary: "Bình luận đang hiện của 1 bài",
       description:
-        "Không cần đăng nhập. Chỉ bình luận Đã duyệt (BR30), mới nhất trước. Không bao giờ có email người viết (BR33). " +
+        "Không cần đăng nhập. Chỉ bình luận `approved` (BR30), mới nhất trước. Không bao giờ có email người viết (BR33). " +
         "`meta.total` = số bình luận đã duyệt, App dùng làm số trên nút Bình luận.",
       security: [],
       parameters: [
@@ -1266,7 +1301,8 @@ export const duongDanModuleC: MoTaDuongDan = {
       summary: "Gửi bình luận",
       description:
         "Cần đăng nhập. Người viết lấy từ token (BR34). Nội dung cắt khoảng trắng 2 đầu, 1–500 ký tự; chỉ bình luận bài đang công khai (BR29). " +
-        "Bình luận mới luôn Chờ duyệt (BR30), gửi kèm `status` cũng bị bỏ qua. Gửi rồi không sửa, không xóa được (BR31).",
+        "Hệ thống so với danh sách từ cấm rồi tự đặt `status` (BR30): không có từ cấm → `approved`, hiện ngay; có → `hidden`. " +
+        "Không trả từ đã khớp. Gửi kèm `status` cũng bị bỏ qua. Gửi rồi không sửa, không xóa được (BR31).",
       security: [{ bearerAuth: [] }],
       requestBody: {
         required: true,
@@ -1283,14 +1319,14 @@ export const duongDanModuleC: MoTaDuongDan = {
       },
       responses: {
         "201": {
-          description: "Đã gửi, đang chờ duyệt",
+          description: "Đã gửi. `status` = approved (hiện ngay) hoặc hidden (có từ cấm, bị tự ẩn)",
           content: {
             "application/json": {
               schema: taoDuLieu(BinhLuanVuaGui),
               example: {
                 data: {
                   id: 12, article_id: 1, content: "Bài viết dễ hiểu, cảm ơn nhóm!",
-                  status: "pending", created_at: "2026-12-19T02:15:30Z",
+                  status: "approved", created_at: "2026-12-19T02:15:30Z",
                 },
               },
             },
@@ -1337,11 +1373,18 @@ export const duongDanModuleC: MoTaDuongDan = {
       operationId: "layDanhSachBinhLuanAdmin",
       summary: "Admin: bình luận của mọi người dùng",
       description:
-        "Chỉ Admin (BR17). Mới nhất trước, kèm người viết và người duyệt. Lọc `status`, `article_id`, `q` kết hợp được. " +
+        "Chỉ Admin (BR17). Mới nhất trước, kèm người viết và người duyệt. Lọc `status`, `auto_hidden`, `article_id`, `q` kết hợp được. " +
         "`page` quá số trang → `data: []`, `total` vẫn đúng theo bộ lọc.",
       security: [{ bearerAuth: [] }],
       parameters: [
         thamSoTrangThaiBinhLuan,
+        {
+          name: "auto_hidden",
+          in: "query",
+          required: false,
+          description: "true = chỉ bình luận bị hệ thống tự ẩn mà Admin chưa đổi tay (số trên chuông = `meta.total`). Bỏ trống = không lọc.",
+          schema: { type: "boolean" },
+        },
         { name: "article_id", in: "query", required: false, description: "Chỉ bình luận của bài này.", schema: maSo64 },
         {
           name: "q",
@@ -1359,11 +1402,11 @@ export const duongDanModuleC: MoTaDuongDan = {
           content: {
             "application/json": {
               schema: taoDanhSach(BinhLuanAdmin),
-              example: { data: [viDuBinhLuanAdmin], meta: { page: 1, limit: 20, total: 1 } },
+              example: { data: [viDuBinhLuanTuAn, viDuBinhLuanAdmin], meta: { page: 1, limit: 20, total: 2 } },
             },
           },
         },
-        "400": moTaLoi("status / article_id / q / page / limit sai", "VALIDATION_ERROR", "Trạng thái chỉ nhận pending, approved hoặc hidden"),
+        "400": moTaLoi("status / auto_hidden / article_id / q / page / limit sai", "VALIDATION_ERROR", "Trạng thái chỉ nhận pending, approved hoặc hidden"),
         "401": loi(401),
         "403": loiAdmin403,
         "500": loi(500),
@@ -1375,9 +1418,9 @@ export const duongDanModuleC: MoTaDuongDan = {
     patch: {
       tags: [TAG_MODULE_C],
       operationId: "doiTrangThaiBinhLuanAdmin",
-      summary: "Admin: duyệt, ẩn hoặc hiện lại bình luận",
+      summary: "Admin: ẩn hoặc hiện lại bình luận",
       description:
-        "Chỉ Admin. Chờ duyệt → Đã duyệt hoặc Đã ẩn; Đã duyệt ⇄ Đã ẩn; không quay lại Chờ duyệt (BR30). " +
+        "Chỉ Admin. approved ⇄ hidden, dùng để bỏ ẩn khi lọc nhầm; không quay lại pending (BR30). Đổi xong `auto_hidden` = false. " +
         "Người duyệt lấy từ token, `reviewed_at` do database ghi. Không sửa được nội dung (BR31).",
       security: [{ bearerAuth: [] }],
       parameters: [
@@ -1423,6 +1466,84 @@ export const duongDanModuleC: MoTaDuongDan = {
         "403": loiAdmin403,
         "404": moTaLoi("Không có bình luận này", "NOT_FOUND", "Không tìm thấy bình luận"),
         "409": moTaLoi("Trùng trạng thái hiện tại", "INVALID_STATE", "Bình luận đã ở trạng thái Đã duyệt"),
+        "500": loi(500),
+      },
+    },
+  },
+
+  // GĐ2-LOC — backend/moduleC/tu-cam/api.ts → layDanhSachTuCam, themTuCamAdmin
+  "/api/admin/banned-words": {
+    get: {
+      tags: [TAG_MODULE_C],
+      operationId: "layDanhSachTuCam",
+      summary: "Admin: danh sách từ cấm",
+      description: "Chỉ Admin (BR17). Mọi từ, mới nhất trước, không phân trang.",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Danh sách từ cấm",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "array", items: TuCam }),
+              example: { data: [viDuTuCam] },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loiAdmin403,
+        "500": loi(500),
+      },
+    },
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "themTuCamAdmin",
+      summary: "Admin: thêm từ cấm",
+      description: [
+        "Chỉ Admin. Từ hoặc cụm từ 1–50 ký tự (cắt khoảng trắng 2 đầu). Trùng sau khi bỏ dấu, bỏ hoa thường → 409.",
+        "Bình luận bị so theo NGUYÊN TỪ, không phân biệt hoa thường và dấu: từ 1 âm tiết dễ trùng từ bình thường (\"chó\" trùng \"cho\"), nên thêm cả cụm từ.",
+        "Thêm từ KHÔNG lọc lại bình luận đã có, chỉ áp dụng cho bình luận gửi sau đó.",
+      ].join("\n\n"),
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: { type: "object", required: ["word"], properties: { word: TuCam.properties.word } },
+            example: { word: "hàng giả" },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã thêm",
+          content: { "application/json": { schema: taoDuLieu(TuCam), example: { data: viDuTuCam } } },
+        },
+        "400": moTaLoi("Trống, quá 50 ký tự hoặc không có chữ/số nào", "VALIDATION_ERROR", "Vui lòng nhập từ cấm"),
+        "401": loi(401),
+        "403": loiAdmin403,
+        "409": moTaLoi("Từ đã có (so sau chuẩn hóa)", "DUPLICATE", "Từ này đã có trong danh sách"),
+        "500": loi(500),
+      },
+    },
+  },
+
+  // GĐ2-LOC — backend/moduleC/tu-cam/api.ts → xoaTuCamAdmin
+  "/api/admin/banned-words/{id}": {
+    delete: {
+      tags: [TAG_MODULE_C],
+      operationId: "xoaTuCamAdmin",
+      summary: "Admin: xóa từ cấm",
+      description: "Chỉ Admin. Bình luận đã bị từ này ẩn vẫn giữ nguyên, muốn hiện lại thì đổi trạng thái từng bình luận.",
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        { name: "id", in: "path", required: true, description: "Mã từ cấm (số nguyên dương).", schema: maSo64, example: 18 },
+      ],
+      responses: {
+        "204": { description: "Đã xóa, không có body" },
+        "400": moTaLoi("Mã sai", "VALIDATION_ERROR", "Mã từ cấm không hợp lệ"),
+        "401": loi(401),
+        "403": loiAdmin403,
+        "404": moTaLoi("Không có từ này", "NOT_FOUND", "Không tìm thấy từ cấm"),
         "500": loi(500),
       },
     },

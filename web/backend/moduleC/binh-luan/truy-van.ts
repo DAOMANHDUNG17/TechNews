@@ -91,7 +91,8 @@ export async function layBinhLuanDaDuyet(
 }
 
 /**
- * Thêm bình luận với user_id của người gọi. Trigger check_comment tự đặt status = 'pending' (BR30);
+ * Thêm bình luận với user_id của người gọi. Trigger check_comment so từ cấm rồi tự đặt status = 'approved'
+ * hoặc 'hidden' (BR30, file 08_loc_tu_cam.sql) → đọc lại status sau khi thêm, không tự đoán;
  * gửi trùng nội dung trong 1 phút → P0001 có "BR32" — api.ts dựa vào lỗi này, không đọc trước rồi mới thêm.
  */
 export async function themBinhLuan(

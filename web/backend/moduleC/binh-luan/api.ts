@@ -14,8 +14,8 @@ import {
 import { baiCongKhaiTonTai } from "@/backend/moduleC/phan-hoi-cua-toi/truy-van";
 
 // API Bình luận (GĐ2-BL, R23) — cho App Android.
-//   GET  /api/articles/:id/comments?page&limit    bình luận đã duyệt của bài, ai cũng xem được (BR30, BR33)
-//   POST /api/me/comments                         { article_id, content } → 201, luôn chờ duyệt (BR29, BR30)
+//   GET  /api/articles/:id/comments?page&limit    bình luận approved của bài, ai cũng xem được (BR30, BR33)
+//   POST /api/me/comments                         { article_id, content } → 201, hiện ngay; có từ cấm thì tự ẩn (BR29, BR30)
 //   GET  /api/me/comments?status&page&limit       bình luận của chính mình, đủ mọi trạng thái
 // user_id luôn lấy từ token (BR34). Người viết không sửa, không xóa bình luận (BR31) → không có PATCH/DELETE.
 
@@ -75,7 +75,10 @@ export async function layBinhLuanCuaBai(
 
 // ---------------------------------------------------------------- /api/me/comments
 
-/** POST /api/me/comments → 201 { id, article_id, content, status: "pending", created_at }. */
+/**
+ * POST /api/me/comments → 201 { id, article_id, content, status, created_at }.
+ * status do database lọc từ cấm quyết định: "approved" hoặc "hidden". Không trả từ đã khớp cho người viết.
+ */
 export async function guiBinhLuan(request: Request): Promise<Response> {
   try {
     const kiemTra = await yeuCauDangNhap(request);

@@ -12,16 +12,21 @@ import { NHAN_TRANG_THAI_BINH_LUAN } from "@/frontend/moduleC/binh-luan/nhan";
 /** "all" = Tất cả: ghi lên URL nhưng không gửi cho API. */
 export const TAT_CA = "all";
 
+/** Giá trị của lựa chọn "Bị tự ẩn" trong ô Trạng thái; trên URL là ?auto_hidden=true, không phải status. */
+const TU_AN = "tu-an";
+
 /** Bộ lọc đang chọn — trùng tên tham số URL. q, article_id: null = không lọc. */
 export type GiaTriBoLocBinhLuan = {
   /** TrangThaiBinhLuan hoặc TAT_CA (URL sửa tay sai thì giữ nguyên để API báo lỗi). */
   status: string;
+  /** "true" = chỉ bình luận bị tự ẩn vì có từ cấm. */
+  auto_hidden: string | null;
   q: string | null;
   article_id: string | null;
 };
 
-/** Mở trang không có tham số → Chờ duyệt (việc Admin cần làm trước). */
-export const BO_LOC_MAC_DINH: GiaTriBoLocBinhLuan = { status: "pending", q: null, article_id: null };
+/** Mở trang không có tham số → Tất cả (bình luận mới không còn phải chờ duyệt). */
+export const BO_LOC_MAC_DINH: GiaTriBoLocBinhLuan = { status: TAT_CA, auto_hidden: null, q: null, article_id: null };
 
 const LUA_CHON_TRANG_THAI = [
   { value: TAT_CA, label: "Tất cả trạng thái" },
@@ -29,6 +34,7 @@ const LUA_CHON_TRANG_THAI = [
     value: trangThai as string,
     label: NHAN_TRANG_THAI_BINH_LUAN[trangThai].nhan,
   })),
+  { value: TU_AN, label: "Bị tự ẩn" },
 ];
 
 type Props = {
@@ -62,9 +68,16 @@ export default function BoLocBinhLuan({ giaTri, tenBai, onDoi }: Props) {
       />
       <Select<string>
         aria-label="Trạng thái"
-        options={LUA_CHON_TRANG_THAI}
-        value={giaTri.status}
-        onChange={(status) => onDoi({ ...giaTri, status })}
+        // Không còn bình luận chờ duyệt → bỏ lựa chọn này, trừ khi URL đang lọc theo nó
+        options={LUA_CHON_TRANG_THAI.filter(({ value }) => value !== "pending" || giaTri.status === "pending")}
+        value={giaTri.auto_hidden ? TU_AN : giaTri.status}
+        onChange={(chon) =>
+          onDoi(
+            chon === TU_AN
+              ? { ...giaTri, status: TAT_CA, auto_hidden: "true" }
+              : { ...giaTri, status: chon, auto_hidden: null },
+          )
+        }
         style={{ width: 180 }}
       />
       <Button
