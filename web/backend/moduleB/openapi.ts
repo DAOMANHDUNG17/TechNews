@@ -28,7 +28,13 @@ const BaiVietGuiLen = {
   type: "object",
   properties: {
     title: { type: "string", minLength: 1, maxLength: 200, example: "TEST-Bài mới" },
-    category_id: { type: "integer", format: "int64", minimum: 1, example: 1 },
+    category_id: { type: "integer", format: "int64", minimum: 1, example: 1, description: "Danh mục chính." },
+    extra_category_ids: {
+      type: "array",
+      items: { type: "integer", format: "int64", minimum: 1 },
+      description: "Danh mục phụ. Gửi = thay toàn bộ; [] = bỏ hết; không gửi = giữ nguyên.",
+      example: [2, 3],
+    },
     image_url: { ...linkHttps, example: "https://example.com/anh.jpg" },
     summary: { type: "string", nullable: true, maxLength: 500 },
     content: { type: "string", nullable: true },
@@ -120,6 +126,7 @@ export const duongDanModuleB: MoTaDuongDan = {
                   category_id: 1,
                   category_code: "ai",
                   category_name: "Trí tuệ nhân tạo",
+                  categories: [{ id: 1, code: "ai", name: "Trí tuệ nhân tạo" }, { id: 2, code: "security", name: "Bảo mật" }],
                   published_at: "2026-12-03T07:45:00Z",
                   content: "Mô hình ngôn ngữ lớn (LLM) là ...",
                   student_note: "Đọc kèm bài về mạng nơ-ron.",
@@ -178,7 +185,54 @@ export const duongDanModuleB: MoTaDuongDan = {
         ),
         "401": loi(401),
         "403": loi(403),
-        "404": moTaLoi("category_id không tồn tại", "NOT_FOUND", "Không tìm thấy danh mục"),
+        "404": moTaLoi("category_id hoặc extra_category_ids có danh mục không tồn tại", "NOT_FOUND", "Không tìm thấy danh mục"),
+        "500": loi(500),
+      },
+    },
+  },
+
+  // Q6 — backend/moduleB/anh-bai/api.ts → taiAnhBaiAdmin
+  "/api/admin/article-images": {
+    post: {
+      tags: [TAG_MODULE_B],
+      operationId: "taiAnhBaiAdmin",
+      summary: "Tải ảnh bài viết lên (Admin)",
+      description:
+        "Chỉ Admin. Nhận 1 ảnh JPG, PNG hoặc WebP (nhận dạng theo nội dung file), tối đa 4 MB; lưu vào Supabase Storage " +
+        "với tên ngẫu nhiên và trả link công khai. Chưa gắn vào bài nào: gửi link này trong `image_url` khi thêm/sửa bài.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "multipart/form-data": {
+            schema: {
+              type: "object",
+              required: ["file"],
+              properties: { file: { type: "string", format: "binary" } },
+            },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã lưu ảnh",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({
+                type: "object",
+                required: ["url"],
+                properties: { url: { type: "string", format: "uri", pattern: "^https://" } },
+              }),
+            },
+          },
+        },
+        "400": moTaLoi(
+          "Không phải multipart, thiếu file, quá 4 MB hoặc không phải ảnh được hỗ trợ",
+          "VALIDATION_ERROR",
+          "File không phải ảnh JPG, PNG hoặc WebP",
+        ),
+        "401": loi(401),
+        "403": loi(403),
         "500": loi(500),
       },
     },

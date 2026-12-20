@@ -14,6 +14,7 @@ Mọi file có dòng `import "server-only";`. Được import: `@/backend/shared
 | | `doiLoiDatabase(loi)` | Đổi lỗi Supabase sang mã API: 23505→409 DUPLICATE, 23503→409 INVALID_STATE, 23514/22P02→400, P0001→409 (giữ câu tiếng Việt của trigger), PGRST116→404, khác→500 | `if (error) return doiLoiDatabase(error);` |
 | | `xuLyLoiKhongLuongTruoc(loi)` | Lỗi bất ngờ → 500 `INTERNAL_ERROR`, chi tiết chỉ in ra terminal | `catch (loi) { return xuLyLoiKhongLuongTruoc(loi); }` |
 | `phan-trang.ts` | `docPhanTrang(searchParams)` | Đọc `?page&limit` (page ≥ 1 mặc định 1; limit 1–50 mặc định 20) → `{ page, limit, tu, den }`, sai → `{ loi }` (400) | xem khuôn mẫu bên dưới |
+| `danh-muc-phu.ts` | `COT_DANH_MUC_BAI`, `tachDanhMucBai(dong)` | Đọc danh mục chính + phụ của bài ở API Admin (Module A, B) | `.select("id, category_id, " + COT_DANH_MUC_BAI)` |
 | `health.ts` | `GET` | `GET /api/health` → `{ data: { ok: true, database: true } }` | `Goi-Api GET "/api/health"` |
 
 Kiểu dữ liệu trả về (`ArticleCard`, `Category`, `MaLoi`…) nằm ở `@/shared/kieu-du-lieu`.

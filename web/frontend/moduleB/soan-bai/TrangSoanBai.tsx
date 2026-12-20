@@ -2,7 +2,7 @@
 
 // Trang soạn bài mới (/admin/bai-viet/moi) và sửa bài (/admin/bai-viet/[id]) — B04, B05, W16.
 //   Không có id → "Viết bài mới": Lưu nháp = POST /api/admin/articles → chuyển sang /admin/bai-viet/<id mới>.
-//   Có id       → "Sửa bài viết": GET /api/admin/articles/<id> đổ vào form; Lưu = PATCH gửi đủ 8 ô.
+//   Có id       → "Sửa bài viết": GET /api/admin/articles/<id> đổ vào form; Lưu = PATCH gửi đủ 9 ô.
 // Đổi trạng thái (Xuất bản / Ẩn / Hiện lại / Đưa về nháp): NutTrangThai.tsx (W17-FE), chỉ hiện ở trang Sửa.
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -47,6 +47,7 @@ function layVuaLuuNhap(id: number): boolean {
 type BaiGuiLen = {
   title: string;
   category_id: number | null;
+  extra_category_ids: number[];
   image_url: string | null;
   summary: string | null;
   content: string | null;
@@ -65,6 +66,8 @@ function taoBody(giaTri: Partial<DuLieuFormBai>): BaiGuiLen {
   return {
     title: chuHoacNull(giaTri.title) ?? "",
     category_id: giaTri.category_id ?? null,
+    // Sắp theo mã: chọn lại cùng các danh mục theo thứ tự khác thì không tính là đã đổi
+    extra_category_ids: [...(giaTri.extra_category_ids ?? [])].sort((a, b) => a - b),
     image_url: chuHoacNull(giaTri.image_url),
     summary: chuHoacNull(giaTri.summary),
     content: chuHoacNull(giaTri.content),
@@ -79,6 +82,7 @@ function baiVeForm(bai: AdminArticle): DuLieuFormBai {
   return {
     title: bai.title,
     category_id: bai.category_id,
+    extra_category_ids: bai.extra_categories.map((d) => d.id),
     image_url: bai.image_url ?? "",
     summary: bai.summary ?? "",
     content: bai.content ?? "",

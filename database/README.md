@@ -18,6 +18,12 @@ Thiết kế chi tiết: `docs/design.md`. Quy tắc nghiệp vụ: `docs/spec.m
    Giá vàng trong file seed là **số mẫu**, Admin sửa lại trên Web khi demo.
 8. Chạy lại 04/05 không lỗi, không nhân đôi.
 
+## 1 bài nhiều danh mục – chạy thêm, không xóa và không sửa dữ liệu cũ
+9. Chạy `06_nhieu_danh_muc.sql` → bảng cuối: `so_bai` = `so_bai_co_danh_muc_chinh`.
+   Thêm bảng `article_categories`, hàm `set_extra_categories`, 2 cột `categories`, `category_codes` ở cuối view `public_articles`.
+   `articles.category_id` giữ nguyên, là danh mục **chính**; dòng còn lại trong `article_categories` là danh mục **phụ**.
+10. Chạy lại 06 không lỗi. Sau 06 **không chạy lại 01** (báo `cannot drop columns from view`, không mất dữ liệu).
+
 `00_reset.sql` **xóa sạch** dữ liệu TechNews — chỉ chạy khi cả nhóm đồng ý.
 
 ## Lấy key cho Backend
@@ -33,4 +39,6 @@ psql -d tn -f 01_schema.sql -f 02_rls.sql -f 03_seed.sql
 psql -d tn -f test-local/kiem_thu.sql           # mong đợi: so_pass = tong = 36
 psql -d tn -f 04_giai_doan_2.sql -f 05_seed_giai_doan_2.sql
 psql -d tn -f test-local/kiem_thu_gd2.sql       # mong đợi: so_pass = tong = 44
+psql -d tn -f 06_nhieu_danh_muc.sql
+psql -d tn -f test-local/kiem_thu_nhieu_danh_muc.sql   # mong đợi: so_pass = tong = 23
 ```

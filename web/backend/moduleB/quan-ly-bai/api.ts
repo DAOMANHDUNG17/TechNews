@@ -4,7 +4,7 @@ import { doiLoiDatabase, traVeDuLieu, traVeLoi, xuLyLoiKhongLuongTruoc } from "@
 import { docMaSo } from "@/backend/shared/doc-ma-so";
 import { yeuCauAdmin } from "@/backend/shared/xac-thuc";
 import { kiemTraDuLieuBai, layTruongConThieu, type DuLieuBai } from "@/backend/moduleB/quan-ly-bai/kiem-tra";
-import { danhMucTonTai, layBaiAdminTheoId, suaBai, themBai } from "@/backend/moduleB/quan-ly-bai/truy-van";
+import { cacDanhMucTonTai, layBaiAdminTheoId, suaBai, themBai } from "@/backend/moduleB/quan-ly-bai/truy-van";
 
 // API quản lý bài (B08) — chỉ Admin. Mọi hàm gọi yeuCauAdmin ĐẦU TIÊN (401 / 403), trước khi đọc body/tham số.
 //   POST  /api/admin/articles        thêm bài (luôn draft — BR01)
@@ -39,9 +39,10 @@ function doiLoiGhi(loi: PostgrestError): Response {
   return doiLoiDatabase(loi);
 }
 
-/** Danh mục không tồn tại → Response 404; tồn tại → null. */
-async function kiemTraDanhMuc(id: number): Promise<Response | null> {
-  const ketQua = await danhMucTonTai(id);
+/** Có danh mục (chính hoặc phụ) không tồn tại → Response 404; đủ cả → null. */
+async function kiemTraDanhMuc(cacId: number[]): Promise<Response | null> {
+  if (cacId.length === 0) return null;
+  const ketQua = await cacDanhMucTonTai(cacId);
   if (ketQua.loi) return doiLoiDatabase(ketQua.loi);
   return ketQua.tonTai ? null : traVeLoi(404, "NOT_FOUND", LOI_KHONG_THAY_DANH_MUC);
 }
@@ -49,7 +50,7 @@ async function kiemTraDanhMuc(id: number): Promise<Response | null> {
 // ---------------------------------------------------------------- /api/admin/articles
 
 /**
- * POST /api/admin/articles — body { title, category_id, image_url?, summary?, content?, student_note?,
+ * POST /api/admin/articles — body { title, category_id, extra_category_ids?, image_url?, summary?, content?, student_note?,
  * source_name?, source_url? } → 201 AdminArticle (status draft, published_at null).
  */
 export async function themBaiAdmin(request: Request): Promise<Response> {
@@ -65,7 +66,7 @@ export async function themBaiAdmin(request: Request): Promise<Response> {
     // Chế độ "them" không lỗi ⇒ đã có title và category_id
     const baiMoi = hopLe.duLieu as DuLieuBai & { title: string; category_id: number };
 
-    const loiDanhMuc = await kiemTraDanhMuc(baiMoi.category_id);
+    const loiDanhMuc = await kiemTraDanhMuc([baiMoi.category_id, ...(baiMoi.extra_category_ids ?? [])]);
     if (loiDanhMuc) return loiDanhMuc;
 
     const ketQua = await themBai(baiMoi, kiemTra.nguoiDung.id);
@@ -122,10 +123,12 @@ export async function suaBaiAdmin(request: Request, { params }: ThamSoDuongDan):
     if (hienTai.loi) return doiLoiDatabase(hienTai.loi);
     if (!hienTai.bai) return traVeLoi(404, "NOT_FOUND", LOI_KHONG_THAY_BAI);
 
-    if (thayDoi.category_id !== undefined && thayDoi.category_id !== hienTai.bai.category_id) {
-      const loiDanhMuc = await kiemTraDanhMuc(thayDoi.category_id);
-      if (loiDanhMuc) return loiDanhMuc;
-    }
+    const doiDanhMucChinh = thayDoi.category_id !== undefined && thayDoi.category_id !== hienTai.bai.category_id;
+    const loiDanhMuc = await kiemTraDanhMuc([
+      ...(doiDanhMucChinh ? [thayDoi.category_id as number] : []),
+      ...(thayDoi.extra_category_ids ?? []),
+    ]);
+    if (loiDanhMuc) return loiDanhMuc;
 
     if (hienTai.bai.status !== "draft") {
       const conThieu = layTruongConThieu({ ...hienTai.bai, ...thayDoi });

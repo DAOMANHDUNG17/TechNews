@@ -4,16 +4,18 @@
 // Kiểm tra phía Web giống API W15 (backend/moduleB/quan-ly-bai/kiem-tra.ts) để lỗi hiện ngay dưới ô;
 // API vẫn kiểm tra lại. Khi nháp chỉ bắt buộc Tiêu đề + Danh mục; 4 ô "cần có để xuất bản" do W17 kiểm tra.
 
-import type { ReactNode } from "react";
-import { Card, Col, Flex, Form, Image, Input, Row, Select, Typography, theme, type FormInstance } from "antd";
+import { useRef, type ReactNode } from "react";
+import { Card, Col, Flex, Form, Input, Row, Select, Typography, type FormInstance } from "antd";
 import type { Category } from "@/shared/kieu-du-lieu";
-import { MAU } from "@/frontend/shared/giao-dien";
 import { DauMuc } from "@/frontend/shared/TieuDeTrang";
+import OTaiAnh from "@/frontend/moduleB/soan-bai/OTaiAnh";
 
-/** Giá trị trong form: ô chữ luôn là chuỗi (có thể rỗng), danh mục là số hoặc chưa chọn. */
+/** Giá trị trong form: ô chữ luôn là chuỗi (có thể rỗng), danh mục chính là số hoặc chưa chọn. */
 export type DuLieuFormBai = {
   title: string;
   category_id: number | undefined;
+  /** Danh mục phụ, không gồm danh mục chính. */
+  extra_category_ids: number[];
   image_url: string;
   summary: string;
   content: string;
@@ -25,6 +27,7 @@ export type DuLieuFormBai = {
 export const FORM_TRONG: DuLieuFormBai = {
   title: "",
   category_id: undefined,
+  extra_category_ids: [],
   image_url: "",
   summary: "",
   content: "",
@@ -72,14 +75,6 @@ function boDau(chuoi: string): string {
   return chuoi.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 }
 
-/** Ảnh xám thay thế khi link ảnh hỏng. */
-const ANH_LOI =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="135"><rect width="100%" height="100%" fill="' + MAU.nenTrang + '"/>' +
-      '<text x="50%" y="50%" fill="' + MAU.chuXamDam + '" font-family="sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle">Không tải được ảnh</text></svg>',
-  );
-
 /** Nhãn ô cần có để xuất bản (BR03): thêm chữ nhỏ màu xám. */
 function nhanXuatBan(ten: string) {
   return (
@@ -111,7 +106,7 @@ type Props = {
 /**
  * Bố cục 2 cột (màn ≥ lg chia 16/8, màn nhỏ xếp dọc), vẫn là 1 Form duy nhất:
  *   trái  = Card "Nội dung bài" (Tiêu đề, Mô tả ngắn, Nội dung giới thiệu, Dành cho sinh viên CNTT)
- *   phải  = khoiThongTin + Card "Phân loại & ảnh" (Danh mục, Link ảnh) + Card "Nguồn".
+ *   phải  = khoiThongTin + Card "Phân loại & ảnh" (Danh mục chính, Danh mục phụ, Ảnh bài viết) + Card "Nguồn".
  */
 export default function FormBaiViet({
   form,
@@ -123,8 +118,24 @@ export default function FormBaiViet({
   onDoi,
   khoiThongTin,
 }: Props) {
-  const { token } = theme.useToken();
-  const linkAnh = (Form.useWatch("image_url", form) ?? "").trim();
+  const dangTaiAnh = useRef(false);
+  const maDanhMucChinh = Form.useWatch("category_id", form);
+
+  const oChonDanhMuc = {
+    loading: dangTaiDanhMuc,
+    showSearch: {
+      filterOption: (chuGo: string, luaChon?: { label: string }) => boDau(luaChon?.label ?? "").includes(boDau(chuGo)),
+    },
+  };
+  const luaChonDanhMuc = danhMuc.map((d) => ({
+    value: d.id,
+    label: d.is_visible === false ? `${d.name} (ẩn)` : d.name,
+  }));
+
+  async function kiemTraAnh(quyTac: unknown, giaTri: string | undefined) {
+    if (dangTaiAnh.current) throw new Error("Ảnh đang tải lên, vui lòng đợi xong rồi lưu");
+    await kiemTraLink("Link ảnh")(quyTac, giaTri);
+  }
 
   return (
     <Form<DuLieuFormBai>
@@ -178,40 +189,46 @@ export default function FormBaiViet({
 
             <Card variant="borderless" title="Phân loại & ảnh">
               <Form.Item
-                label="Danh mục"
+                label="Danh mục chính"
                 name="category_id"
                 rules={[{ required: true, message: "Vui lòng chọn danh mục" }]}
               >
                 <Select
+                  {...oChonDanhMuc}
                   placeholder="Chọn danh mục"
-                  loading={dangTaiDanhMuc}
-                  options={danhMuc.map((d) => ({
-                    value: d.id,
-                    label: d.is_visible === false ? `${d.name} (ẩn)` : d.name,
-                  }))}
-                  showSearch={{
-                    filterOption: (chuGo, luaChon) => boDau(String(luaChon?.label ?? "")).includes(boDau(chuGo)),
-                  }}
+                  options={luaChonDanhMuc}
+                  // Danh mục phụ vừa được chọn làm chính → bỏ khỏi danh sách phụ
+                  onChange={(id: number) =>
+                    form.setFieldValue(
+                      "extra_category_ids",
+                      (form.getFieldValue("extra_category_ids") as number[]).filter((phu) => phu !== id),
+                    )
+                  }
                 />
               </Form.Item>
 
               <Form.Item
-                label="Link ảnh"
-                name="image_url"
-                rules={[{ validator: kiemTraLink("Link ảnh") }]}
-                style={{ marginBottom: linkAnh ? 12 : 0 }}
+                label="Danh mục phụ"
+                name="extra_category_ids"
+                extra="Không bắt buộc, chọn được nhiều. Bài sẽ hiện ở mọi danh mục đã chọn."
               >
-                <Input placeholder="https://..." allowClear />
-              </Form.Item>
-              {linkAnh && (
-                <Image
-                  src={linkAnh}
-                  width="100%"
-                  alt="Ảnh xem thử"
-                  fallback={ANH_LOI}
-                  style={{ borderRadius: token.borderRadiusLG, objectFit: "cover", maxHeight: 220 }}
+                <Select<number[], { value: number; label: string }>
+                  {...oChonDanhMuc}
+                  mode="multiple"
+                  allowClear
+                  placeholder="Chọn thêm danh mục liên quan"
+                  options={luaChonDanhMuc.filter((d) => d.value !== maDanhMucChinh)}
                 />
-              )}
+              </Form.Item>
+
+              <Form.Item
+                label="Ảnh bài viết"
+                name="image_url"
+                rules={[{ validator: kiemTraAnh }]}
+                style={{ marginBottom: 0 }}
+              >
+                <OTaiAnh onDangTai={(dangTai) => (dangTaiAnh.current = dangTai)} />
+              </Form.Item>
             </Card>
 
             <Card variant="borderless" title="Nguồn">

@@ -29,7 +29,11 @@ type Props = {
 export default function XemTruocBai({ baiXem, danhMuc, onDong }: Props) {
   const { token } = theme.useToken();
   const anh = chu(baiXem?.image_url);
-  const tenDanhMuc = danhMuc.find((d) => d.id === baiXem?.category_id)?.name ?? null;
+  // Danh mục chính đứng đầu; như App: danh mục phụ đang ẩn thì không hiện
+  const cacDanhMuc = [
+    ...danhMuc.filter((d) => d.id === baiXem?.category_id),
+    ...danhMuc.filter((d) => d.is_visible !== false && baiXem?.extra_category_ids.includes(d.id)),
+  ];
   const tieuDe = chu(baiXem?.title);
   const moTa = chu(baiXem?.summary);
   const noiDung = chu(baiXem?.content);
@@ -61,15 +65,18 @@ export default function XemTruocBai({ baiXem, danhMuc, onDong }: Props) {
             style={{ borderRadius: token.borderRadiusLG, objectFit: "cover", maxHeight: 300 }}
           />
         )}
-        <div>
-          {tenDanhMuc ? (
-            <Tag variant="filled" style={{ background: token.colorPrimaryBg, color: token.colorPrimary, fontWeight: 500 }}>
-              {tenDanhMuc}
+        <Flex wrap gap={8}>
+          {cacDanhMuc.length === 0 && CHUA_NHAP}
+          {cacDanhMuc.map((d) => (
+            <Tag
+              key={d.id}
+              variant="filled"
+              style={{ margin: 0, background: token.colorPrimaryBg, color: token.colorPrimary, fontWeight: 500 }}
+            >
+              {d.name}
             </Tag>
-          ) : (
-            CHUA_NHAP
-          )}
-        </div>
+          ))}
+        </Flex>
         <Typography.Title level={3} style={{ margin: 0, lineHeight: 1.35 }}>
           {tieuDe ?? CHUA_NHAP}
         </Typography.Title>

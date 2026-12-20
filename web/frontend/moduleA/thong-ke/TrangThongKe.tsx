@@ -246,13 +246,13 @@ export default function TrangThongKe() {
           dataSource={thongKe.articles_by_category}
           columns={cotDanhMuc}
           locale={{ emptyText: "Chưa có danh mục" }}
-          summary={(dong) => (
+          summary={() => (
             <Table.Summary.Row>
               <Table.Summary.Cell index={0}>
-                <Typography.Text strong>Tổng</Typography.Text>
+                <Typography.Text strong>Tổng số bài (mỗi bài tính 1 lần)</Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={1} align="right">
-                <Typography.Text strong>{dong.reduce((t, d) => t + d.count, 0)}</Typography.Text>
+                <Typography.Text strong>{thongKe.total_articles}</Typography.Text>
               </Table.Summary.Cell>
             </Table.Summary.Row>
           )}

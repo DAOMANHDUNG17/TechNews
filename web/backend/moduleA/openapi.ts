@@ -294,6 +294,7 @@ export const duongDanModuleA: MoTaDuongDan = {
                     category_id: 1,
                     category_code: "ai",
                     category_name: "Trí tuệ nhân tạo",
+                    categories: [{ id: 1, code: "ai", name: "Trí tuệ nhân tạo" }, { id: 2, code: "security", name: "Bảo mật" }],
                     published_at: "2026-12-03T07:45:00Z",
                   },
                 ],
@@ -481,7 +482,7 @@ export const duongDanModuleA: MoTaDuongDan = {
           in: "query",
           required: false,
           schema: { type: "integer", format: "int64", minimum: 1 },
-          description: "Lọc theo mã danh mục (id). Không gửi = mọi danh mục.",
+          description: "Lọc theo mã danh mục (id), khớp cả danh mục chính lẫn phụ. Không gửi = mọi danh mục.",
         },
         {
           name: "q",
@@ -518,7 +519,7 @@ export const duongDanModuleA: MoTaDuongDan = {
       description:
         "Chỉ Admin. 6 số tổng đọc từ view admin_stats; open_feedback = phản hồi chưa xử lý xong (new + in_progress). " +
         "articles_by_category gồm mọi danh mục (cả danh mục ẩn và 0 bài), cùng thứ tự trang Danh mục; " +
-        "tổng count = total_articles. Mọi số đếm là số (integer). Không có tham số.",
+        "1 bài được đếm ở mọi danh mục của nó (chính và phụ) nên tổng count có thể lớn hơn total_articles. Mọi số đếm là số (integer). Không có tham số.",
       security: [{ bearerAuth: [] }],
       responses: {
         "200": {
@@ -862,6 +863,7 @@ export const duongDanModuleA: MoTaDuongDan = {
                     category_id: 1,
                     category_code: "ai",
                     category_name: "Trí tuệ nhân tạo",
+                    categories: [{ id: 1, code: "ai", name: "Trí tuệ nhân tạo" }, { id: 2, code: "security", name: "Bảo mật" }],
                     published_at: "2026-12-03T07:45:00Z",
                     last_read_at: "2026-12-19T02:15:30Z",
                   },

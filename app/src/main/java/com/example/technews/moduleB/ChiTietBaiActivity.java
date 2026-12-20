@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -28,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.bumptech.glide.Glide;
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
+import com.example.technews.chung.Category;
 import com.example.technews.chung.ChuyenMan;
 import com.example.technews.chung.NgayGio;
 import com.example.technews.chung.PhanHoiDuLieu;
@@ -36,6 +38,8 @@ import com.example.technews.chung.XuLyLoi;
 import com.example.technews.moduleA.GhiLichSuDoc;
 import com.example.technews.moduleC.NutBinhLuan;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import retrofit2.Call;
@@ -322,12 +326,21 @@ public class ChiTietBaiActivity extends AppCompatActivity {
                 });
     }
 
+    // Tên mọi danh mục của bài, danh mục chính đứng đầu: "AI · Bảo mật · Di động"
+    private static String tenCacDanhMuc(ArticleDetail bai) {
+        if (bai.categories == null || bai.categories.isEmpty()) return bai.category_name;
+        List<String> cacTen = new ArrayList<>();
+        for (Category danhMuc : bai.categories) cacTen.add(danhMuc.name);
+        return TextUtils.join(" · ", cacTen);
+    }
+
     // (4) Đổ dữ liệu bài viết lên màn hình
     private void hienBaiViet(ArticleDetail bai) {
         hienAnh(bai.image_url);
 
-        if (coNoiDung(bai.category_name)) {
-            txtDanhMuc.setText(bai.category_name.trim());
+        String tenDanhMuc = tenCacDanhMuc(bai);
+        if (coNoiDung(tenDanhMuc)) {
+            txtDanhMuc.setText(tenDanhMuc);
             txtDanhMuc.setVisibility(View.VISIBLE);
         } else {
             txtDanhMuc.setVisibility(View.GONE);

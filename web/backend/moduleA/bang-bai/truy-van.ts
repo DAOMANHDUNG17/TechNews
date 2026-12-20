@@ -2,6 +2,7 @@ import "server-only";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { taoSupabaseQuanTri } from "@/backend/shared/supabase-may-chu";
 import { taoBoLocTimKiem } from "@/backend/shared/tim-kiem";
+import { COT_DANH_MUC_BAI, tachDanhMucBai, type DanhMucNhung } from "@/backend/shared/danh-muc-phu";
 import type { AdminArticle, TrangThaiBai } from "@/shared/kieu-du-lieu";
 
 // Truy vấn database cho bảng bài viết Admin (A06). Không có logic HTTP ở đây.
@@ -11,10 +12,13 @@ import type { AdminArticle, TrangThaiBai } from "@/shared/kieu-du-lieu";
 /** Lỗi database trả về cho api.ts tự đổi sang mã HTTP (doiLoiDatabase). */
 type KetQua<T> = ({ loi: null } & T) | { loi: PostgrestError };
 
-/** Mọi cột articles TRỪ content (danh sách không trả nội dung dài) + tên danh mục qua khóa ngoại. */
+/** Mọi cột articles TRỪ content (danh sách không trả nội dung dài) + danh mục chính, phụ. */
 const COT_BANG_BAI =
   "id, title, category_id, image_url, summary, student_note, source_name, source_url, status, " +
-  "published_at, created_by, updated_by, created_at, updated_at, categories(name)";
+  "published_at, created_by, updated_by, created_at, updated_at, " + COT_DANH_MUC_BAI;
+
+/** Thêm vào select khi lọc danh mục: !inner chỉ giữ bài có danh mục đó (chính hoặc phụ). */
+const COT_LOC_DANH_MUC = ", loc:article_categories!inner(category_id)";
 
 /** Cột tìm kiếm ?q= — chỉ tiêu đề (tasks.md W09). */
 const COT_TIM_KIEM = ["title"];
@@ -22,18 +26,19 @@ const COT_TIM_KIEM = ["title"];
 /** PostgREST: .range() bắt đầu sau dòng cuối → 416 "Requested range not satisfiable". */
 const MA_TRANG_VUOT_QUA = "PGRST103";
 
-/** Dòng Supabase trả về: tên danh mục nằm trong object categories: { name }. */
-type DongBai = Omit<AdminArticle, "category_name" | "content"> & { categories: { name: string } | null };
+/** Dòng Supabase trả về: danh mục nằm trong các object nhúng; loc chỉ có khi đang lọc danh mục. */
+type DongBai = Omit<AdminArticle, "category_name" | "extra_categories" | "content"> & DanhMucNhung & { loc?: unknown };
 
-/** categories: { name } → category_name (không để lại object categories). */
-function doiDong({ categories, ...bai }: DongBai): AdminArticle {
-  return { ...bai, category_name: categories?.name ?? "" };
+function doiDong(dong: DongBai): AdminArticle {
+  const bai = tachDanhMucBai(dong);
+  delete bai.loc;
+  return bai;
 }
 
 export type BoLocBangBai = {
   /** null = mọi trạng thái. */
   trangThai: TrangThaiBai | null;
-  /** category_id; null = mọi danh mục. */
+  /** Mã danh mục, khớp cả danh mục chính lẫn phụ; null = mọi danh mục. */
   maDanhMuc: number | null;
   /** Từ khóa đã chuẩn hóa (chuanHoaTuKhoa); null = không tìm. */
   tuKhoa: string | null;
@@ -50,9 +55,11 @@ export async function layBangBaiAdmin(boLoc: BoLocBangBai): Promise<KetQua<{ dan
   const supabase = taoSupabaseQuanTri();
   const boLocTimKiem = boLoc.tuKhoa ? taoBoLocTimKiem(boLoc.tuKhoa, COT_TIM_KIEM) : null;
 
-  let truyVan = supabase.from("articles").select(COT_BANG_BAI, { count: "exact" });
+  const cotLoc = boLoc.maDanhMuc !== null ? COT_LOC_DANH_MUC : "";
+
+  let truyVan = supabase.from("articles").select(COT_BANG_BAI + cotLoc, { count: "exact" });
   if (boLoc.trangThai) truyVan = truyVan.eq("status", boLoc.trangThai);
-  if (boLoc.maDanhMuc !== null) truyVan = truyVan.eq("category_id", boLoc.maDanhMuc);
+  if (boLoc.maDanhMuc !== null) truyVan = truyVan.eq("loc.category_id", boLoc.maDanhMuc);
   if (boLocTimKiem) truyVan = truyVan.or(boLocTimKiem);
   const { data, error, count } = await truyVan
     .order("updated_at", { ascending: false })
@@ -63,9 +70,9 @@ export async function layBangBaiAdmin(boLoc: BoLocBangBai): Promise<KetQua<{ dan
     if (error.code !== MA_TRANG_VUOT_QUA) return { loi: error };
     // Trang vượt quá số trang: contract trả data: [] (không lỗi). PostgREST không kèm count trong
     // lỗi 416 → đếm lại bằng head: true (chỉ đếm, không tải dòng nào) với CÙNG bộ lọc như trên.
-    let truyVanDem = supabase.from("articles").select("id", { count: "exact", head: true });
+    let truyVanDem = supabase.from("articles").select("id" + cotLoc, { count: "exact", head: true });
     if (boLoc.trangThai) truyVanDem = truyVanDem.eq("status", boLoc.trangThai);
-    if (boLoc.maDanhMuc !== null) truyVanDem = truyVanDem.eq("category_id", boLoc.maDanhMuc);
+    if (boLoc.maDanhMuc !== null) truyVanDem = truyVanDem.eq("loc.category_id", boLoc.maDanhMuc);
     if (boLocTimKiem) truyVanDem = truyVanDem.or(boLocTimKiem);
     const dem = await truyVanDem;
     if (dem.error) return { loi: dem.error };

@@ -11,8 +11,8 @@ import type { ArticleCard, Category } from "@/shared/kieu-du-lieu";
 /** Lỗi database trả về cho api.ts tự đổi sang mã HTTP (doiLoiDatabase). */
 type KetQua<T> = ({ loi: null } & T) | { loi: PostgrestError };
 
-/** Đúng 8 trường ArticleCard — không lấy content, student_note, source_*. */
-const COT_ARTICLE_CARD = "id, title, image_url, summary, category_id, category_code, category_name, published_at";
+/** Đúng 9 trường ArticleCard — không lấy content, student_note, source_*. */
+const COT_ARTICLE_CARD = "id, title, image_url, summary, category_id, category_code, category_name, categories, published_at";
 
 /** Cột tìm kiếm ?q= (contract: title hoặc summary). */
 const COT_TIM_KIEM = ["title", "summary"];
@@ -21,7 +21,7 @@ const COT_TIM_KIEM = ["title", "summary"];
 const MA_TRANG_VUOT_QUA = "PGRST103";
 
 export type BoLocBaiCongKhai = {
-  /** Mã danh mục (category_code); null = mọi danh mục. */
+  /** Mã danh mục — khớp cả danh mục chính lẫn phụ của bài; null = mọi danh mục. */
   maDanhMuc: string | null;
   /** Từ khóa đã chuẩn hóa (chuanHoaTuKhoa); null = không tìm. */
   tuKhoa: string | null;
@@ -50,8 +50,11 @@ export async function layBaiCongKhai(boLoc: BoLocBaiCongKhai): Promise<KetQua<{ 
   const supabase = taoSupabaseQuanTri();
   const boLocTimKiem = boLoc.tuKhoa ? taoBoLocTimKiem(boLoc.tuKhoa, COT_TIM_KIEM) : null;
 
+  // Đặt mã trong ngoặc kép để dấu phẩy, ngoặc nhọn người dùng gửi lên không bị hiểu thành nhiều mã
+  const locDanhMuc = boLoc.maDanhMuc ? [JSON.stringify(boLoc.maDanhMuc)] : null;
+
   let truyVan = supabase.from("public_articles").select(COT_ARTICLE_CARD, { count: "exact" });
-  if (boLoc.maDanhMuc) truyVan = truyVan.eq("category_code", boLoc.maDanhMuc);
+  if (locDanhMuc) truyVan = truyVan.contains("category_codes", locDanhMuc);
   if (boLocTimKiem) truyVan = truyVan.or(boLocTimKiem);
   const { data, error, count } = await truyVan
     .order("published_at", { ascending: false })
@@ -63,7 +66,7 @@ export async function layBaiCongKhai(boLoc: BoLocBaiCongKhai): Promise<KetQua<{ 
     // Trang vượt quá số trang: contract trả data: [] (không lỗi). PostgREST không kèm count trong
     // lỗi 416 → đếm lại bằng head: true (chỉ đếm, không tải dòng nào) với CÙNG bộ lọc như trên.
     let truyVanDem = supabase.from("public_articles").select("id", { count: "exact", head: true });
-    if (boLoc.maDanhMuc) truyVanDem = truyVanDem.eq("category_code", boLoc.maDanhMuc);
+    if (locDanhMuc) truyVanDem = truyVanDem.contains("category_codes", locDanhMuc);
     if (boLocTimKiem) truyVanDem = truyVanDem.or(boLocTimKiem);
     const dem = await truyVanDem;
     if (dem.error) return { loi: dem.error };

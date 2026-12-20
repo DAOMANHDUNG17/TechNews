@@ -15,8 +15,8 @@ export type LuotDoc = { article_id: number; read_on: string; read_at: string };
 /** Bài trong lịch sử đọc = ArticleCard + lần đọc gần nhất. */
 export type BaiDaDoc = ArticleCard & { last_read_at: string };
 
-/** Đúng 8 trường ArticleCard (giống tin-cong-khai/truy-van.ts) — không lấy content, student_note, source_*. */
-const COT_ARTICLE_CARD = "id, title, image_url, summary, category_id, category_code, category_name, published_at";
+/** Đúng 9 trường ArticleCard (giống tin-cong-khai/truy-van.ts) — không lấy content, student_note, source_*. */
+const COT_ARTICLE_CARD = "id, title, image_url, summary, category_id, category_code, category_name, categories, published_at";
 
 /** Supabase trả tối đa 1000 dòng cho mỗi lần gọi. */
 const SO_DONG_MOI_LAN = 1000;
