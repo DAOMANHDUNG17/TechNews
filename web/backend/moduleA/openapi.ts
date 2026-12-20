@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, lịch sử đọc, thống kê tương tác).
+// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, giá xăng, lịch sử đọc, thống kê tương tác).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_A], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -131,6 +131,31 @@ const LichThang = {
           is_leap_month: { type: "boolean" },
           is_today: { type: "boolean", description: "So với hôm nay giờ Việt Nam." },
           events: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
+  },
+};
+
+/** Schema Giá xăng (GĐ2-XANG). */
+const GiaXang = {
+  type: "object",
+  required: ["source", "price_date", "updated_at", "items"],
+  properties: {
+    source: { type: "string", description: "Nơi công bố giá chính." },
+    price_date: { type: "string", format: "date", nullable: true, description: "Ngày áp dụng giá." },
+    updated_at: { type: "string", format: "date-time", description: "Lúc nguồn thu thập giá." },
+    items: {
+      type: "array",
+      minItems: 1,
+      items: {
+        type: "object",
+        required: ["name", "unit", "region1", "region2"],
+        properties: {
+          name: { type: "string" },
+          unit: { type: "string" },
+          region1: { type: "number", description: "Giá vùng 1." },
+          region2: { type: "number", nullable: true, description: "Giá vùng 2; null khi nguồn không có." },
         },
       },
     },
@@ -830,6 +855,42 @@ export const duongDanModuleA: MoTaDuongDan = {
           },
         },
         "400": moTaLoi("Mã thành phố không có trong danh sách", "VALIDATION_ERROR", "Thành phố không hợp lệ"),
+        "500": loi(500),
+        "502": loi(502),
+      },
+    },
+  },
+  // GĐ2-XANG — backend/moduleA/gia-xang/api.ts → layGiaXang
+  "/api/utilities/fuel-prices": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layGiaXang",
+      summary: "Giá xăng dầu bán lẻ vùng 1, vùng 2 (tham khảo)",
+      description: [
+        "Không cần đăng nhập. Lấy từ VietFuel API (nguồn cộng đồng, tổng hợp từ Petrolimex, PVOil…) ở máy chủ, giữ trong bộ nhớ 30 phút. **Giá chỉ mang tính tham khảo.**",
+        "`items` giữ đúng thứ tự của nguồn. Nguồn lỗi mà còn bản cũ → 200 với bản cũ; không có bản cũ → 502.",
+      ].join("\n\n"),
+      security: [],
+      responses: {
+        "200": {
+          description: "Giá các mặt hàng xăng dầu",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(GiaXang),
+              example: {
+                data: {
+                  source: "Petrolimex",
+                  price_date: "2026-12-17",
+                  updated_at: "2026-12-20T16:16:38.166Z",
+                  items: [
+                    { name: "Xăng E10 RON 95-III", unit: "VND/lít", region1: 18040, region2: 18400 },
+                    { name: "Xăng E5 RON 92-II", unit: "VND/lít", region1: 17340, region2: 17680 },
+                  ],
+                },
+              },
+            },
+          },
+        },
         "500": loi(500),
         "502": loi(502),
       },
