@@ -3,12 +3,19 @@ import { isAuthApiError, type Session } from "@supabase/supabase-js";
 import { taoSupabaseCongKhai, taoSupabaseQuanTri } from "@/backend/shared/supabase-may-chu";
 import { traVeDuLieu, traVeLoi, xuLyLoiKhongLuongTruoc } from "@/backend/shared/phan-hoi";
 import { layNguoiDung, yeuCauDangNhap } from "@/backend/shared/xac-thuc";
-import { capNhatHoTen, layProfileTheoId } from "@/backend/moduleC/tai-khoan/truy-van";
+import {
+  capNhatHoSo,
+  layHoSoCaNhan,
+  layProfileTheoId,
+  type GioiTinh,
+  type ThayDoiHoSo,
+} from "@/backend/moduleC/tai-khoan/truy-van";
 import type { KetQuaDangNhap, Profile } from "@/shared/kieu-du-lieu";
 
 // API tài khoản (C08):
 //   W03: POST /api/auth/login, GET /api/me
 //   W19: POST /api/auth/register, POST /api/auth/refresh, POST /api/auth/logout, PATCH /api/me
+//   GD2-SUATK: GET/PATCH /api/me thêm phone, gender, location; POST /api/me/password
 
 const DINH_DANG_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAT_KHAU_TOI_THIEU = 8;
@@ -16,6 +23,12 @@ const MAT_KHAU_TOI_THIEU = 8;
 const MAT_KHAU_TOI_DA = 72;
 /** Khớp CHECK profiles_full_name_len (char_length ≤ 100). */
 const HO_TEN_TOI_DA = 100;
+/** Khớp CHECK profiles_phone_check (09_ho_so_mo_rong.sql): số di động Việt Nam 10 số. */
+const DINH_DANG_SO_DIEN_THOAI = /^0[0-9]{9}$/;
+/** Khớp CHECK profiles_gender_check. */
+const CAC_GIOI_TINH: readonly GioiTinh[] = ["male", "female", "other"];
+/** Khớp CHECK profiles_location_len (char_length 1–100). */
+const DIA_DIEM_TOI_DA = 100;
 
 const LOI_PHIEN_HET_HAN = "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại";
 
@@ -82,6 +95,49 @@ function kiemTraHoTen(giaTri: unknown): { hoTen: string } | { loi: string } {
   if (!hoTen) return { loi: "Vui lòng nhập họ tên" };
   if (Array.from(hoTen).length > HO_TEN_TOI_DA) return { loi: `Họ tên tối đa ${HO_TEN_TOI_DA} ký tự` };
   return { hoTen };
+}
+
+/**
+ * Quy tắc mật khẩu của đăng ký, dùng lại cho đổi mật khẩu: 8 ký tự trở lên, tối đa 72 byte.
+ * tenO: tên ô viết hoa chữ đầu để ghép câu lỗi, vd. "Mật khẩu", "Mật khẩu mới". Hợp lệ → null.
+ */
+function kiemTraMatKhau(giaTri: unknown, tenO = "Mật khẩu"): string | null {
+  if (typeof giaTri !== "string" || giaTri === "") return `Vui lòng nhập ${tenO.toLowerCase()}`;
+  if (Array.from(giaTri).length < MAT_KHAU_TOI_THIEU) {
+    return `${tenO} phải có ít nhất ${MAT_KHAU_TOI_THIEU} ký tự`;
+  }
+  // Đếm theo byte: chữ có dấu chiếm 2–3 byte, nên mật khẩu có dấu được ít ký tự hơn
+  if (new TextEncoder().encode(giaTri).length > MAT_KHAU_TOI_DA) return `${tenO} tối đa ${MAT_KHAU_TOI_DA} ký tự`;
+  return null;
+}
+
+/** null hoặc chuỗi chỉ có khoảng trắng = xóa (về null). */
+function laXoaTrong(giaTri: unknown): boolean {
+  return giaTri === null || (typeof giaTri === "string" && giaTri.trim() === "");
+}
+
+/** Số điện thoại: null/"" = xóa; còn lại cắt khoảng trắng 2 đầu, phải khớp ^0[0-9]{9}$. */
+function kiemTraSoDienThoai(giaTri: unknown): { phone: string | null } | { loi: string } {
+  if (laXoaTrong(giaTri)) return { phone: null };
+  const phone = typeof giaTri === "string" ? giaTri.trim() : "";
+  if (!DINH_DANG_SO_DIEN_THOAI.test(phone)) return { loi: "Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0" };
+  return { phone };
+}
+
+/** Giới tính: null/"" = xóa; còn lại phải là male, female hoặc other. */
+function kiemTraGioiTinh(giaTri: unknown): { gender: GioiTinh | null } | { loi: string } {
+  if (laXoaTrong(giaTri)) return { gender: null };
+  const gender = CAC_GIOI_TINH.find((gt) => gt === giaTri);
+  return gender ? { gender } : { loi: "Giới tính không hợp lệ" };
+}
+
+/** Địa điểm: null/"" = xóa; còn lại cắt khoảng trắng 2 đầu, tối đa 100 ký tự (đếm như char_length). */
+function kiemTraDiaDiem(giaTri: unknown): { location: string | null } | { loi: string } {
+  if (laXoaTrong(giaTri)) return { location: null };
+  if (typeof giaTri !== "string") return { loi: "Địa điểm không hợp lệ" };
+  const location = giaTri.normalize("NFC").trim();
+  if (Array.from(location).length > DIA_DIEM_TOI_DA) return { loi: `Địa điểm tối đa ${DIA_DIEM_TOI_DA} ký tự` };
+  return { location };
 }
 
 /**
@@ -157,14 +213,8 @@ export async function dangKy(request: Request): Promise<Response> {
     const cacLoi: string[] = [];
     const ktEmail = kiemTraEmail(doc.body.email);
     if ("loi" in ktEmail) cacLoi.push(ktEmail.loi);
-    if (typeof password !== "string" || password === "") {
-      cacLoi.push("Vui lòng nhập mật khẩu");
-    } else if (Array.from(password).length < MAT_KHAU_TOI_THIEU) {
-      cacLoi.push(`Mật khẩu phải có ít nhất ${MAT_KHAU_TOI_THIEU} ký tự`);
-    } else if (new TextEncoder().encode(password).length > MAT_KHAU_TOI_DA) {
-      // Đếm theo byte: chữ có dấu chiếm 2–3 byte, nên mật khẩu có dấu được ít ký tự hơn
-      cacLoi.push(`Mật khẩu tối đa ${MAT_KHAU_TOI_DA} ký tự`);
-    }
+    const loiMatKhau = kiemTraMatKhau(password);
+    if (loiMatKhau) cacLoi.push(loiMatKhau);
     const ktHoTen = kiemTraHoTen(doc.body.full_name);
     if ("loi" in ktHoTen) cacLoi.push(ktHoTen.loi);
     if (cacLoi.length > 0 || "loi" in ktEmail || "loi" in ktHoTen || typeof password !== "string") {
@@ -272,30 +322,132 @@ export async function dangXuat(request: Request): Promise<Response> {
   }
 }
 
-/** GET /api/me — trả Profile của người đang đăng nhập (401 chưa đăng nhập, 403 bị khóa). */
+/**
+ * GET /api/me — hồ sơ của người đang đăng nhập: Profile + phone, gender, location (null nếu chưa có).
+ * 401 chưa đăng nhập, 403 bị khóa.
+ */
 export async function layToiLa(request: Request): Promise<Response> {
-  const kiemTra = await yeuCauDangNhap(request);
-  if (kiemTra.loi) return kiemTra.loi;
-  return traVeDuLieu(kiemTra.nguoiDung);
+  try {
+    const kiemTra = await yeuCauDangNhap(request);
+    if (kiemTra.loi) return kiemTra.loi;
+
+    const hoSo = await layHoSoCaNhan(kiemTra.nguoiDung.id);
+    if (!hoSo) return traVeLoi(401, "UNAUTHENTICATED", "Bạn cần đăng nhập để tiếp tục");
+    return traVeDuLieu(hoSo);
+  } catch (loi) {
+    return xuLyLoiKhongLuongTruoc(loi);
+  }
 }
 
 /**
- * PATCH /api/me — body { full_name } → Profile sau khi đổi.
- * Chỉ đổi được họ tên; role, status, email, id trong body bị bỏ qua (BR11, BR18).
+ * PATCH /api/me — body { full_name?, phone?, gender?, location? } (1 hoặc nhiều trường) → hồ sơ sau khi đổi.
+ * Chỉ ghi các trường gửi lên; role, status, email, id trong body bị bỏ qua (BR11, BR18).
+ * phone/gender/location gửi null hoặc "" = xóa. App cũ gửi { full_name } vẫn chạy như trước.
  */
 export async function suaToiLa(request: Request): Promise<Response> {
   try {
     const kiemTra = await yeuCauDangNhap(request);
     if (kiemTra.loi) return kiemTra.loi; // 401, 403 bị khóa
 
-    const doc = await docBodyObject(request, "{ full_name }");
+    const doc = await docBodyObject(request, "{ full_name?, phone?, gender?, location? }");
     if ("loi" in doc) return doc.loi;
-    const ktHoTen = kiemTraHoTen(doc.body.full_name);
-    if ("loi" in ktHoTen) return traVeLoi(400, "VALIDATION_ERROR", ktHoTen.loi);
+    const { body } = doc;
 
-    const user = await capNhatHoTen(kiemTra.nguoiDung.id, ktHoTen.hoTen);
-    if (!user) return traVeLoi(401, "UNAUTHENTICATED", "Bạn cần đăng nhập để tiếp tục");
-    return traVeDuLieu(user);
+    // Kiểm tra từng trường có gửi lên (undefined = không gửi), gom lỗi lại để báo rõ ô nào sai
+    const thayDoi: ThayDoiHoSo = {};
+    const cacLoi: string[] = [];
+    if (body.full_name !== undefined) {
+      const kt = kiemTraHoTen(body.full_name);
+      if ("loi" in kt) cacLoi.push(kt.loi);
+      else thayDoi.full_name = kt.hoTen;
+    }
+    if (body.phone !== undefined) {
+      const kt = kiemTraSoDienThoai(body.phone);
+      if ("loi" in kt) cacLoi.push(kt.loi);
+      else thayDoi.phone = kt.phone;
+    }
+    if (body.gender !== undefined) {
+      const kt = kiemTraGioiTinh(body.gender);
+      if ("loi" in kt) cacLoi.push(kt.loi);
+      else thayDoi.gender = kt.gender;
+    }
+    if (body.location !== undefined) {
+      const kt = kiemTraDiaDiem(body.location);
+      if ("loi" in kt) cacLoi.push(kt.loi);
+      else thayDoi.location = kt.location;
+    }
+    if (cacLoi.length > 0) return traVeLoi(400, "VALIDATION_ERROR", cacLoi.join(". "));
+    if (Object.keys(thayDoi).length === 0) {
+      return traVeLoi(400, "VALIDATION_ERROR", "Không có thông tin nào để cập nhật");
+    }
+
+    const hoSo = await capNhatHoSo(kiemTra.nguoiDung.id, thayDoi);
+    if (!hoSo) return traVeLoi(401, "UNAUTHENTICATED", "Bạn cần đăng nhập để tiếp tục");
+    return traVeDuLieu(hoSo);
+  } catch (loi) {
+    return xuLyLoiKhongLuongTruoc(loi);
+  }
+}
+
+/**
+ * POST /api/me/password — body { current_password, new_password } → 200 { ok: true }.
+ * Mật khẩu hiện tại sai → 400 (KHÔNG dùng 401, để App không hiểu nhầm là hết phiên).
+ * Đổi xong, Supabase tự hủy MỌI phiên của tài khoản (cả access_token, refresh_token App đang dùng) →
+ * App gọi lại POST /api/auth/login bằng mật khẩu mới để lấy token mới. Không ghi mật khẩu ra log.
+ */
+export async function doiMatKhau(request: Request): Promise<Response> {
+  try {
+    const kiemTra = await yeuCauDangNhap(request);
+    if (kiemTra.loi) return kiemTra.loi; // 401, 403 bị khóa
+    const nguoiDung = kiemTra.nguoiDung;
+
+    const doc = await docBodyObject(request, "{ current_password, new_password }");
+    if ("loi" in doc) return doc.loi;
+    const { current_password: matKhauCu, new_password: matKhauMoi } = doc.body;
+
+    const cacLoi: string[] = [];
+    if (typeof matKhauCu !== "string" || matKhauCu === "") cacLoi.push("Vui lòng nhập mật khẩu hiện tại");
+    const loiMatKhauMoi = kiemTraMatKhau(matKhauMoi, "Mật khẩu mới");
+    if (loiMatKhauMoi) cacLoi.push(loiMatKhauMoi);
+    if (cacLoi.length > 0 || typeof matKhauCu !== "string" || typeof matKhauMoi !== "string") {
+      return traVeLoi(400, "VALIDATION_ERROR", cacLoi.join(". "));
+    }
+    if (matKhauMoi === matKhauCu) {
+      return traVeLoi(400, "VALIDATION_ERROR", "Mật khẩu mới phải khác mật khẩu cũ");
+    }
+
+    // Xác minh mật khẩu cũ: đăng nhập thử bằng client thường (máy chủ không lưu phiên)
+    const { data: dangNhapThu, error: loiDangNhap } = await taoSupabaseCongKhai().auth.signInWithPassword({
+      email: nguoiDung.email,
+      password: matKhauCu,
+    });
+    if (loiDangNhap) {
+      // Supabase trả 400 (invalid_credentials) khi sai mật khẩu; lỗi khác (key máy chủ sai, mạng...) → 500
+      if (laLoiNguoiDung(loiDangNhap) && loiDangNhap.status === 400) {
+        return traVeLoi(400, "VALIDATION_ERROR", "Mật khẩu hiện tại không đúng");
+      }
+      throw loiDangNhap;
+    }
+    // Hủy ngay phiên vừa tạo để thử mật khẩu (không để phiên thừa trên Supabase nếu bước đổi bị lỗi)
+    if (dangNhapThu.session) {
+      await taoSupabaseQuanTri().auth.admin.signOut(dangNhapThu.session.access_token, "local");
+    }
+
+    const { error: loiDoi } = await taoSupabaseQuanTri().auth.admin.updateUserById(nguoiDung.id, {
+      password: matKhauMoi,
+    });
+    if (loiDoi) {
+      if (isAuthApiError(loiDoi)) {
+        if (loiDoi.code === "same_password") {
+          return traVeLoi(400, "VALIDATION_ERROR", "Mật khẩu mới phải khác mật khẩu cũ");
+        }
+        if (loiDoi.code === "weak_password") {
+          return traVeLoi(400, "VALIDATION_ERROR", "Mật khẩu chưa đủ mạnh, vui lòng chọn mật khẩu khác");
+        }
+      }
+      throw loiDoi; // mạng, Supabase sập, lỗi lạ → 500
+    }
+    return traVeDuLieu({ ok: true });
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);
   }
