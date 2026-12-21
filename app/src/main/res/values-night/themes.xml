@@ -1,7 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Không dùng chế độ tối: giữ giống giao diện sáng -->
-    <style name="Base.Theme.TechNews" parent="Theme.Material3.Light.NoActionBar">
+    <!-- Bản chế độ tối của Base.Theme.TechNews (values/themes.xml): cùng các mục, chỉ khác parent DayNight
+         (ở thư mục night nó là theme tối) và chữ thanh trạng thái sáng. Màu lấy từ values-night/colors.xml. -->
+    <style name="Base.Theme.TechNews" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/mau_chinh</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:windowBackground">@color/mau_nen</item>
+        <item name="android:statusBarColor">@color/mau_chinh_nhat</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowAnimationStyle">@style/HieuUngChuyenMan</item>
     </style>
 </resources>

@@ -37,6 +37,7 @@
 
         <!-- chung -->
         <activity android:name=".chung.TienIchActivity" />
+        <activity android:name=".chung.CaiDatHienThiActivity" />
 
         <!-- moduleA (Dũng) -->
         <activity android:name=".moduleA.TrangChuActivity" />

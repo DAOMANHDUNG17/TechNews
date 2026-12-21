@@ -1,11 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Crystal SuperApp Theme: sáng trong trẻo, font Be Vietnam Pro, trượt ngang không phóng to -->
-    <style name="Base.Theme.TechNews" parent="Theme.Material3.Light.NoActionBar">
+    <!-- Crystal SuperApp Theme: font Be Vietnam Pro, trượt ngang không phóng to.
+         DayNight: chế độ tối lấy màu ở values-night/colors.xml, bản tối của style này ở values-night/themes.xml -->
+    <style name="Base.Theme.TechNews" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/mau_chinh</item>
         <item name="android:fontFamily">@font/be_vietnam_pro</item>
         <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:windowBackground">@color/mau_nen</item>
-        <item name="android:statusBarColor">#FFF1F2</item>
+        <item name="android:statusBarColor">@color/mau_chinh_nhat</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowAnimationStyle">@style/HieuUngChuyenMan</item>
     </style>
