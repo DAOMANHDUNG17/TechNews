@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 bình luận ở màn Bình luận (C12 – moduleC – Khánh): người viết | thời gian, nội dung -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="16dp"
+    android:layout_marginTop="12dp"
+    android:layout_marginEnd="16dp"
+    android:background="@drawable/nen_the"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- Hàng đầu: tên người viết | thời gian gửi -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Tên người viết -->
+        <TextView
+            android:id="@+id/txtNguoiViet"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/mau_chu"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- Thời gian gửi -->
+        <TextView
+            android:id="@+id/txtThoiGian"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@color/mau_chu_nhat"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Nội dung bình luận -->
+    <TextView
+        android:id="@+id/txtNoiDung"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="15sp" />
+
+</LinearLayout>
