@@ -69,6 +69,13 @@ public interface ApiModuleC {
     @POST("api/me/comments")
     Call<PhanHoiDuLieu<Comment>> guiBinhLuan(@Header("Authorization") String token, @Body ThongTinBinhLuan thongTin);
 
+    // GET /api/me/comments: bình luận của chính mình, mới nhất trước (cần đăng nhập).
+    // trangThai = null → tất cả; hoặc "approved" | "hidden" | "pending"
+    @GET("api/me/comments")
+    Call<PhanHoiDanhSach<Comment>> layBinhLuanCuaToi(@Header("Authorization") String token,
+                                                     @Query("status") String trangThai,
+                                                     @Query("page") int trang, @Query("limit") int soDong);
+
     // Body gửi lên khi đăng nhập: { email, password }
     class ThongTinDangNhap {
         public String email;
