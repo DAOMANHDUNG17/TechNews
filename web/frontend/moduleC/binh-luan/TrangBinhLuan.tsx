@@ -1,9 +1,10 @@
 "use client";
 
-// Trang /admin/binh-luan (GĐ2-BL-FE, R24): bảng bình luận của người dùng App + bộ lọc + Duyệt / Ẩn / Hiện lại.
-// Bộ lọc và trang giữ trên URL (?status&q&article_id&page&limit) để F5 vẫn đúng chỗ và chuông Thông báo
-// dẫn thẳng tới ?status=pending. URL đổi → gọi lại GET /api/admin/comments.
-// Không có status trên URL = Chờ duyệt; status=all = tất cả (không gửi status cho API).
+// Trang /admin/binh-luan (GĐ2-BL-FE, R24): bảng bình luận của người dùng App + bộ lọc + Ẩn / Hiện lại.
+// GĐ2-LOC: bình luận mới hiện ngay, có từ cấm thì tự ẩn (Tag "Tự ẩn · <từ>"); Admin bỏ ẩn nếu lọc nhầm.
+// Bộ lọc và trang giữ trên URL (?status&auto_hidden&q&article_id&page&limit) để F5 vẫn đúng chỗ và chuông Thông báo
+// dẫn thẳng tới ?auto_hidden=true. URL đổi → gọi lại GET /api/admin/comments.
+// Không có status trên URL = tất cả (không gửi status cho API).
 // Admin không sửa nội dung bình luận (BR31).
 
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -30,7 +31,7 @@ import BoLocBinhLuan, {
 import type { BinhLuanAdmin, TrangThaiBinhLuan } from "@/frontend/moduleC/binh-luan/kieu";
 import { NHAN_TRANG_THAI_BINH_LUAN } from "@/frontend/moduleC/binh-luan/nhan";
 
-const CAC_KHOA = ["status", "q", "article_id", "page", "limit"] as const;
+const CAC_KHOA = ["status", "auto_hidden", "q", "article_id", "page", "limit"] as const;
 type KhoaUrl = (typeof CAC_KHOA)[number];
 
 const TRANG_MAC_DINH = 1;
@@ -90,21 +91,19 @@ function NoiDungTrangBinhLuan() {
   const soDong = docSo(thamSo.get("limit"), SO_DONG_MAC_DINH);
   const boLoc: GiaTriBoLocBinhLuan = {
     status: thamSo.get("status") ?? BO_LOC_MAC_DINH.status,
+    auto_hidden: thamSo.get("auto_hidden"),
     q: thamSo.get("q"),
     article_id: thamSo.get("article_id"),
   };
   const tenBai = useTenBai(boLoc.article_id);
 
-  // Tham số gửi API = tham số URL, riêng status: trống → pending, all → không gửi
+  // Tham số gửi API = tham số URL, riêng status: trống hoặc all → không gửi
   const thamSoGui = new URLSearchParams(thamSo);
   if (boLoc.status === TAT_CA) thamSoGui.delete("status");
-  else thamSoGui.set("status", boLoc.status);
   const thamSoApi = thamSoGui.toString();
 
   // Tải lại (nút Tải lại, sau khi Duyệt / Ẩn) = tăng soLanTai → khóa đổi → effect gọi lại API
   const [soLanTai, setSoLanTai] = useState(0);
-  // Khóa theo URL (không theo tham số API): đang ở /admin/binh-luan mà bấm dòng trên chuông (?status=pending)
-  // thì tham số API không đổi nhưng vẫn phải tải lại để thấy bình luận mới.
   const khoa = `${chuoiUrl}#${soLanTai}`;
   const [ketQua, setKetQua] = useState<KetQuaTai | null>(null);
   const khoaMoiNhat = useRef<string | null>(null);
@@ -250,10 +249,15 @@ function NoiDungTrangBinhLuan() {
     {
       title: "Trạng thái",
       dataIndex: "status",
-      width: 160,
+      width: 190,
       render: (trangThai: TrangThaiBinhLuan, binhLuan) => (
         <Flex vertical gap={4} align="flex-start">
           <Tag color={NHAN_TRANG_THAI_BINH_LUAN[trangThai].mau}>{NHAN_TRANG_THAI_BINH_LUAN[trangThai].nhan}</Tag>
+          {binhLuan.auto_hidden && (
+            <Tag color="orange" style={{ maxWidth: "100%", whiteSpace: "normal", overflowWrap: "anywhere" }}>
+              Tự ẩn · {binhLuan.blocked_word}
+            </Tag>
+          )}
           {binhLuan.reviewed_by_name && (
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
               bởi {binhLuan.reviewed_by_name} · {hienNgayGio(binhLuan.reviewed_at)}
@@ -284,7 +288,7 @@ function NoiDungTrangBinhLuan() {
       <TieuDeTrang
         tieuDe="Bình luận"
         soLuong={ketQua && !ketQua.loi ? ketQua.tong : undefined}
-        moTa="Bình luận của người dùng App chỉ hiện công khai sau khi được duyệt. Admin không sửa nội dung, chỉ Duyệt hoặc Ẩn."
+        moTa="Bình luận mới hiện ngay trên App; bình luận có từ cấm thì tự ẩn. Admin không sửa nội dung, chỉ Ẩn hoặc Hiện lại."
         hanhDong={
           <Button icon={<ReloadOutlined />} onClick={taiLaiBang} loading={dangTai}>
             Tải lại
@@ -317,7 +321,7 @@ function NoiDungTrangBinhLuan() {
           columns={cot}
           tableLayout="fixed"
           locale={{
-            emptyText: boLoc.status === "pending" ? "Không còn bình luận nào chờ duyệt" : "Không có bình luận nào",
+            emptyText: boLoc.auto_hidden ? "Không có bình luận nào bị tự ẩn" : "Không có bình luận nào",
           }}
           scroll={{ x: 1080 }}
           pagination={{

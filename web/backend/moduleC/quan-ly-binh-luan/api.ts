@@ -13,7 +13,7 @@ import {
 } from "@/backend/moduleC/quan-ly-binh-luan/truy-van";
 
 // API Admin quản lý bình luận (GĐ2-BL, R24). Chỉ Admin (BR17, BR34).
-//   GET   /api/admin/comments?status&article_id&q&page&limit   bình luận của mọi người, mới nhất trước
+//   GET   /api/admin/comments?status&auto_hidden&article_id&q&page&limit   bình luận của mọi người, mới nhất trước
 //   PATCH /api/admin/comments/:id/status                       { status: "approved" | "hidden" }
 // Admin chỉ đổi trạng thái, không sửa nội dung, không xóa (BR31). Người duyệt lấy từ token.
 
@@ -26,12 +26,13 @@ const NHAN_TRANG_THAI: Record<TrangThaiBinhLuan, string> = {
 
 const LOI_BODY = "Dữ liệu gửi lên không hợp lệ";
 const LOI_LOC_TRANG_THAI = "Trạng thái chỉ nhận pending, approved hoặc hidden";
+const LOI_LOC_TU_AN = "auto_hidden chỉ nhận true hoặc false";
 const LOI_TRANG_THAI_MOI = "Trạng thái chỉ nhận approved hoặc hidden";
 const LOI_MA_BAI = "Mã bài viết không hợp lệ";
 const LOI_MA_BINH_LUAN = "Mã bình luận không hợp lệ";
 const LOI_KHONG_THAY = "Không tìm thấy bình luận";
 
-/** GET /api/admin/comments?status&article_id&q&page&limit → { data: BinhLuanAdmin[], meta }. */
+/** GET /api/admin/comments?status&auto_hidden&article_id&q&page&limit → { data: BinhLuanAdmin[], meta }. */
 export async function layDanhSachBinhLuanAdmin(request: NextRequest): Promise<Response> {
   try {
     const kiemTra = await yeuCauAdmin(request);
@@ -41,6 +42,10 @@ export async function layDanhSachBinhLuanAdmin(request: NextRequest): Promise<Re
     const trangThai = (thamSo.get("status") || null) as TrangThaiBinhLuan | null;
     if (trangThai !== null && !TRANG_THAI_BINH_LUAN.includes(trangThai)) {
       return traVeLoi(400, "VALIDATION_ERROR", LOI_LOC_TRANG_THAI);
+    }
+    const chuoiTuAn = thamSo.get("auto_hidden") || null;
+    if (chuoiTuAn !== null && chuoiTuAn !== "true" && chuoiTuAn !== "false") {
+      return traVeLoi(400, "VALIDATION_ERROR", LOI_LOC_TU_AN);
     }
     const chuoiMaBai = thamSo.get("article_id") || null;
     const maBai = chuoiMaBai === null ? null : docMaSo(chuoiMaBai);
@@ -53,6 +58,7 @@ export async function layDanhSachBinhLuanAdmin(request: NextRequest): Promise<Re
 
     const ketQua = await layBangBinhLuan({
       trangThai,
+      tuAn: chuoiTuAn === null ? null : chuoiTuAn === "true",
       maBai,
       tuKhoa: timKiem.tuKhoa,
       tu: phanTrang.tu,

@@ -1,8 +1,8 @@
 "use client";
 
-// Thông báo cho Admin (W-UI2) = phản hồi trạng thái "Mới" của sinh viên + số bình luận chờ duyệt (GĐ2-BL-FE).
-// Chỉ đọc API có sẵn GET /api/admin/feedback?status=new (W21-BE) và GET /api/admin/stats/interactions, không polling.
-//   - usePhanHoiMoi(): tải danh sách + tổng số phản hồi Mới, số bình luận chờ duyệt.
+// Thông báo cho Admin (W-UI2) = phản hồi trạng thái "Mới" của sinh viên + số bình luận bị tự ẩn vì có từ cấm (GĐ2-LOC).
+// Chỉ đọc API có sẵn GET /api/admin/feedback?status=new (W21-BE) và GET /api/admin/comments?auto_hidden=true, không polling.
+//   - usePhanHoiMoi(): tải danh sách + tổng số phản hồi Mới, số bình luận bị tự ẩn mà Admin chưa đổi tay.
 //   - ChuongThongBao: nút chuông trên header (KhungAdmin), bấm → Popover 5 phản hồi mới nhất.
 //   - KhoiThongBao: thẻ "Thông báo" trên trang Thống kê (3 phản hồi mới nhất).
 
@@ -11,20 +11,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Badge, Button, Divider, Empty, Flex, Popover, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
 import { BellOutlined, CommentOutlined, MessageOutlined } from "@ant-design/icons";
-import { goiApi, goiApiDanhSach } from "@/frontend/shared/goi-api";
+import { goiApiDanhSach } from "@/frontend/shared/goi-api";
 import { hienNgayGio, NHAN_LOAI_PHAN_HOI, NHAN_TRANG_THAI_PHAN_HOI } from "@/frontend/shared/dinh-dang";
 import { MAU } from "@/frontend/shared/giao-dien";
 import type { Feedback } from "@/shared/kieu-du-lieu";
 
 const URL_PHAN_HOI_MOI = "/admin/phan-hoi?status=new";
-const URL_BINH_LUAN_CHO = "/admin/binh-luan?status=pending";
+const URL_BINH_LUAN_TU_AN = "/admin/binh-luan?auto_hidden=true";
 const SO_DONG_TOI_DA = 5;
 
 export type PhanHoiMoi = {
   ds: Feedback[];
   tong: number;
-  /** Số bình luận chờ duyệt; không tải được thì 0 (không hiện dòng bình luận). */
-  binhLuanCho: number;
+  /** Số bình luận bị tự ẩn; không tải được thì 0 (không hiện dòng bình luận). */
+  binhLuanTuAn: number;
   dangTai: boolean;
   /** true khi lần tải phản hồi gần nhất bị lỗi (mất mạng, 500...). */
   loi: boolean;
@@ -32,13 +32,13 @@ export type PhanHoiMoi = {
 };
 
 /**
- * Tải tối đa 5 phản hồi "Mới" (mới nhất trước) + tổng số, cùng lúc với số bình luận chờ duyệt.
+ * Tải tối đa 5 phản hồi "Mới" (mới nhất trước) + tổng số, cùng lúc với số bình luận bị tự ẩn.
  * 2 lời gọi độc lập: 1 cái lỗi thì phần kia vẫn hiện. Lỗi không bật message, chỉ đặt `loi`.
  */
 export function usePhanHoiMoi(): PhanHoiMoi {
   const [ds, setDs] = useState<Feedback[]>([]);
   const [tong, setTong] = useState(0);
-  const [binhLuanCho, setBinhLuanCho] = useState(0);
+  const [binhLuanTuAn, setBinhLuanTuAn] = useState(0);
   const [dangTai, setDangTai] = useState(true);
   const [loi, setLoi] = useState(false);
   // Chỉ nhận kết quả của lần tải mới nhất (bấm nhanh nhiều lần không bị kết quả cũ đè lên)
@@ -52,21 +52,21 @@ export function usePhanHoiMoi(): PhanHoiMoi {
         // allSettled không bao giờ ném lỗi: mỗi phần tự báo thành công / thất bại
         return Promise.allSettled([
           goiApiDanhSach<Feedback>(`/api/admin/feedback?status=new&limit=${SO_DONG_TOI_DA}`),
-          goiApi<{ pending_comments: number }>("GET", "/api/admin/stats/interactions"),
+          goiApiDanhSach<unknown>("/api/admin/comments?auto_hidden=true&limit=1"), // chỉ cần meta.total
         ]);
       })
-      .then(([phanHoi, tuongTac]) => {
+      .then(([phanHoi, tuAn]) => {
         if (lan !== lanTai.current) return;
         const coPhanHoi = phanHoi.status === "fulfilled";
         setDs(coPhanHoi ? phanHoi.value.data : []);
         setTong(coPhanHoi ? phanHoi.value.meta.total : 0);
         setLoi(!coPhanHoi);
-        setBinhLuanCho(tuongTac.status === "fulfilled" ? tuongTac.value.pending_comments : 0);
+        setBinhLuanTuAn(tuAn.status === "fulfilled" ? tuAn.value.meta.total : 0);
         setDangTai(false);
       });
   }, []);
 
-  return { ds, tong, binhLuanCho, dangTai, loi, taiLai };
+  return { ds, tong, binhLuanTuAn, dangTai, loi, taiLai };
 }
 
 /** Khung 1 dòng: icon trong ô vuông + nội dung, cả dòng là link. */
@@ -109,12 +109,12 @@ function KhungDong({ href, icon, onChon, children }: { href: string; icon: React
   );
 }
 
-/** Dòng "n bình luận chờ duyệt" (trên cùng). Bấm → trang Bình luận lọc Chờ duyệt. Không có thì không hiện. */
-function DongBinhLuanCho({ so, onChon }: { so: number; onChon?: () => void }) {
+/** Dòng "n bình luận bị tự ẩn" (trên cùng). Bấm → trang Bình luận lọc Bị tự ẩn. Không có thì không hiện. */
+function DongBinhLuanTuAn({ so, onChon }: { so: number; onChon?: () => void }) {
   if (so === 0) return null;
   return (
-    <KhungDong href={URL_BINH_LUAN_CHO} icon={<CommentOutlined />} onChon={onChon}>
-      <Typography.Text strong>{so} bình luận chờ duyệt</Typography.Text>
+    <KhungDong href={URL_BINH_LUAN_TU_AN} icon={<CommentOutlined />} onChon={onChon}>
+      <Typography.Text strong>{so} bình luận bị tự ẩn</Typography.Text>
     </KhungDong>
   );
 }
@@ -139,10 +139,10 @@ export function DongThongBao({ phanHoi, onChon }: { phanHoi: Feedback; onChon?: 
   );
 }
 
-/** Nút chuông trên header: Badge = số phản hồi Mới + bình luận chờ duyệt; tải lại khi đổi trang và mỗi lần mở Popover. */
+/** Nút chuông trên header: Badge = số phản hồi Mới + bình luận bị tự ẩn; tải lại khi đổi trang và mỗi lần mở Popover. */
 export function ChuongThongBao() {
   const duongDan = usePathname();
-  const { ds, tong, binhLuanCho, dangTai, loi, taiLai } = usePhanHoiMoi();
+  const { ds, tong, binhLuanTuAn, dangTai, loi, taiLai } = usePhanHoiMoi();
   const [mo, setMo] = useState(false);
 
   useEffect(() => {
@@ -162,7 +162,7 @@ export function ChuongThongBao() {
         </Typography.Text>
         {!loi && <Typography.Text type="secondary">{tong} phản hồi mới</Typography.Text>}
       </Flex>
-      <DongBinhLuanCho so={binhLuanCho} onChon={() => setMo(false)} />
+      <DongBinhLuanTuAn so={binhLuanTuAn} onChon={() => setMo(false)} />
       {loi ? (
         <Typography.Text type="secondary" style={{ display: "block", padding: "8px 10px" }}>
           Không tải được thông báo
@@ -189,7 +189,7 @@ export function ChuongThongBao() {
     <Popover content={noiDung} trigger="click" placement="bottomRight" open={mo} onOpenChange={doiMo} arrow={false}>
       <span>
         <Tooltip title="Thông báo" open={mo ? false : undefined}>
-          <Badge count={tong + binhLuanCho} overflowCount={99} size="small" offset={[-4, 4]}>
+          <Badge count={tong + binhLuanTuAn} overflowCount={99} size="small" offset={[-4, 4]}>
             <NutIcon icon={<BellOutlined />} nhan="Thông báo" />
           </Badge>
         </Tooltip>
@@ -218,10 +218,10 @@ export function NutIcon({ icon, nhan, onClick }: { icon: React.ReactNode; nhan: 
   );
 }
 
-/** Thẻ "Thông báo" trên trang Thống kê: dòng bình luận chờ duyệt + tối đa 3 phản hồi Mới; dữ liệu do trang truyền xuống (nút Làm mới tải lại). */
+/** Thẻ "Thông báo" trên trang Thống kê: dòng bình luận bị tự ẩn + tối đa 3 phản hồi Mới; dữ liệu do trang truyền xuống (nút Làm mới tải lại). */
 export function KhoiThongBao({ phanHoiMoi }: { phanHoiMoi: PhanHoiMoi }) {
-  const { ds, tong, binhLuanCho, dangTai, loi, taiLai } = phanHoiMoi;
-  const tongThongBao = tong + binhLuanCho;
+  const { ds, tong, binhLuanTuAn, dangTai, loi, taiLai } = phanHoiMoi;
+  const tongThongBao = tong + binhLuanTuAn;
   return (
     <Flex vertical style={{ height: "100%" }}>
       <Flex justify="space-between" align="center" style={{ marginBottom: 8 }}>
@@ -234,7 +234,7 @@ export function KhoiThongBao({ phanHoiMoi }: { phanHoiMoi: PhanHoiMoi }) {
         <Link href={URL_PHAN_HOI_MOI}>Xem tất cả</Link>
       </Flex>
       <div style={{ marginInline: -10 }}>
-        <DongBinhLuanCho so={binhLuanCho} />
+        <DongBinhLuanTuAn so={binhLuanTuAn} />
       </div>
       {loi ? (
         <Flex align="center" gap={8} style={{ padding: "8px 0" }}>

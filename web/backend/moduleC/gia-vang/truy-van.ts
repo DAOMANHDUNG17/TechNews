@@ -6,7 +6,8 @@ import { taoSupabaseQuanTri } from "@/backend/shared/supabase-may-chu";
 //   - layGiaVangDangHien: cho API công khai (chỉ đọc).
 //   - các hàm còn lại: cho API quản trị (thêm, sửa, xóa, xem lịch sử).
 // KHÔNG bao giờ ghi gold_price_history: trigger trg_gold_price_history tự ghi khi thêm loại vàng hoặc đổi giá,
-// với recorded_by = updated_by của dòng vừa ghi (nên mọi lần thêm/sửa đều phải gửi updated_by).
+// với recorded_by = updated_by của dòng vừa ghi (nên mọi lần thêm/sửa đều phải gửi updated_by;
+// null = máy chủ tự cập nhật từ vang.today, xem dong-bo.ts).
 // Xóa loại vàng → lịch sử bị xóa theo (khóa ngoại ON DELETE CASCADE).
 
 type KetQua<T> = ({ loi: null } & T) | { loi: PostgrestError };
@@ -75,6 +76,54 @@ export async function layGiaVangDangHien(): Promise<
   };
 }
 
+// ---------------------------------------------------------------- tự cập nhật (dong-bo.ts)
+
+export type GiaVangCoMaNguon = {
+  id: number;
+  unit: string;
+  buy_price: number;
+  sell_price: number;
+  source_code: string;
+};
+
+/** Các loại vàng có gắn mã nguồn (cả đang ẩn, để lúc hiện lại đã có giá mới). */
+export async function layGiaVangCoMaNguon(): Promise<KetQua<{ danhSach: GiaVangCoMaNguon[] }>> {
+  const { data, error } = await taoSupabaseQuanTri()
+    .from("gold_prices")
+    .select("id, unit, buy_price, sell_price, source_code")
+    .not("source_code", "is", null)
+    .order("id", { ascending: true });
+  if (error) return { loi: error };
+  const danhSach = (data ?? []).map((d) => ({
+    id: Number(d.id),
+    unit: String(d.unit),
+    buy_price: Number(d.buy_price),
+    sell_price: Number(d.sell_price),
+    source_code: String(d.source_code),
+  }));
+  return { loi: null, danhSach };
+}
+
+/**
+ * Ghi giá lấy từ nguồn, updated_by = null ("Tự động"). Chỉ ghi khi mã nguồn và đơn vị vẫn như lúc đọc:
+ * Admin vừa bỏ mã hoặc đổi đơn vị trong lúc đang gọi nguồn → daGhi = false, không đè lên.
+ */
+export async function capNhatGiaTuDong(
+  vang: GiaVangCoMaNguon,
+  giaMua: number,
+  giaBan: number,
+): Promise<KetQua<{ daGhi: boolean }>> {
+  const { data, error } = await taoSupabaseQuanTri()
+    .from("gold_prices")
+    .update({ buy_price: giaMua, sell_price: giaBan, updated_by: null })
+    .eq("id", vang.id)
+    .eq("source_code", vang.source_code)
+    .eq("unit", vang.unit)
+    .select("id");
+  if (error) return { loi: error };
+  return { loi: null, daGhi: (data ?? []).length > 0 };
+}
+
 // ---------------------------------------------------------------- quản trị (chỉ Admin)
 
 /** Loại vàng ở API quản trị (cả đang ẩn). */
@@ -86,8 +135,10 @@ export type GoldPriceAdmin = {
   sell_price: number;
   sort_order: number;
   is_visible: boolean;
+  /** Mã của vang.today: giá tự cập nhật. null = Admin nhập tay. */
+  source_code: string | null;
   updated_at: string;
-  /** Họ tên người sửa gần nhất; không có tên thì email; không có người thì null. */
+  /** Họ tên người sửa gần nhất; không có tên thì email; giá do máy chủ tự cập nhật thì "Tự động". */
   updated_by_name: string | null;
 };
 
@@ -101,12 +152,15 @@ export type DongLichSuAdmin = {
 
 /** Bảng gold_prices chỉ có 1 khóa ngoại tới profiles (updated_by), vẫn ghi rõ tên khóa cho dễ đọc. */
 const COT_GIA_VANG_ADMIN =
-  "id, name, unit, buy_price, sell_price, sort_order, is_visible, updated_at, " +
+  "id, name, unit, buy_price, sell_price, sort_order, is_visible, source_code, updated_at, " +
   "nguoi_sua:profiles!gold_prices_updated_by_fkey(full_name, email)";
 const COT_LICH_SU_ADMIN =
   "id, buy_price, sell_price, recorded_at, nguoi_ghi:profiles!gold_price_history_recorded_by_fkey(full_name, email)";
 
 type NguoiNhung = { full_name: string | null; email: string | null } | null;
+
+/** Tên hiện thay cho người khi giá do máy chủ tự cập nhật. */
+const TU_DONG = "Tự động";
 
 /** Họ tên (đã trim) → email → null. */
 function tenNguoi(nguoi: NguoiNhung): string | null {
@@ -123,6 +177,7 @@ type DongGiaVangAdmin = {
   sell_price: number | string;
   sort_order: number;
   is_visible: boolean;
+  source_code: string | null;
   updated_at: string;
   nguoi_sua: NguoiNhung;
 };
@@ -136,8 +191,9 @@ function doiDongAdmin(d: DongGiaVangAdmin): GoldPriceAdmin {
     sell_price: Number(d.sell_price),
     sort_order: d.sort_order,
     is_visible: d.is_visible,
+    source_code: d.source_code,
     updated_at: d.updated_at,
-    updated_by_name: tenNguoi(d.nguoi_sua),
+    updated_by_name: d.source_code && !d.nguoi_sua ? TU_DONG : tenNguoi(d.nguoi_sua),
   };
 }
 
@@ -148,6 +204,7 @@ export type GiaVangMoi = {
   sell_price: number;
   sort_order: number;
   is_visible: boolean;
+  source_code: string | null;
   updated_by: string;
 };
 
@@ -176,7 +233,7 @@ export async function layGiaVangTheoId(id: number): Promise<KetQua<{ giaVang: Go
   return { loi: null, giaVang: data ? doiDongAdmin(data as unknown as DongGiaVangAdmin) : null };
 }
 
-/** Thêm loại vàng. Trùng tên → 23505 (gold_prices_name_uq). Trigger tự ghi 1 dòng lịch sử. */
+/** Thêm loại vàng. Trùng tên / trùng mã nguồn → 23505 (gold_prices_name_uq / gold_prices_source_code_uq). Trigger tự ghi 1 dòng lịch sử. */
 export async function themGiaVang(moi: GiaVangMoi): Promise<KetQua<{ giaVang: GoldPriceAdmin }>> {
   const { data, error } = await taoSupabaseQuanTri()
     .from("gold_prices")
@@ -242,7 +299,7 @@ export async function layLichSuGiaAdmin(
     buy_price: Number(d.buy_price),
     sell_price: Number(d.sell_price),
     recorded_at: d.recorded_at,
-    recorded_by_name: tenNguoi(d.nguoi_ghi),
+    recorded_by_name: d.nguoi_ghi ? tenNguoi(d.nguoi_ghi) : TU_DONG,
   }));
   return { loi: null, danhSach, tong: count ?? 0 };
 }

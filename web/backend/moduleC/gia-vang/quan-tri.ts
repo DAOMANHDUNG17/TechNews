@@ -5,11 +5,14 @@ import { doiLoiDatabase, traVeDanhSach, traVeDuLieu, traVeLoi, xuLyLoiKhongLuong
 import { docMaSo } from "@/backend/shared/doc-ma-so";
 import { docPhanTrang } from "@/backend/shared/phan-trang";
 import { yeuCauAdmin } from "@/backend/shared/xac-thuc";
+import { LoiDichVuNgoai, traVeLoiDichVuNgoai } from "@/backend/shared/goi-ngoai";
+import { dongBoGiaVang, thuDongBoGiaVang } from "@/backend/moduleC/gia-vang/dong-bo";
 import {
   docBodyObject,
   kiemTraDonVi,
   kiemTraGia,
   kiemTraHienThi,
+  kiemTraMaNguon,
   kiemTraTen,
   kiemTraThuTu,
   LOI_GIA_BAN_NHO_HON,
@@ -29,6 +32,7 @@ import {
 //   /api/admin/gold-prices                 GET (mọi loại, cả ẩn), POST (thêm)
 //   /api/admin/gold-prices/[id]            PATCH (sửa, đổi giá, ẩn/hiện), DELETE (xóa, lịch sử xóa theo)
 //   /api/admin/gold-prices/[id]/history    GET lịch sử giá, mới nhất trước, có phân trang
+//   /api/admin/gold-prices/sync            POST lấy giá từ vang.today ngay (loại có source_code)
 // updated_by luôn = Admin lấy từ token (BR18); trigger dùng nó làm recorded_by khi ghi lịch sử.
 // API không tự ghi gold_price_history: trigger chỉ ghi khi thêm mới hoặc giá thật sự đổi.
 
@@ -38,13 +42,16 @@ const LOI_KHONG_THAY = "Không tìm thấy loại vàng";
 type ThamSoDuongDan = { params: Promise<{ id: string }> };
 
 /**
- * Lỗi database khi thêm/sửa: trùng tên (23505 gold_prices_name_uq) → 409; CHECK giá (23514) còn lọt,
+ * Lỗi database khi thêm/sửa: trùng tên / mã nguồn (23505) → 409; CHECK giá (23514) còn lọt,
  * vd. 2 Admin cùng sửa 1 lúc → 400 câu cặp giá; còn lại → doiLoiDatabase.
  */
 function doiLoiGhi(loi: PostgrestError): Response {
   const chiTiet = `${loi.message ?? ""} ${loi.details ?? ""}`;
   if (loi.code === "23505" && chiTiet.includes("gold_prices_name_uq")) {
     return traVeLoi(409, "DUPLICATE", "Tên loại vàng đã tồn tại");
+  }
+  if (loi.code === "23505" && chiTiet.includes("gold_prices_source_code_uq")) {
+    return traVeLoi(409, "DUPLICATE", "Mã nguồn đã được dùng cho loại vàng khác");
   }
   if (loi.code === "23514" && chiTiet.includes("gold_prices_gia_check")) {
     return traVeLoi(400, "VALIDATION_ERROR", LOI_GIA_BAN_NHO_HON);
@@ -60,6 +67,7 @@ export async function layDanhSachGiaVangAdmin(request: Request): Promise<Respons
     const kiemTra = await yeuCauAdmin(request);
     if (kiemTra.loi) return kiemTra.loi;
 
+    await thuDongBoGiaVang();
     const ketQua = await layTatCaGiaVangAdmin();
     if (ketQua.loi) return doiLoiDatabase(ketQua.loi);
     return traVeDuLieu(ketQua.danhSach);
@@ -68,13 +76,13 @@ export async function layDanhSachGiaVangAdmin(request: Request): Promise<Respons
   }
 }
 
-/** POST /api/admin/gold-prices — body { name, unit, buy_price, sell_price, sort_order?, is_visible? } → 201. */
+/** POST /api/admin/gold-prices — body { name, unit, buy_price, sell_price, sort_order?, is_visible?, source_code? } → 201. */
 export async function themGiaVangAdmin(request: Request): Promise<Response> {
   try {
     const kiemTra = await yeuCauAdmin(request);
     if (kiemTra.loi) return kiemTra.loi;
 
-    const doc = await docBodyObject(request, "{ name, unit, buy_price, sell_price, sort_order?, is_visible? }");
+    const doc = await docBodyObject(request, "{ name, unit, buy_price, sell_price, sort_order?, is_visible?, source_code? }");
     if ("loi" in doc) return doc.loi;
     const body = doc.body;
 
@@ -85,12 +93,13 @@ export async function themGiaVangAdmin(request: Request): Promise<Response> {
     const giaBan = kiemTraGia(body.sell_price, "Giá bán");
     const thuTu = body.sort_order === undefined ? { giaTri: 0 } : kiemTraThuTu(body.sort_order);
     const hien = body.is_visible === undefined ? { giaTri: true } : kiemTraHienThi(body.is_visible);
+    const maNguon = body.source_code === undefined ? { giaTri: null } : kiemTraMaNguon(body.source_code);
     const cacLoi = [ten, donVi, giaMua, giaBan].flatMap((o) => ("loi" in o ? [o.loi] : []));
     // So cặp giá chỉ khi cả 2 giá đều hợp lệ
     if ("giaTri" in giaMua && "giaTri" in giaBan && giaBan.giaTri < giaMua.giaTri) cacLoi.push(LOI_GIA_BAN_NHO_HON);
-    cacLoi.push(...[thuTu, hien].flatMap((o) => ("loi" in o ? [o.loi] : [])));
+    cacLoi.push(...[thuTu, hien, maNguon].flatMap((o) => ("loi" in o ? [o.loi] : [])));
     if (cacLoi.length > 0 || "loi" in ten || "loi" in donVi || "loi" in giaMua || "loi" in giaBan
-      || "loi" in thuTu || "loi" in hien) {
+      || "loi" in thuTu || "loi" in hien || "loi" in maNguon) {
       return traVeLoi(400, "VALIDATION_ERROR", cacLoi.join(". "));
     }
 
@@ -101,6 +110,7 @@ export async function themGiaVangAdmin(request: Request): Promise<Response> {
       sell_price: giaBan.giaTri,
       sort_order: thuTu.giaTri,
       is_visible: hien.giaTri,
+      source_code: maNguon.giaTri,
       updated_by: kiemTra.nguoiDung.id,
     });
     if (ketQua.loi) return doiLoiGhi(ketQua.loi);
@@ -110,11 +120,26 @@ export async function themGiaVangAdmin(request: Request): Promise<Response> {
   }
 }
 
+// ---------------------------------------------------------------- /api/admin/gold-prices/sync
+
+/** POST /api/admin/gold-prices/sync → lấy giá từ nguồn ngay, không chờ 15 phút. Nguồn lỗi → 502 UPSTREAM_ERROR. */
+export async function dongBoGiaVangAdmin(request: Request): Promise<Response> {
+  try {
+    const kiemTra = await yeuCauAdmin(request);
+    if (kiemTra.loi) return kiemTra.loi;
+
+    return traVeDuLieu(await dongBoGiaVang({ batBuoc: true }));
+  } catch (loi) {
+    if (loi instanceof LoiDichVuNgoai) return traVeLoiDichVuNgoai();
+    return xuLyLoiKhongLuongTruoc(loi);
+  }
+}
+
 // ---------------------------------------------------------------- /api/admin/gold-prices/[id]
 
 /**
  * PATCH /api/admin/gold-prices/[id] — body gồm 1 hay nhiều ô { name, unit, buy_price, sell_price,
- * sort_order, is_visible } → GoldPriceAdmin. Trường lạ bị bỏ qua.
+ * sort_order, is_visible, source_code } → GoldPriceAdmin. Trường lạ bị bỏ qua.
  * Chỉ gửi 1 giá → so với giá còn lại đang có trong database trước khi ghi (BR22).
  */
 export async function suaGiaVangAdmin(request: Request, { params }: ThamSoDuongDan): Promise<Response> {
@@ -125,7 +150,7 @@ export async function suaGiaVangAdmin(request: Request, { params }: ThamSoDuongD
     const id = docMaSo((await params).id);
     if (id === null) return traVeLoi(400, "VALIDATION_ERROR", LOI_MA_SAI);
 
-    const doc = await docBodyObject(request, "{ name?, unit?, buy_price?, sell_price?, sort_order?, is_visible? }");
+    const doc = await docBodyObject(request, "{ name?, unit?, buy_price?, sell_price?, sort_order?, is_visible?, source_code? }");
     if ("loi" in doc) return doc.loi;
     const body = doc.body;
 
@@ -163,6 +188,11 @@ export async function suaGiaVangAdmin(request: Request, { params }: ThamSoDuongD
       const hien = kiemTraHienThi(body.is_visible);
       if ("loi" in hien) cacLoi.push(hien.loi);
       else thayDoi.is_visible = hien.giaTri;
+    }
+    if (body.source_code !== undefined) {
+      const maNguon = kiemTraMaNguon(body.source_code);
+      if ("loi" in maNguon) cacLoi.push(maNguon.loi);
+      else thayDoi.source_code = maNguon.giaTri;
     }
     if (cacLoi.length > 0) return traVeLoi(400, "VALIDATION_ERROR", cacLoi.join(". "));
     if (Object.keys(thayDoi).length === 0) {

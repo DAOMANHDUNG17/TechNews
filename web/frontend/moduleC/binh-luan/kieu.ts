@@ -11,11 +11,15 @@ export type BinhLuanAdmin = {
   content: string;
   status: TrangThaiBinhLuan;
   created_at: string;
-  /** Lúc đổi trạng thái gần nhất; null nếu chưa duyệt. */
+  /** Lúc hệ thống lọc hoặc Admin đổi trạng thái gần nhất. */
   reviewed_at: string | null;
   user_email: string;
   /** Có thể là chuỗi rỗng. */
   user_full_name: string;
-  /** Họ tên (không có thì email) Admin đổi trạng thái gần nhất. */
+  /** Họ tên (không có thì email) Admin đổi trạng thái gần nhất; tự ẩn → "Tự động"; chưa ai đổi → null. */
   reviewed_by_name: string | null;
+  /** true = hệ thống tự ẩn vì có từ cấm, Admin chưa đổi tay (GĐ2-LOC). */
+  auto_hidden: boolean;
+  /** Từ cấm đã khớp lúc gửi. */
+  blocked_word: string | null;
 };

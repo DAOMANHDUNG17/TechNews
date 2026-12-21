@@ -1,15 +1,18 @@
 import "server-only";
 import { doiLoiDatabase, traVeDuLieu, xuLyLoiKhongLuongTruoc } from "@/backend/shared/phan-hoi";
+import { thuDongBoGiaVang } from "@/backend/moduleC/gia-vang/dong-bo";
 import { layGiaVangDangHien, type DongLichSuGia } from "@/backend/moduleC/gia-vang/truy-van";
 
 // API Giá vàng công khai (GĐ2 – Tiện ích, BR22) — không cần đăng nhập, cho App Android.
 //   GET /api/utilities/gold-prices → [{ id, name, unit, buy_price, sell_price, buy_change, sell_change, updated_at }]
 // Chỉ loại đang hiện (is_visible), theo sort_order. Chênh lệch = giá hiện tại − giá ở lần ghi lịch sử
 // ngay trước (dòng lịch sử thứ 2 gần nhất; dòng mới nhất chính là giá hiện tại). Chưa có lần trước → null.
+// Trước khi đọc: loại có mã nguồn được tự cập nhật từ vang.today (tối đa 15 phút/lần, lỗi thì dùng giá đang lưu).
 
 /** GET /api/utilities/gold-prices. Không có loại nào → []. */
 export async function layGiaVang(): Promise<Response> {
   try {
+    await thuDongBoGiaVang();
     const ketQua = await layGiaVangDangHien();
     if (ketQua.loi) return doiLoiDatabase(ketQua.loi);
 
