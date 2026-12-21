@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Id dùng làm khóa tag (moduleC – Khánh) -->
+<resources>
+    <!-- NutBinhLuan giữ bộ nghe vòng đời màn Chi tiết trong tag của nút -->
+    <item name="c_the_nghe_vong_doi" type="id" />
+</resources>

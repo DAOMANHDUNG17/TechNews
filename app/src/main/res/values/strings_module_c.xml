@@ -34,12 +34,34 @@
     <string name="c_lich_su_doc">Lịch sử đọc</string>
     <string name="c_binh_luan_cua_toi">Bình luận của tôi</string>
 
-    <!-- Bình luận (GĐ2, màn giữ chỗ – Khánh làm thật) -->
+    <!-- Bình luận (C12) -->
     <string name="c_nut_binh_luan">Bình luận</string>
+    <!-- %1$d = số bình luận đang hiện -->
+    <string name="c_nut_binh_luan_so">Bình luận (%1$d)</string>
     <string name="c_tieu_de_binh_luan">Bình luận</string>
     <string name="c_thieu_ma_bai">Không tìm thấy bài viết</string>
-    <!-- %1$d = mã bài -->
-    <string name="c_binh_luan_giu_cho">Bình luận của bài số %1$d (đang phát triển)</string>
+    <string name="c_chua_co_binh_luan">Chưa có bình luận nào</string>
+    <string name="c_goi_y_binh_luan">Viết bình luận…</string>
+    <!-- %1$d = số ký tự đã nhập -->
+    <string name="c_dem_ky_tu">%1$d/500</string>
+    <string name="c_dang_nhap_de_binh_luan">Đăng nhập để bình luận</string>
+    <string name="c_hay_nhap_binh_luan">Vui lòng nhập nội dung bình luận</string>
+    <string name="c_binh_luan_qua_dai">Bình luận tối đa 500 ký tự</string>
+    <string name="c_da_gui_binh_luan">Đã đăng bình luận</string>
+    <string name="c_binh_luan_bi_an">Bình luận chứa từ không phù hợp nên đã bị ẩn</string>
+    <string name="c_nut_da_hieu">Đã hiểu</string>
+    <string name="c_mo_ta_gui">Gửi bình luận</string>
+
+    <!-- Bình luận của tôi (C13) -->
+    <string name="c_loc_tat_ca">Tất cả</string>
+    <string name="c_loc_da_hien">Đã hiện</string>
+    <string name="c_loc_bi_an">Bị ẩn</string>
+    <string name="c_nhan_da_hien">Đã hiện</string>
+    <string name="c_nhan_bi_an">Bị ẩn</string>
+    <string name="c_nhan_cho_duyet">Chờ duyệt</string>
+    <string name="c_chua_co_binh_luan_cua_toi">Bạn chưa có bình luận nào</string>
+    <string name="c_moi_dang_nhap_binh_luan">Đăng nhập để xem bình luận của bạn</string>
+    <string name="c_bai_khong_ten">(Bài viết)</string>
 
     <!-- Giá vàng (C11) -->
     <string name="c_tieu_de_gia_vang">Giá vàng</string>

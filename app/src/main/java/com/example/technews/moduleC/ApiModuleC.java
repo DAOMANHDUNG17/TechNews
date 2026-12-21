@@ -17,7 +17,7 @@ import retrofit2.http.POST;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
-// Các API module C (Tài khoản, Phản hồi, Giá vàng) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleC.class)
+// Các API module C (Tài khoản, Phản hồi, Giá vàng, Bình luận) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleC.class)
 public interface ApiModuleC {
 
     // POST /api/auth/login: đăng nhập. Sai email/mật khẩu → 401; tài khoản bị khóa → 403
@@ -65,6 +65,24 @@ public interface ApiModuleC {
     // Chưa có loại nào → data rỗng
     @GET("api/utilities/gold-prices")
     Call<PhanHoiDuLieu<List<GoldPrice>>> layGiaVang();
+
+    // GET /api/articles/{id}/comments: bình luận đã duyệt của 1 bài, mới nhất trước, không cần đăng nhập.
+    // meta.total = số bình luận đã duyệt. Bài không có hoặc đang ẩn → 404
+    @GET("api/articles/{id}/comments")
+    Call<PhanHoiDanhSach<Comment>> layBinhLuanCuaBai(@Path("id") long maBai,
+                                                     @Query("page") int trang, @Query("limit") int soDong);
+
+    // POST /api/me/comments: gửi bình luận → 201, status "approved" (hiện ngay) hoặc "hidden" (có từ cấm, tự ẩn).
+    // Gửi trùng nội dung trong 1 phút → 409; tài khoản bị khóa → 403; bài không có → 404
+    @POST("api/me/comments")
+    Call<PhanHoiDuLieu<Comment>> guiBinhLuan(@Header("Authorization") String token, @Body ThongTinBinhLuan thongTin);
+
+    // GET /api/me/comments: bình luận của chính mình, mới nhất trước (cần đăng nhập).
+    // trangThai = null → tất cả; hoặc "approved" | "hidden" | "pending"
+    @GET("api/me/comments")
+    Call<PhanHoiDanhSach<Comment>> layBinhLuanCuaToi(@Header("Authorization") String token,
+                                                     @Query("status") String trangThai,
+                                                     @Query("page") int trang, @Query("limit") int soDong);
 
     // Body gửi lên khi đăng nhập: { email, password }
     class ThongTinDangNhap {
@@ -115,6 +133,17 @@ public interface ApiModuleC {
         public ThongTinPhanHoi(String loai, String tieuDe, String noiDung) {
             this.type = loai;
             this.title = tieuDe;
+            this.content = noiDung;
+        }
+    }
+
+    // Body gửi lên khi gửi bình luận: { article_id, content }
+    class ThongTinBinhLuan {
+        public long article_id;
+        public String content;
+
+        public ThongTinBinhLuan(long maBai, String noiDung) {
+            this.article_id = maBai;
             this.content = noiDung;
         }
     }
