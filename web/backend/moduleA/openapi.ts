@@ -137,6 +137,49 @@ const LichThang = {
   },
 };
 
+/** Schema sự kiện sắp tới của Lịch Việt (GD2-SUKIEN). */
+const LichSapToi = {
+  type: "object",
+  required: ["from", "to", "items"],
+  properties: {
+    from: { type: "string", format: "date", description: "Hôm nay theo giờ Việt Nam." },
+    to: { type: "string", format: "date", description: "Hôm nay + days − 1." },
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["date", "weekday", "days_left", "title", "type", "is_day_off", "lunar"],
+        properties: {
+          date: { type: "string", format: "date" },
+          weekday: { type: "string", example: "Thứ Ba" },
+          days_left: { type: "integer", minimum: 0, description: "Số ngày nữa; 0 = hôm nay." },
+          title: { type: "string" },
+          type: {
+            type: "string",
+            enum: ["holiday", "lunar_day"],
+            description: "holiday = ngày lễ / sự kiện; lunar_day = mùng 1 hoặc rằm âm lịch.",
+          },
+          is_day_off: {
+            type: "boolean",
+            description:
+              "Ngày nghỉ lễ chính thức (Bộ luật Lao động): 1/1, 30/4, 1/5, 2/9, Giỗ Tổ 10/3 âm, Giao thừa và mùng 1–3 Tết. " +
+              "Không gồm ngày nghỉ bù. Mùng 1 / rằm luôn false.",
+          },
+          lunar: {
+            type: "object",
+            required: ["day", "month", "is_leap_month"],
+            properties: {
+              day: { type: "integer" },
+              month: { type: "integer" },
+              is_leap_month: { type: "boolean" },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
 /** Schema Giá xăng (GĐ2-XANG). */
 const GiaXang = {
   type: "object",
@@ -737,6 +780,96 @@ export const duongDanModuleA: MoTaDuongDan = {
                 ngoaiNam: {
                   summary: "Ngoài 1900–2100",
                   value: { error: { code: "VALIDATION_ERROR", message: "Chỉ hỗ trợ năm 1900–2100" } },
+                },
+              },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
+  // GD2-SUKIEN — backend/moduleA/lich-viet/api.ts → layLichSapToi
+  "/api/utilities/calendar/upcoming": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layLichSapToi",
+      summary: "Các ngày đặc biệt sắp tới (ngày lễ, mùng 1, rằm)",
+      description: [
+        "Không cần đăng nhập. Duyệt từ HÔM NAY (giờ Việt Nam) tới hôm nay + days − 1, ngày tăng dần; mỗi ngày có thể nhiều mục, cắt theo `limit`.",
+        "Mỗi ngày: sự kiện dương lịch, rồi sự kiện âm lịch (`holiday`, gồm cả Giao thừa — ngày cuối năm âm). " +
+          "Nếu `include_lunar_days`: thêm mùng 1 / rằm âm lịch (`lunar_day`), trừ ngày đã có sự kiện âm " +
+          "(vd. mùng 1 tháng Giêng = Tết Nguyên đán). Tháng nhuận ghi \"tháng 4 nhuận\".",
+        "Tính ở máy chủ, không gọi dịch vụ ngoài.",
+      ].join("\n\n"),
+      security: [],
+      parameters: [
+        {
+          name: "days",
+          in: "query",
+          required: false,
+          description: "Số ngày tính tới, kể cả hôm nay (1–366). Mặc định 60.",
+          schema: { type: "integer", minimum: 1, maximum: 366, default: 60 },
+        },
+        {
+          name: "limit",
+          in: "query",
+          required: false,
+          description: "Số mục tối đa (1–50). Mặc định 10.",
+          schema: { type: "integer", minimum: 1, maximum: 50, default: 10 },
+        },
+        {
+          name: "include_lunar_days",
+          in: "query",
+          required: false,
+          description: "Có thêm mùng 1 / rằm âm lịch không. Mặc định true.",
+          schema: { type: "boolean", default: true },
+        },
+      ],
+      responses: {
+        "200": {
+          description: "Các ngày đặc biệt sắp tới",
+          content: {
+            "application/json": {
+              schema: taoDuLieu(LichSapToi),
+              example: {
+                data: {
+                  from: "2026-12-21",
+                  to: "2027-02-18",
+                  items: [
+                    {
+                      date: "2026-12-22", weekday: "Thứ Ba", days_left: 1,
+                      title: "Ngày thành lập Quân đội Nhân dân Việt Nam", type: "holiday", is_day_off: false,
+                      lunar: { day: 14, month: 11, is_leap_month: false },
+                    },
+                    {
+                      date: "2027-01-01", weekday: "Thứ Sáu", days_left: 11,
+                      title: "Tết Dương lịch", type: "holiday", is_day_off: true,
+                      lunar: { day: 24, month: 11, is_leap_month: false },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        "400": {
+          description: "Tham số sai: days ngoài 1–366, limit ngoài 1–50, include_lunar_days không phải true/false",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                soNgay: {
+                  summary: "days sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Số ngày (days) phải là số nguyên từ 1 đến 366" } },
+                },
+                soMuc: {
+                  summary: "limit sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "Số mục (limit) phải là số nguyên từ 1 đến 50" } },
+                },
+                ngayAm: {
+                  summary: "include_lunar_days sai",
+                  value: { error: { code: "VALIDATION_ERROR", message: "include_lunar_days chỉ nhận true hoặc false" } },
                 },
               },
             },
