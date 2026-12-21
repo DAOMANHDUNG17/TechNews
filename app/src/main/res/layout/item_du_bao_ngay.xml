@@ -39,7 +39,7 @@
             android:id="@+id/txtKhaNangMua"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/mau_troi_dam"
+            android:textColor="@color/mau_chu_xanh_troi"
             android:textSize="13sp" />
     </LinearLayout>
 

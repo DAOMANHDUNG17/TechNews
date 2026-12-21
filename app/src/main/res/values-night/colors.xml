@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bảng màu chế độ tối: cùng tên với values/colors.xml, Android tự lấy bản này khi App ở chế độ tối.
+     Nền ~#121212, thẻ ~#1E1E1E, chữ sáng. Màu đỏ chính sáng hơn một chút để chữ đỏ đọc rõ trên nền tối.
+     Các màu dải nền của thẻ Thời tiết / Lịch / Giá vàng (chữ trắng nằm trên) giữ nguyên như bản sáng. -->
+<resources>
+    <color name="mau_chinh">#EF4452</color>
+    <color name="mau_chinh_nhat">#3B1A1E</color>
+    <color name="mau_chinh_dam">#FF8A95</color>
+    <color name="mau_nen">#121212</color>
+    <color name="mau_the">#1E1E1E</color>
+    <color name="mau_nen_o">#2A2A2A</color>
+    <color name="mau_chu">#ECECEC</color>
+    <color name="mau_chu_phu">#A0A0A0</color>
+    <color name="mau_chu_nhat">#7C7C7C</color>
+    <color name="mau_vien">#2E2E2E</color>
+    <color name="mau_loi">#F87171</color>
+    <color name="mau_nen_phu">#121212</color>
+    <color name="mau_tang">#34D399</color>
+    <color name="mau_giam">#F87171</color>
+    <color name="mau_vang">#FBBF24</color>
+    <color name="mau_troi_dam">#1E40AF</color>
+    <color name="mau_troi_nhat">#3B82F6</color>
+    <color name="mau_trang_mo">#26FFFFFF</color>
+    <color name="mau_la_dam">#047857</color>
+    <color name="mau_la_nhat">#10B981</color>
+    <color name="mau_o_ngay_lich">#065F46</color>
+    <color name="mau_nut_cam_nen">#3A2414</color>
+    <color name="mau_nut_cam_chu">#FDBA74</color>
+    <color name="mau_nut_xanh_nen">#12332A</color>
+    <color name="mau_vang_dam">#B45309</color>
+    <color name="mau_vang_nhat">#D97706</color>
+    <color name="mau_kem">#2E2814</color>
+    <!-- black / white dùng cho chữ trên nền đỏ, ảnh, dải màu → không đảo -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="mau_vien_the">#2C2C2C</color>
+    <color name="mau_vien_nhat">#333333</color>
+    <color name="mau_nen_o_nhap">#262626</color>
+    <color name="mau_vien_o_nhap">#3A3A3A</color>
+    <color name="mau_chinh_vien">#5A2A30</color>
+    <color name="mau_chip_chon">#3F3F46</color>
+    <color name="mau_icon_tim_nen">#24223F</color>
+    <color name="mau_icon_xanh_duong_nen">#172338</color>
+    <!-- Bản tối sáng hơn để đọc rõ trên nền tối -->
+    <color name="mau_chu_xanh_la">#6EE7B7</color>
+    <color name="mau_chu_xanh_troi">#93C5FD</color>
+</resources>

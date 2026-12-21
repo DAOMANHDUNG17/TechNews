@@ -160,6 +160,8 @@ public class TaiKhoanActivity extends AppCompatActivity {
                 startActivity(new Intent(this, GiaVangActivity.class)));
         findViewById(R.id.khachTyGia).setOnClickListener(v ->
                 startActivity(new Intent(this, com.example.technews.moduleB.TyGiaActivity.class)));
+        findViewById(R.id.dongCaiDatHienThi).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.technews.chung.CaiDatHienThiActivity.class)));
     }
 
     // (3) Tải dữ liệu: có phiên thì gọi GET /api/me, chưa có thì mời đăng nhập

@@ -276,6 +276,57 @@
                     android:src="@drawable/c_ic_mui_ten" />
             </LinearLayout>
 
+            <!-- Dòng Cài đặt hiển thị (chế độ tối, cỡ chữ): luôn hiện, khách cũng dùng được -->
+            <LinearLayout
+                android:id="@+id/dongCaiDatHienThi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/nen_the"
+                android:elevation="1dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/nen_icon_cam"
+                    android:importantForAccessibility="no"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_hien_thi" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/hien_thi_tieu_de"
+                        android:textColor="@color/mau_chu"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/hien_thi_mo_ta"
+                        android:textColor="@color/mau_chu_phu"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/c_ic_mui_ten" />
+            </LinearLayout>
+
             <!-- 3. Lưới dịch vụ 4×2 dùng icon nét mảnh Lucide -->
             <LinearLayout
                 android:id="@+id/khungDichVuCrystal"

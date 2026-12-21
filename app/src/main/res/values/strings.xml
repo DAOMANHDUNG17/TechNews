@@ -32,4 +32,19 @@
     <string name="nut_quay_lai">Quay lại</string>
     <string name="nut_thu_lai">Thử lại</string>
     <string name="dang_tai">Đang tải…</string>
+
+    <!-- Cài đặt hiển thị (chung): giao diện sáng/tối + cỡ chữ -->
+    <string name="hien_thi_tieu_de">Cài đặt hiển thị</string>
+    <string name="hien_thi_mo_ta">Chế độ tối, cỡ chữ</string>
+    <string name="hien_thi_giao_dien">Giao diện</string>
+    <string name="hien_thi_sang">Sáng</string>
+    <string name="hien_thi_toi">Tối</string>
+    <string name="hien_thi_theo_he_thong">Theo hệ thống</string>
+    <string name="hien_thi_co_chu">Cỡ chữ</string>
+    <string name="hien_thi_nho">Nhỏ</string>
+    <string name="hien_thi_vua">Vừa</string>
+    <string name="hien_thi_lon">Lớn</string>
+    <string name="hien_thi_rat_lon">Rất lớn</string>
+    <string name="hien_thi_xem_truoc">Xem trước</string>
+    <string name="hien_thi_chu_mau">Cỡ chữ mẫu của bài viết</string>
 </resources>

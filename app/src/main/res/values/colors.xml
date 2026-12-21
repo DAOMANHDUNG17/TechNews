@@ -28,6 +28,18 @@
     <color name="mau_vang_dam">#B45309</color>
     <color name="mau_vang_nhat">#D97706</color>
     <color name="mau_kem">#FFFBEB</color>
+    <!-- Viền / nền ô / chip trước đây viết cứng trong drawable; bản tối ở values-night/colors.xml -->
+    <color name="mau_vien_the">#E8EDF4</color>
+    <color name="mau_vien_nhat">#E2E8F0</color>
+    <color name="mau_nen_o_nhap">#F8FAFC</color>
+    <color name="mau_vien_o_nhap">#CBD5E1</color>
+    <color name="mau_chinh_vien">#FECDD3</color>
+    <color name="mau_chip_chon">#0F172A</color>
+    <color name="mau_icon_tim_nen">#EEF2FF</color>
+    <color name="mau_icon_xanh_duong_nen">#EFF6FF</color>
+    <!-- Chữ xanh lá trên nút "Hôm nay" (Lịch) và chữ xanh trời "Khả năng mưa" (Thời tiết) -->
+    <color name="mau_chu_xanh_la">#065F46</color>
+    <color name="mau_chu_xanh_troi">#1E40AF</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>
