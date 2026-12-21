@@ -16,6 +16,46 @@ const taiKhoanBiKhoa = moTaLoi("Tài khoản bị khóa (BR12)", "ACCOUNT_LOCKED
 /** Body { full_name } — dùng cho register (kèm email, password) và PATCH /api/me. */
 const hoTen = { type: "string", minLength: 1, maxLength: 100, example: "Nguyễn Văn A" };
 
+/** GD2-SUATK: 3 trường hồ sơ mở rộng (09_ho_so_mo_rong.sql). null = chưa có / xóa. */
+const soDienThoai = { type: "string", nullable: true, pattern: "^0[0-9]{9}$", example: "0901234567" };
+const gioiTinh = {
+  type: "string",
+  nullable: true,
+  enum: ["male", "female", "other", null],
+  description: "male = Nam, female = Nữ, other = Khác.",
+};
+const diaDiem = { type: "string", nullable: true, minLength: 1, maxLength: 100, example: "Hà Nội" };
+
+/** Hồ sơ của GET/PATCH /api/me = Profile + phone, gender, location (các API khác vẫn trả Profile 6 trường). */
+const hoSoCaNhan = {
+  allOf: [
+    schema("Profile"),
+    {
+      type: "object",
+      required: ["phone", "gender", "location"],
+      properties: { phone: soDienThoai, gender: gioiTinh, location: diaDiem },
+    },
+  ],
+};
+
+/** Lỗi 400 có nhiều câu khác nhau → mỗi câu 1 ví dụ trên /api-docs. */
+function loi400NhieuCau(moTa: string, cacCau: Record<string, string>) {
+  return {
+    description: moTa,
+    content: {
+      "application/json": {
+        schema: schema("Loi"),
+        examples: Object.fromEntries(
+          Object.entries(cacCau).map(([ten, cau]) => [
+            ten,
+            { summary: cau, value: { error: { code: "VALIDATION_ERROR", message: cau } } },
+          ]),
+        ),
+      },
+    },
+  };
+}
+
 /** 403 của API Admin: không phải Admin (FORBIDDEN) hoặc Admin bị khóa (ACCOUNT_LOCKED) — BR17. */
 const loiAdmin403 = {
   description: "Không phải Admin, hoặc Admin bị khóa",
@@ -347,11 +387,12 @@ export const duongDanModuleC: MoTaDuongDan = {
       tags: [TAG_MODULE_C],
       operationId: "layToiLa",
       summary: "Thông tin tài khoản đang đăng nhập",
+      description: "Profile kèm phone, gender, location (null nếu chưa có).",
       security: [{ bearerAuth: [] }],
       responses: {
         "200": {
-          description: "Profile của người đang đăng nhập",
-          content: { "application/json": { schema: taoDuLieu(schema("Profile")) } },
+          description: "Hồ sơ của người đang đăng nhập",
+          content: { "application/json": { schema: taoDuLieu(hoSoCaNhan) } },
         },
         "401": loi(401),
         "403": taiKhoanBiKhoa,
@@ -362,25 +403,95 @@ export const duongDanModuleC: MoTaDuongDan = {
     patch: {
       tags: [TAG_MODULE_C],
       operationId: "suaToiLa",
-      summary: "Đổi họ tên của tài khoản đang đăng nhập",
+      summary: "Sửa hồ sơ của tài khoản đang đăng nhập",
       description:
-        "Chỉ đổi được full_name (cắt khoảng trắng 2 đầu, 1–100 ký tự). " +
-        "Các trường khác trong body (role, status, email…) bị bỏ qua, không ghi (BR11, BR18).",
+        "Gửi 1 hoặc nhiều trường; chỉ ghi các trường gửi lên. full_name: cắt khoảng trắng 2 đầu, 1–100 ký tự. " +
+        "phone: 10 chữ số, bắt đầu bằng 0. gender: male/female/other. location: tối đa 100 ký tự. " +
+        "phone, gender, location gửi null hoặc \"\" = xóa. " +
+        "Các trường khác trong body (role, status, email…) bị bỏ qua, không ghi (BR11, BR18). " +
+        "Không đổi được email.",
       security: [{ bearerAuth: [] }],
       requestBody: {
         required: true,
         content: {
           "application/json": {
-            schema: { type: "object", required: ["full_name"], properties: { full_name: hoTen } },
+            schema: {
+              type: "object",
+              minProperties: 1,
+              properties: { full_name: hoTen, phone: soDienThoai, gender: gioiTinh, location: diaDiem },
+            },
+            examples: {
+              hoTen: { summary: "Chỉ đổi họ tên (App cũ)", value: { full_name: "Nguyễn Văn A" } },
+              nhieuTruong: {
+                summary: "Đổi nhiều trường",
+                value: { full_name: "Nguyễn Văn A", phone: "0901234567", gender: "male", location: "Hà Nội" },
+              },
+              xoaSoDienThoai: { summary: "Xóa số điện thoại", value: { phone: "" } },
+            },
           },
         },
       },
       responses: {
         "200": {
-          description: "Profile sau khi đổi",
-          content: { "application/json": { schema: taoDuLieu(schema("Profile")) } },
+          description: "Hồ sơ sau khi đổi",
+          content: { "application/json": { schema: taoDuLieu(hoSoCaNhan) } },
         },
-        "400": moTaLoi("Họ tên rỗng hoặc quá 100 ký tự", "VALIDATION_ERROR", "Vui lòng nhập họ tên"),
+        "400": loi400NhieuCau("Dữ liệu không hợp lệ (nhiều lỗi ghép bằng \". \")", {
+          khongCoGi: "Không có thông tin nào để cập nhật",
+          hoTen: "Vui lòng nhập họ tên",
+          soDienThoai: "Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0",
+          gioiTinh: "Giới tính không hợp lệ",
+          diaDiem: "Địa điểm tối đa 100 ký tự",
+        }),
+        "401": loi(401),
+        "403": taiKhoanBiKhoa,
+        "500": loi(500),
+      },
+    },
+  },
+  // GD2-SUATK — backend/moduleC/tai-khoan/api.ts → doiMatKhau
+  "/api/me/password": {
+    post: {
+      tags: [TAG_MODULE_C],
+      operationId: "doiMatKhau",
+      summary: "Đổi mật khẩu của tài khoản đang đăng nhập",
+      description:
+        "Mật khẩu mới theo đúng quy tắc đăng ký (8–72 ký tự) và phải khác mật khẩu cũ. " +
+        "Mật khẩu hiện tại sai → 400 (không phải 401, để App không hiểu nhầm là hết phiên). " +
+        "Đổi xong, mọi phiên của tài khoản bị hủy (cả token đang dùng): App gọi lại POST /api/auth/login " +
+        "bằng mật khẩu mới để lấy token mới.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["current_password", "new_password"],
+              properties: {
+                current_password: { type: "string", format: "password", example: "<mat-khau-cu>" },
+                new_password: { type: "string", format: "password", minLength: 8, maxLength: 72, example: "<mat-khau-moi>" },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Đã đổi mật khẩu",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "object", required: ["ok"], properties: { ok: { type: "boolean", example: true } } }),
+            },
+          },
+        },
+        "400": loi400NhieuCau("Dữ liệu không hợp lệ hoặc mật khẩu hiện tại sai (nhiều lỗi ghép bằng \". \")", {
+          saiMatKhauCu: "Mật khẩu hiện tại không đúng",
+          thieuMatKhauCu: "Vui lòng nhập mật khẩu hiện tại",
+          quaNgan: "Mật khẩu mới phải có ít nhất 8 ký tự",
+          quaDai: "Mật khẩu mới tối đa 72 ký tự",
+          trungMatKhauCu: "Mật khẩu mới phải khác mật khẩu cũ",
+        }),
         "401": loi(401),
         "403": taiKhoanBiKhoa,
         "500": loi(500),

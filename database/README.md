@@ -32,6 +32,9 @@ Thiết kế chi tiết: `docs/design.md`. Quy tắc nghiệp vụ: `docs/spec.m
     Bình luận mới không còn chờ duyệt: sạch → `approved`, có từ cấm → `hidden`. Bình luận cũ đang `pending` được lọc 1 lần khi chạy file này.
 13. Chạy lại 08 không lỗi (từ mẫu đã xóa sẽ được thêm lại). Nếu chạy lại **04** thì phải chạy lại **08** ngay sau đó, vì 04 đưa trigger bình luận về bản chờ duyệt.
 
+## Hồ sơ mở rộng – chạy thêm sau 08, không sửa dữ liệu cũ
+14. Chạy `09_ho_so_mo_rong.sql` → bảng cuối: `so_cot_moi` 3. Thêm 3 cột (cho phép null) vào `profiles`: `phone` (10 số, bắt đầu bằng 0), `gender` (`male`/`female`/`other`), `location` (1–100 ký tự). Chạy lại không lỗi.
+
 `00_reset.sql` **xóa sạch** dữ liệu TechNews — chỉ chạy khi cả nhóm đồng ý.
 
 ## Lấy key cho Backend
@@ -52,4 +55,5 @@ psql -d tn -f test-local/kiem_thu_nhieu_danh_muc.sql   # mong đợi: so_pass = 
 psql -d tn -f 07_gia_vang_tu_dong.sql           # mong đợi: 4 tự động, 1 nhập tay
 psql -d tn -f 08_loc_tu_cam.sql                 # mong đợi: 17 từ cấm, 0 chờ duyệt
 psql -d tn -f test-local/kiem_thu_loc_tu_cam.sql       # mong đợi: so_pass = tong = 30
+psql -d tn -f 09_ho_so_mo_rong.sql              # mong đợi: so_cot_moi = 3
 ```

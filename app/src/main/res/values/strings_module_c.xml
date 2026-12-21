@@ -58,11 +58,46 @@
     <string name="c_don_vi_luong">đ/lượng</string>
     <string name="c_don_vi_chi">đ/chỉ</string>
 
-    <!-- Đổi họ tên -->
-    <string name="c_nut_doi_ten">Đổi họ tên</string>
+    <!-- Nút chung của hộp thoại -->
     <string name="c_nut_luu">Lưu</string>
     <string name="c_nut_huy">Hủy</string>
-    <string name="c_doi_ten_thanh_cong">Đã đổi họ tên</string>
+
+    <!-- Ô Game ở màn Tài khoản (GD2-SUATK) -->
+    <string name="c_nut_game">Game</string>
+    <string name="c_game_dang_phat_trien">Tính năng Game đang phát triển</string>
+    <string name="c_mo_sua_tai_khoan">Mở Sửa tài khoản</string>
+
+    <!-- Sửa tài khoản (GD2-SUATK) -->
+    <string name="c_tieu_de_sua_tai_khoan">Sửa tài khoản</string>
+    <string name="c_nhom_tai_khoan">Tài khoản</string>
+    <string name="c_nhom_thong_tin_ca_nhan">Thông tin cá nhân</string>
+    <string name="c_nhan_email">Email</string>
+    <string name="c_nhan_mat_khau">Mật khẩu</string>
+    <string name="c_nhan_so_dien_thoai">Số điện thoại</string>
+    <string name="c_nhan_ho_va_ten">Họ và tên</string>
+    <string name="c_nhan_gioi_tinh">Giới tính</string>
+    <string name="c_nhan_dia_diem">Địa điểm</string>
+    <string name="c_mat_khau_an">••••••••</string>
+    <string name="c_chua_co">Chưa có</string>
+    <string name="c_gioi_tinh_nam">Nam</string>
+    <string name="c_gioi_tinh_nu">Nữ</string>
+    <string name="c_gioi_tinh_khac">Khác</string>
+    <string name="c_nut_bo_chon">Bỏ chọn</string>
+    <string name="c_goi_y_so_dien_thoai">Ví dụ: 0901234567</string>
+    <string name="c_goi_y_dia_diem">Ví dụ: Hà Nội</string>
+    <string name="c_cam_ket_bao_mat">TechNews 2 cam kết bảo mật thông tin của bạn.</string>
+    <string name="c_da_cap_nhat">Đã cập nhật</string>
+    <string name="c_so_dien_thoai_sai">Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0</string>
+    <string name="c_doi_mat_khau">Đổi mật khẩu</string>
+    <string name="c_goi_y_mat_khau_hien_tai">Mật khẩu hiện tại</string>
+    <string name="c_goi_y_mat_khau_moi_doi">Mật khẩu mới</string>
+    <string name="c_mat_khau_it_nhat_8">Ít nhất 8 ký tự</string>
+    <string name="c_goi_y_nhap_lai_mat_khau_moi">Nhập lại mật khẩu mới</string>
+    <string name="c_hay_nhap_mat_khau_hien_tai">Vui lòng nhập mật khẩu hiện tại</string>
+    <string name="c_mat_khau_moi_qua_ngan">Mật khẩu mới phải có ít nhất 8 ký tự</string>
+    <string name="c_mat_khau_moi_trung_cu">Mật khẩu mới phải khác mật khẩu cũ</string>
+    <string name="c_da_doi_mat_khau">Đã đổi mật khẩu</string>
+    <string name="c_da_doi_mat_khau_dang_nhap_lai">Đã đổi mật khẩu, vui lòng đăng nhập lại</string>
 
     <!-- Loại và trạng thái phản hồi -->
     <string name="c_loai_gop_y">Góp ý</string>

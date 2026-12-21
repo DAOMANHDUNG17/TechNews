@@ -67,6 +67,22 @@
     <!-- %1$s = ngày âm, %2$s = can chi -->
     <string name="a_am_lich_day_du">Âm lịch: %1$s năm %2$s</string>
 
+    <!-- Sự kiện sắp tới (GD2-SUKIEN): thẻ Lịch + màn Lịch -->
+    <string name="a_su_kien_sap_toi">Sự kiện sắp tới</string>
+    <!-- %1$s = "24/12", %2$s = tên sự kiện, %3$s = "ngày mai" / "còn 3 ngày" -->
+    <string name="a_sap_toi">Sắp tới: %1$s · %2$s · %3$s</string>
+    <string name="a_ngay_mai">Ngày mai</string>
+    <string name="a_ngay_mai_thuong">ngày mai</string>
+    <!-- %1$d = số ngày còn lại -->
+    <string name="a_con_n_ngay">Còn %1$d ngày</string>
+    <string name="a_con_n_ngay_thuong">còn %1$d ngày</string>
+    <!-- %1$d = ngày âm, %2$d = tháng âm -->
+    <string name="a_am_ngan">%1$d/%2$d âm</string>
+    <string name="a_am_ngan_nhuan">%1$d/%2$d nhuận âm</string>
+    <string name="a_nghi_le">Nghỉ lễ</string>
+    <string name="a_loi_su_kien">Không tải được sự kiện</string>
+    <string name="a_khong_co_su_kien_sap_toi">Không có sự kiện nào trong 60 ngày tới</string>
+
     <!-- Thẻ Thời tiết ở tab Tiện ích -->
     <string name="a_thanh_pho_mau">📍 Hà Nội</string>
     <string name="a_nhiet_do_chua_co">—°</string>

@@ -37,13 +37,17 @@
                 android:layout_marginTop="48dp"
                 android:visibility="gone" />
 
-            <!-- 1. Thẻ hồ sơ Slate Navy thanh lịch -->
+            <!-- 1. Thẻ hồ sơ Slate Navy thanh lịch. Bấm: đã đăng nhập → Sửa tài khoản, khách → Đăng nhập -->
             <LinearLayout
                 android:id="@+id/theVipTaiKhoan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/nen_the_ho_so"
+                android:clickable="true"
+                android:contentDescription="@string/c_mo_sua_tai_khoan"
                 android:elevation="3dp"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -163,6 +167,17 @@
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
+
+                    <!-- Mũi tên "›" cuối hàng: chỉ hiện khi đã đăng nhập (bấm thẻ mở Sửa tài khoản) -->
+                    <ImageView
+                        android:id="@+id/imgMuiTenHoSo"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginStart="6dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/c_ic_mui_ten"
+                        android:visibility="gone"
+                        app:tint="@color/white" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -441,7 +456,7 @@
                         app:drawableTopCompat="@drawable/c_ic_phan_hoi" />
 
                     <TextView
-                        android:id="@+id/btnDoiTen"
+                        android:id="@+id/btnGame"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -449,12 +464,12 @@
                         android:gravity="center"
                         android:maxLines="2"
                         android:padding="4dp"
-                        android:text="Đổi họ tên"
+                        android:text="@string/c_nut_game"
                         android:textColor="@color/mau_chu"
                         android:textSize="11.5sp"
                         android:visibility="gone"
                         app:drawableTint="@color/mau_chu"
-                        app:drawableTopCompat="@drawable/c_ic_sua" />
+                        app:drawableTopCompat="@drawable/c_ic_game" />
 
                     <TextView
                         android:id="@+id/btnMoTienIchTk"

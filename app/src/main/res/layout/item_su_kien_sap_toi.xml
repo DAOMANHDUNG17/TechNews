@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 dòng trong mục "Sự kiện sắp tới" ở màn Lịch (LichActivity thêm bằng code).
+     Trái: ô ngày + thứ. Giữa: tên sự kiện (+ nhãn Nghỉ lễ), âm lịch. Phải: Hôm nay / Ngày mai / Còn N ngày -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <!-- Ô ngày: "24/12" + "Thứ Năm" -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/nen_o_ngay_sap_toi"
+        android:gravity="center"
+        android:minWidth="72dp"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:id="@+id/txtNgaySuKien"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mau_chinh_dam"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtThuSuKien"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Giữa: tên sự kiện, nhãn Nghỉ lễ, âm lịch -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Tên + nhãn "Nghỉ lễ" cùng hàng; tên dài thì tự xuống dòng, nhãn vẫn giữ chỗ -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtTenSuKien"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Nhãn "Nghỉ lễ" (chỉ hiện khi is_day_off) -->
+            <TextView
+                android:id="@+id/txtNghiLe"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/nen_nhan_nghi_le"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="1dp"
+                android:text="@string/a_nghi_le"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- "3/11 âm" -->
+        <TextView
+            android:id="@+id/txtAmSuKien"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Phải: "Hôm nay" / "Ngày mai" / "Còn N ngày" -->
+    <TextView
+        android:id="@+id/txtConLai"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textColor="@color/mau_chu"
+        android:textSize="13sp" />
+</LinearLayout>

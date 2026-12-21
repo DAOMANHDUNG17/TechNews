@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nội dung hộp thoại Đổi mật khẩu ở màn Sửa tài khoản (moduleC – Khánh) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="4dp">
+
+    <EditText
+        android:id="@+id/edtMatKhauHienTai"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/vien_o_tim_kiem"
+        android:hint="@string/c_goi_y_mat_khau_hien_tai"
+        android:importantForAutofill="no"
+        android:inputType="textPassword"
+        android:padding="12dp"
+        android:textColor="@color/mau_chu"
+        android:textColorHint="@color/mau_chu_nhat"
+        android:textSize="16sp" />
+
+    <EditText
+        android:id="@+id/edtMatKhauMoi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/vien_o_tim_kiem"
+        android:hint="@string/c_goi_y_mat_khau_moi_doi"
+        android:importantForAutofill="no"
+        android:inputType="textPassword"
+        android:padding="12dp"
+        android:textColor="@color/mau_chu"
+        android:textColorHint="@color/mau_chu_nhat"
+        android:textSize="16sp" />
+
+    <!-- Quy tắc mật khẩu mới: để ngoài ô (gợi ý trong ô 1 dòng sẽ bị cắt khi chữ Rất lớn) -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="4dp"
+        android:text="@string/c_mat_khau_it_nhat_8"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="12.5sp" />
+
+    <EditText
+        android:id="@+id/edtNhapLaiMatKhau"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/vien_o_tim_kiem"
+        android:hint="@string/c_goi_y_nhap_lai_mat_khau_moi"
+        android:importantForAutofill="no"
+        android:inputType="textPassword"
+        android:padding="12dp"
+        android:textColor="@color/mau_chu"
+        android:textColorHint="@color/mau_chu_nhat"
+        android:textSize="16sp" />
+
+    <!-- Câu báo lỗi (ẩn khi không có lỗi) -->
+    <TextView
+        android:id="@+id/txtLoiHopThoai"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/mau_loi"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</LinearLayout>

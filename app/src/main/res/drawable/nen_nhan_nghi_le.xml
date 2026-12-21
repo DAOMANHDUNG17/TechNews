@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền nhãn "Nghỉ lễ" ở danh sách Sự kiện sắp tới (màn Lịch): màu chính, bo tròn -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/mau_chinh" />
+    <corners android:radius="999dp" />
+</shape>

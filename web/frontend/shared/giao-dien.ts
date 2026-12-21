@@ -1,4 +1,4 @@
-// Giao diện Website Admin (W-UI): tông đỏ tươi – trắng.
+// Giao diện Website Admin (W-UI): tông đỏ thẫm – trắng.
 // ĐÂY LÀ CHỖ DUY NHẤT khai báo màu. Trang trong module không tự ghi mã màu:
 // dùng theme.useToken() (vd. token.colorPrimary) hoặc MAU dưới đây nếu thật cần.
 // THEME_TECHNEWS là object thường (không dùng algorithm/hàm) vì app/layout.tsx là Server Component.
@@ -6,12 +6,12 @@
 import type { ThemeConfig } from "antd";
 
 export const MAU = {
-  /** Màu chính (đỏ tươi): nút chính, link, số liệu, mục menu đang chọn. */
-  chinh: "#E0182D",
-  /** Đỏ rất nhạt: nền mục menu đang chọn, khối nhấn nhẹ. */
-  chinhNhat: "#FDE8EA",
+  /** Màu chính (đỏ thẫm): nút chính, link, số liệu, mục menu đang chọn. */
+  chinh: "#C8102E",
+  /** Đỏ rất nhạt (cùng tông màu chính): nền mục menu đang chọn, khối nhấn nhẹ. */
+  chinhNhat: "#FAE7EA",
   /** Đỏ nhạt hơn nữa: nền khi rê chuột lên mục menu. */
-  chinhRatNhat: "#FEF3F4",
+  chinhRatNhat: "#FDF3F4",
   /** Nền vùng nội dung (xám ấm rất nhạt). */
   nenTrang: "#F7F5F5",
   /** Trắng: menu trái, header, khối nội dung. */
@@ -25,7 +25,7 @@ export const MAU = {
   /** Chữ nhãn nhóm menu (TỔNG QUAN, NỘI DUNG...). */
   chuNhom: "#A39A9B",
   /** Sọc chéo trang trí trên thẻ chào (màu chính, mờ ~13%). */
-  socTrangTri: "rgba(224, 24, 45, 0.13)",
+  socTrangTri: "rgba(200, 16, 46, 0.13)",
 } as const;
 
 /** Bóng nhẹ của thẻ trắng (kiểu S-Link, W-UI2). */
