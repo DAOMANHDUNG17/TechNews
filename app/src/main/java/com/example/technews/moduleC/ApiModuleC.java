@@ -6,6 +6,7 @@ import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.Profile;
 
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -36,9 +37,16 @@ public interface ApiModuleC {
     @GET("api/me")
     Call<PhanHoiDuLieu<Profile>> layHoSo(@Header("Authorization") String token);
 
-    // PATCH /api/me: đổi họ tên (1–100 ký tự) → hồ sơ sau khi đổi
+    // PATCH /api/me: sửa 1 hoặc nhiều trường full_name, phone, gender, location → hồ sơ sau khi sửa.
+    // Chỉ cho vào Map trường cần sửa; phone/gender/location gửi "" = xóa. Sai → 400 kèm câu lỗi
     @PATCH("api/me")
-    Call<PhanHoiDuLieu<Profile>> doiHoTen(@Header("Authorization") String token, @Body ThongTinDoiTen thongTin);
+    Call<PhanHoiDuLieu<Profile>> suaHoSo(@Header("Authorization") String token, @Body Map<String, Object> thayDoi);
+
+    // POST /api/me/password: đổi mật khẩu → 200 { ok: true }. Mật khẩu hiện tại sai → 400 (không phải 401).
+    // Đổi xong máy chủ hủy mọi phiên → phải đăng nhập lại bằng mật khẩu mới để lấy token mới
+    @POST("api/me/password")
+    Call<PhanHoiDuLieu<KetQuaDoiMatKhau>> doiMatKhau(@Header("Authorization") String token,
+                                                     @Body ThongTinDoiMatKhau thongTin);
 
     // POST /api/me/feedback: gửi phản hồi → 201. Gửi trùng nội dung trong 1 phút → 409
     @POST("api/me/feedback")
@@ -82,13 +90,20 @@ public interface ApiModuleC {
         }
     }
 
-    // Body gửi lên khi đổi họ tên: { full_name }
-    class ThongTinDoiTen {
-        public String full_name;
+    // Body gửi lên khi đổi mật khẩu: { current_password, new_password }
+    class ThongTinDoiMatKhau {
+        public String current_password;
+        public String new_password;
 
-        public ThongTinDoiTen(String hoTen) {
-            this.full_name = hoTen;
+        public ThongTinDoiMatKhau(String matKhauCu, String matKhauMoi) {
+            this.current_password = matKhauCu;
+            this.new_password = matKhauMoi;
         }
+    }
+
+    // Kết quả đổi mật khẩu: { ok: true }
+    class KetQuaDoiMatKhau {
+        public boolean ok;
     }
 
     // Body gửi lên khi gửi phản hồi: { type, title, content }

@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -14,7 +13,6 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -37,7 +35,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 // Màn Tài khoản (C02 – Khánh): xem hồ sơ, mở Bài đã lưu / Lịch sử đọc / Bình luận của tôi, phần phản hồi,
-// đổi họ tên, đăng xuất. Chưa đăng nhập thì mời đăng nhập.
+// mở Sửa tài khoản (bấm thẻ hồ sơ), đăng xuất. Chưa đăng nhập thì mời đăng nhập.
 public class TaiKhoanActivity extends AppCompatActivity {
 
     // (1) Khai báo view
@@ -57,9 +55,10 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private TextView btnBinhLuanCuaToi;
     private TextView btnGuiPhanHoi;
     private TextView btnPhanHoiCuaToi;
-    private TextView btnDoiTen;
+    private TextView btnGame;
     private TextView btnDangXuat;
     private View theVipTaiKhoan;
+    private ImageView imgMuiTenHoSo;
     private View txtTieuDeKhach;
     private TextView txtHuyHieuVip;
     private TextView txtChuoiDoc;
@@ -125,9 +124,10 @@ public class TaiKhoanActivity extends AppCompatActivity {
         btnBinhLuanCuaToi = findViewById(R.id.btnBinhLuanCuaToi);
         btnGuiPhanHoi = findViewById(R.id.btnGuiPhanHoi);
         btnPhanHoiCuaToi = findViewById(R.id.btnPhanHoiCuaToi);
-        btnDoiTen = findViewById(R.id.btnDoiTen);
+        btnGame = findViewById(R.id.btnGame);
         btnDangXuat = findViewById(R.id.btnDangXuat);
         theVipTaiKhoan = findViewById(R.id.theVipTaiKhoan);
+        imgMuiTenHoSo = findViewById(R.id.imgMuiTenHoSo);
         txtTieuDeKhach = findViewById(R.id.txtTieuDeKhach);
         txtHuyHieuVip = findViewById(R.id.txtHuyHieuVip);
         txtChuoiDoc = findViewById(R.id.txtChuoiDoc);
@@ -146,7 +146,9 @@ public class TaiKhoanActivity extends AppCompatActivity {
         btnBinhLuanCuaToi.setOnClickListener(v -> startActivity(new Intent(this, BinhLuanCuaToiActivity.class)));
         btnGuiPhanHoi.setOnClickListener(v -> startActivity(new Intent(this, GuiPhanHoiActivity.class)));
         btnPhanHoiCuaToi.setOnClickListener(v -> startActivity(new Intent(this, PhanHoiCuaToiActivity.class)));
-        btnDoiTen.setOnClickListener(v -> moHopThoaiDoiTen());
+        btnGame.setOnClickListener(v ->
+                Toast.makeText(this, R.string.c_game_dang_phat_trien, Toast.LENGTH_SHORT).show());
+        theVipTaiKhoan.setOnClickListener(v -> moSuaTaiKhoan());
         btnDangXuat.setOnClickListener(v -> dangXuat());
         findViewById(R.id.bannerTyGiaCrystal).setOnClickListener(v ->
                 startActivity(new Intent(this, com.example.technews.moduleB.TyGiaActivity.class)));
@@ -225,63 +227,13 @@ public class TaiKhoanActivity extends AppCompatActivity {
         hienChuaDangNhap(R.string.c_het_phien);
     }
 
-    // Mở hộp thoại đổi họ tên, điền sẵn tên hiện tại
-    private void moHopThoaiDoiTen() {
-        View noiDung = getLayoutInflater().inflate(R.layout.hop_thoai_doi_ten, null);
-        EditText edtHoTenMoi = noiDung.findViewById(R.id.edtHoTenMoi);
-        TextView txtLoiDoiTen = noiDung.findViewById(R.id.txtLoiDoiTen);
-        edtHoTenMoi.setText(txtHoTen.getText());
-        edtHoTenMoi.setSelection(edtHoTenMoi.length());
-
-        AlertDialog hopThoai = new AlertDialog.Builder(this)
-                .setTitle(R.string.c_nut_doi_ten)
-                .setView(noiDung)
-                .setPositiveButton(R.string.c_nut_luu, null)
-                .setNegativeButton(R.string.c_nut_huy, null)
-                .show();
-        // Gắn sau khi hiện để hộp thoại không tự đóng khi nhập sai
-        hopThoai.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String hoTen = edtHoTenMoi.getText().toString().trim();
-            if (hoTen.isEmpty()) {
-                hienLoiDoiTen(txtLoiDoiTen, getString(R.string.c_hay_nhap_ho_ten));
-            } else {
-                doiHoTen(hoTen, hopThoai, txtLoiDoiTen);
-            }
-        });
-    }
-
-    // Gọi PATCH /api/me, xong thì đóng hộp thoại và hiện tên mới
-    private void doiHoTen(String hoTen, AlertDialog hopThoai, TextView txtLoiDoiTen) {
-        Button btnLuu = hopThoai.getButton(AlertDialog.BUTTON_POSITIVE);
-        btnLuu.setEnabled(false);
-        txtLoiDoiTen.setVisibility(View.GONE);
-        Call<PhanHoiDuLieu<Profile>> lanGoi =
-                api.doiHoTen(PhienDangNhap.layToken(this), new ApiModuleC.ThongTinDoiTen(hoTen));
-        lanGoi.enqueue(new Callback<PhanHoiDuLieu<Profile>>() {
-            @Override
-            public void onResponse(@NonNull Call<PhanHoiDuLieu<Profile>> call,
-                                   @NonNull Response<PhanHoiDuLieu<Profile>> phanHoi) {
-                if (isDestroyed()) return;
-                if (phanHoi.isSuccessful()) {
-                    hopThoai.dismiss();
-                    Toast.makeText(TaiKhoanActivity.this, R.string.c_doi_ten_thanh_cong, Toast.LENGTH_SHORT).show();
-                    taiDuLieu();
-                } else if (XuLyLoi.laHetPhien(phanHoi)) {
-                    hopThoai.dismiss();
-                    hetPhien();
-                } else {
-                    btnLuu.setEnabled(true);
-                    hienLoiDoiTen(txtLoiDoiTen, XuLyLoi.layThongBao(phanHoi));
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<PhanHoiDuLieu<Profile>> call, @NonNull Throwable loi) {
-                if (isDestroyed()) return;
-                btnLuu.setEnabled(true);
-                hienLoiDoiTen(txtLoiDoiTen, XuLyLoi.thongBaoMatMang());
-            }
-        });
+    // Bấm thẻ hồ sơ: đã đăng nhập → Sửa tài khoản (quay lại thì onResume tải lại tên mới), khách → Đăng nhập
+    private void moSuaTaiKhoan() {
+        if (PhienDangNhap.daDangNhap(this)) {
+            startActivity(new Intent(this, SuaTaiKhoanActivity.class));
+        } else {
+            ChuyenMan.moDangNhap(this);
+        }
     }
 
     // (4) Hiển thị: ẩn hết các view, mỗi trạng thái tự bật phần của mình
@@ -289,8 +241,8 @@ public class TaiKhoanActivity extends AppCompatActivity {
         khungNoiDung.setGravity(Gravity.TOP);
         View[] cacView = {pbDangTai, imgChuaDangNhap, txtTieuDeKhach, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen,
                 txtEmail, btnDangNhap, btnThuLai, btnDaLuu, btnLichSuDoc, btnBinhLuanCuaToi, btnGuiPhanHoi,
-                btnPhanHoiCuaToi, btnDoiTen, btnDangXuat, khungLoiTaiKhoan, khungDichVuCrystal, khungTienIchKhach,
-                txtChuoiDoc};
+                btnPhanHoiCuaToi, btnGame, btnDangXuat, khungLoiTaiKhoan, khungDichVuCrystal, khungTienIchKhach,
+                txtChuoiDoc, imgMuiTenHoSo};
         for (View v : cacView) v.setVisibility(View.GONE);
     }
 
@@ -325,6 +277,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         txtEmail.setText(hoSo.email);
         txtHoTen.setVisibility(View.VISIBLE);
         txtEmail.setVisibility(View.VISIBLE);
+        imgMuiTenHoSo.setVisibility(View.VISIBLE);
         NhanChuoiDoc.hien(this, txtChuoiDoc);
         khungDichVuCrystal.setVisibility(View.VISIBLE);
         btnDaLuu.setVisibility(View.VISIBLE);
@@ -332,7 +285,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         btnBinhLuanCuaToi.setVisibility(View.VISIBLE);
         btnGuiPhanHoi.setVisibility(View.VISIBLE);
         btnPhanHoiCuaToi.setVisibility(View.VISIBLE);
-        btnDoiTen.setVisibility(View.VISIBLE);
+        btnGame.setVisibility(View.VISIBLE);
         btnDangXuat.setVisibility(View.VISIBLE);
     }
 
@@ -354,11 +307,5 @@ public class TaiKhoanActivity extends AppCompatActivity {
         btnThuLai.setVisibility(View.VISIBLE);
         khungDichVuCrystal.setVisibility(View.VISIBLE);
         btnDangXuat.setVisibility(View.VISIBLE);
-    }
-
-    // Hiện câu lỗi trong hộp thoại đổi họ tên
-    private void hienLoiDoiTen(TextView txtLoiDoiTen, String cauLoi) {
-        txtLoiDoiTen.setText(cauLoi);
-        txtLoiDoiTen.setVisibility(View.VISIBLE);
     }
 }
