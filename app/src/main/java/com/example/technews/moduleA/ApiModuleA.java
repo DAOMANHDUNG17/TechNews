@@ -40,6 +40,11 @@ public interface ApiModuleA {
     @GET("api/utilities/calendar/month")
     Call<PhanHoiDuLieu<LichThang>> layLichThang(@Query("year") int nam, @Query("month") int thang);
 
+    // GET /api/utilities/calendar/upcoming?days&limit: ngày lễ + mùng 1 / rằm từ hôm nay (giờ Việt Nam),
+    // ngày tăng dần. days 1–366, limit 1–50
+    @GET("api/utilities/calendar/upcoming")
+    Call<PhanHoiDuLieu<SuKienSapToi>> laySuKienSapToi(@Query("days") int soNgay, @Query("limit") int soMuc);
+
     // GET /api/utilities/weather/cities: các thành phố xem được thời tiết
     @GET("api/utilities/weather/cities")
     Call<PhanHoiDuLieu<List<ThanhPho>>> layCacThanhPho();

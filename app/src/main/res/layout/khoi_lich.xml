@@ -89,6 +89,19 @@
             android:textColor="@color/mau_chinh_dam"
             android:textSize="12.5sp" />
 
+        <!-- "Sắp tới: 24/12 · Đêm Giáng sinh · còn 3 ngày" (GD2-SUKIEN). Lỗi / không có → ẩn.
+             3 dòng để cỡ chữ Rất lớn vẫn thấy "còn N ngày" ở cuối -->
+        <TextView
+            android:id="@+id/txtSapToi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="12.5sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

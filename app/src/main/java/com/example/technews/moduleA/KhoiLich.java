@@ -24,6 +24,7 @@ import retrofit2.Response;
 // Móc nối thẻ Lịch Việt ở tab Tiện ích (layout/khoi_lich.xml), gọi từ TienIchActivity.onResume().
 // Ngày, âm lịch, sự kiện lấy từ GET /api/utilities/calendar (không gửi ngày = hôm nay giờ Việt Nam).
 // Mỗi lần quay lại tab là 1 thẻ mới nên thẻ luôn về hôm nay.
+// Dòng "Sắp tới" lấy từ GET /api/utilities/calendar/upcoming (GD2-SUKIEN); lỗi thì chỉ ẩn dòng đó.
 public class KhoiLich {
 
     private final Activity manHinh;
@@ -36,9 +37,14 @@ public class KhoiLich {
     private TextView txtNgayAm;
     private TextView txtNamAm;
     private TextView txtSuKien;
+    private TextView txtSapToi;
 
     private Calendar ngayDangHien = Calendar.getInstance(); // ngày của máy cho tới khi API trả lời
     private Call<PhanHoiDuLieu<NgayLich>> lanGoi;           // lần gọi API đang chờ
+
+    // Số ngày xét và số mục lấy cho dòng "Sắp tới": lấy vài mục để bỏ được sự kiện của chính hôm nay
+    private static final int SO_NGAY_SAP_TOI = 60;
+    private static final int SO_MUC_SAP_TOI = 5;
 
     // (2) Xóa thẻ cũ (tránh nhân đôi khi quay lại tab), thêm thẻ mới vào khung rồi tải hôm nay
     public static void hien(Activity manHinh, LinearLayout khung) {
@@ -48,6 +54,7 @@ public class KhoiLich {
         khoi.anhXa();
         khoi.ganSuKien();
         khoi.taiDuLieu(null);
+        khoi.taiSapToi();
     }
 
     private KhoiLich(Activity manHinh, LinearLayout khung) {
@@ -63,6 +70,7 @@ public class KhoiLich {
         txtNgayAm = the.findViewById(R.id.txtNgayAm);
         txtNamAm = the.findViewById(R.id.txtNamAm);
         txtSuKien = the.findViewById(R.id.txtSuKien);
+        txtSapToi = the.findViewById(R.id.txtSapToi);
     }
 
     // Gắn sự kiện: Đổi ngày; bấm thẻ hoặc Xem lịch tháng thì mở màn Lịch ở ngày đang hiện
@@ -95,6 +103,42 @@ public class KhoiLich {
                 if (!call.isCanceled()) hienAmLichTrong(R.string.a_loi_am_lich);
             }
         });
+    }
+
+    // Gọi API sự kiện sắp tới cho dòng "Sắp tới" (luôn tính từ hôm nay, không theo ngày đang chọn)
+    private void taiSapToi() {
+        ApiClient.taoApi(ApiModuleA.class).laySuKienSapToi(SO_NGAY_SAP_TOI, SO_MUC_SAP_TOI)
+                .enqueue(new Callback<PhanHoiDuLieu<SuKienSapToi>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiDuLieu<SuKienSapToi>> call,
+                                           @NonNull Response<PhanHoiDuLieu<SuKienSapToi>> phanHoi) {
+                        if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().data != null) {
+                            hienSapToi(phanHoi.body().data);
+                        } else {
+                            txtSapToi.setVisibility(View.GONE);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiDuLieu<SuKienSapToi>> call, @NonNull Throwable loi) {
+                        txtSapToi.setVisibility(View.GONE); // lỗi: chỉ ẩn dòng này, phần còn lại của thẻ giữ nguyên
+                    }
+                });
+    }
+
+    // Mục đầu tiên còn ≥ 1 ngày (bỏ sự kiện của chính hôm nay); không có thì ẩn dòng
+    private void hienSapToi(SuKienSapToi sapToi) {
+        if (sapToi.items != null) {
+            for (SuKienSapToi.Muc muc : sapToi.items) {
+                if (muc.days_left >= 1) {
+                    txtSapToi.setText(manHinh.getString(R.string.a_sap_toi,
+                            muc.chuNgayNgan(), muc.title, muc.chuConLaiThuong(manHinh)));
+                    txtSapToi.setVisibility(View.VISIBLE);
+                    return;
+                }
+            }
+        }
+        txtSapToi.setVisibility(View.GONE);
     }
 
     // (4) Điền cả thẻ theo ngày API trả
