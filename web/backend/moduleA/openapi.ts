@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, giá xăng, lịch sử đọc, thống kê tương tác).
+// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, giá xăng, lịch sử đọc, thống kê tương tác, video ngắn).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_A], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -283,6 +283,58 @@ const ChuoiNgayDoc = {
 };
 
 const taiKhoanKhoa = moTaLoi("Tài khoản bị khóa", "ACCOUNT_LOCKED", "Tài khoản đã bị khóa");
+
+/** Schema ShortVideo (VIDEO-BE1) — video ngắn công khai. */
+const ShortVideo = {
+  type: "object",
+  required: ["id", "youtube_id", "title", "channel_name", "created_at", "like_count", "comment_count"],
+  properties: {
+    id: { type: "integer", format: "int64" },
+    youtube_id: { type: "string", pattern: "^[A-Za-z0-9_-]{11}$", description: "Mã video YouTube (11 ký tự). App phát bằng trình phát nhúng của YouTube." },
+    title: { type: "string", maxLength: 200 },
+    channel_name: { type: "string", maxLength: 100, description: "Tên kênh YouTube (lấy từ oEmbed), hiện để ghi nguồn." },
+    created_at: { type: "string", format: "date-time" },
+    like_count: { type: "integer", minimum: 0, description: "Số tim." },
+    comment_count: { type: "integer", minimum: 0, description: "Số bình luận đang hiện." },
+  },
+};
+
+/** Schema AdminShortVideo — ShortVideo + is_visible, updated_at. */
+const AdminShortVideo = {
+  allOf: [
+    ShortVideo,
+    {
+      type: "object",
+      required: ["is_visible", "updated_at"],
+      properties: {
+        is_visible: { type: "boolean", description: "false = ẩn khỏi App." },
+        updated_at: { type: "string", format: "date-time" },
+      },
+    },
+  ],
+};
+
+const viDuVideo = {
+  id: 1,
+  youtube_id: "aBcDeFgHiJk",
+  title: "Mẹo Git trong 60 giây",
+  channel_name: "Kênh Lập Trình",
+  created_at: "2026-12-22T08:00:00.000Z",
+  like_count: 0,
+  comment_count: 0,
+};
+
+/** Tham số đường dẫn {id} của video. */
+const thamSoMaVideo = {
+  name: "id",
+  in: "path",
+  required: true,
+  description: "Mã video trong database (số nguyên dương), không phải mã YouTube.",
+  schema: { type: "integer", format: "int64", minimum: 1 },
+  example: 1,
+};
+
+const khongThayVideo = moTaLoi("Không có video này", "NOT_FOUND", "Không tìm thấy video");
 
 export const duongDanModuleA: MoTaDuongDan = {
   // W06 (A08) — backend/moduleA/tin-cong-khai/api.ts → layDanhSachDanhMuc
@@ -1149,6 +1201,160 @@ export const duongDanModuleA: MoTaDuongDan = {
         },
         "401": loi(401),
         "403": taiKhoanKhoa,
+        "500": loi(500),
+      },
+    },
+  },
+  // VIDEO-BE1 — backend/moduleA/video-ngan/api.ts → layDanhSachVideo
+  "/api/videos": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layDanhSachVideo",
+      summary: "Danh sách video ngắn (cho App)",
+      description:
+        "Công khai. Video đang hiện, mới nhất trước (created_at giảm rồi id giảm), tối đa 200, " +
+        "**không phân trang** (App nhận đủ danh sách 1 lần rồi tự đảo thứ tự). Máy chủ chỉ giữ mã video, không giữ file video.",
+      security: [],
+      responses: {
+        "200": {
+          description: "Video ngắn",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "array", items: ShortVideo }),
+              example: { data: [viDuVideo] },
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
+  // VIDEO-BE1 — backend/moduleA/video-ngan/api.ts → layDanhSachVideoAdmin, themVideoAdmin
+  "/api/admin/videos": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layDanhSachVideoAdmin",
+      summary: "Danh sách video ngắn (Admin, gồm cả video ẩn)",
+      description: "Mọi video, cùng thứ tự với /api/videos, không phân trang (tối đa 1000).",
+      security: [{ bearerAuth: [] }],
+      responses: {
+        "200": {
+          description: "Video + is_visible, updated_at",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "array", items: AdminShortVideo }),
+              example: { data: [{ ...viDuVideo, is_visible: true, updated_at: "2026-12-22T08:00:00.000Z" }] },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loi(403),
+        "500": loi(500),
+      },
+    },
+    post: {
+      tags: [TAG_MODULE_A],
+      operationId: "themVideoAdmin",
+      summary: "Thêm video ngắn từ link YouTube",
+      description:
+        "url: chỉ https, host youtube.com / www.youtube.com / m.youtube.com / youtu.be; dạng /shorts/<mã>, " +
+        "/watch?v=<mã>, /embed/<mã>, youtu.be/<mã> (tham số thừa như ?si= bị bỏ qua). " +
+        "Máy chủ hỏi oEmbed của YouTube (không cần key) để lấy tiêu đề và tên kênh. " +
+        "title trống → dùng tiêu đề của YouTube (quá 200 ký tự thì cắt); Admin gửi title quá 200 ký tự → 400. " +
+        "channel_name luôn lấy từ YouTube (cắt còn 100), Admin không sửa được. Video mới luôn đang hiện.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["url"],
+              properties: {
+                url: { type: "string", example: "https://www.youtube.com/shorts/aBcDeFgHiJk" },
+                title: { type: "string", maxLength: 200, nullable: true, description: "Trống = tiêu đề của YouTube." },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "201": {
+          description: "Đã thêm (like_count = 0, comment_count = 0, is_visible = true)",
+          content: { "application/json": { schema: taoDuLieu(AdminShortVideo) } },
+        },
+        "400": {
+          description: "Sai link, video không dùng được, hoặc tiêu đề sai",
+          content: {
+            "application/json": {
+              schema: schema("Loi"),
+              examples: {
+                saiLink: { summary: "Không phải link YouTube", value: { error: { code: "VALIDATION_ERROR", message: "Link phải là video YouTube, vd. https://www.youtube.com/shorts/..." } } },
+                khongDungDuoc: { summary: "YouTube trả 400/401/403/404", value: { error: { code: "VALIDATION_ERROR", message: "Video không tồn tại, ở chế độ riêng tư hoặc không cho nhúng" } } },
+                tieuDe: { summary: "Tiêu đề quá dài", value: { error: { code: "VALIDATION_ERROR", message: "Tiêu đề tối đa 200 ký tự" } } },
+              },
+            },
+          },
+        },
+        "401": loi(401),
+        "403": loi(403),
+        "409": moTaLoi("Video đã có (trùng mã YouTube, kể cả khi gửi link dạng khác)", "DUPLICATE", "Video này đã có trong danh sách"),
+        "500": loi(500),
+        "502": loi(502),
+      },
+    },
+  },
+  // VIDEO-BE1 — backend/moduleA/video-ngan/api.ts → suaVideoAdmin, xoaVideoAdmin
+  "/api/admin/videos/{id}": {
+    patch: {
+      tags: [TAG_MODULE_A],
+      operationId: "suaVideoAdmin",
+      summary: "Sửa tiêu đề / ẩn, hiện video ngắn",
+      description:
+        "Gửi trường nào thì đổi trường đó. title: 1–200 ký tự. is_visible chỉ nhận true/false. " +
+        "Không đổi được video (url, youtube_id) và tên kênh (channel_name) → 400. Trả video đọc lại kèm like_count, comment_count.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaVideo],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              minProperties: 1,
+              properties: {
+                title: { type: "string", minLength: 1, maxLength: 200, example: "TEST-Đổi tiêu đề" },
+                is_visible: { type: "boolean", example: false },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Video sau khi sửa",
+          content: { "application/json": { schema: taoDuLieu(AdminShortVideo) } },
+        },
+        "400": moTaLoi("Sai dữ liệu, mã video sai, hoặc không có gì để đổi", "VALIDATION_ERROR", "Không có thông tin nào để cập nhật"),
+        "401": loi(401),
+        "403": loi(403),
+        "404": khongThayVideo,
+        "500": loi(500),
+      },
+    },
+    delete: {
+      tags: [TAG_MODULE_A],
+      operationId: "xoaVideoAdmin",
+      summary: "Xóa video ngắn",
+      description: "Xóa luôn tim và bình luận của video (on delete cascade).",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaVideo],
+      responses: {
+        "204": { description: "Đã xóa (không có body)" },
+        "400": moTaLoi("Mã video không phải số nguyên dương", "VALIDATION_ERROR", "Mã video không hợp lệ"),
+        "401": loi(401),
+        "403": loi(403),
+        "404": khongThayVideo,
         "500": loi(500),
       },
     },

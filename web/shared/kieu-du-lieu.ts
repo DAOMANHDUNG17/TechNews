@@ -128,6 +128,20 @@ export type Feedback = {
   user_full_name?: string;
 };
 
+/** Video ngắn công khai (GET /api/videos). youtube_id: mã 11 ký tự; channel_name: tên kênh, để ghi nguồn. */
+export type ShortVideo = {
+  id: number;
+  youtube_id: string;
+  title: string;
+  channel_name: string;
+  created_at: string;
+  like_count: number;
+  comment_count: number;
+};
+
+/** Video ở trang Admin (GET/POST /api/admin/videos, PATCH /api/admin/videos/:id). */
+export type AdminShortVideo = ShortVideo & { is_visible: boolean; updated_at: string };
+
 /** Số liệu trang Thống kê của Website Admin (GET /api/admin/stats). Mọi số đếm là number. */
 export type AdminStats = {
   total_articles: number;
