@@ -13,6 +13,7 @@ import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.POST;
+import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 // Các API module A (Trang chủ, Danh mục, Tìm kiếm, Lịch Việt, Thời tiết, Giá xăng, Lịch sử đọc, Video ngắn) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleA.class)
@@ -57,6 +58,17 @@ public interface ApiModuleA {
     // token: "Bearer ..." hoặc null (chưa đăng nhập vẫn xem được)
     @GET("api/videos")
     Call<PhanHoiDuLieu<List<VideoNgan>>> layVideo(@Header("Authorization") String token);
+
+    // POST /api/me/video-likes: tim video (cần đăng nhập) → 201 { like_count, liked: true }.
+    // Đã tim từ trước → 409; video ẩn / không có → 404
+    @POST("api/me/video-likes")
+    Call<PhanHoiDuLieu<LuotThichVideo>> timVideo(@Header("Authorization") String token,
+                                                 @Body YeuCauThichVideo yeuCau);
+
+    // DELETE /api/me/video-likes/{id}: bỏ tim (cần đăng nhập) → 200 { like_count, liked: false }. Chưa tim → 404
+    @DELETE("api/me/video-likes/{id}")
+    Call<PhanHoiDuLieu<LuotThichVideo>> boTimVideo(@Header("Authorization") String token,
+                                                   @Path("id") long maVideo);
 
     // GET /api/utilities/fuel-prices: giá xăng dầu vùng 1, vùng 2 (giá tham khảo)
     @GET("api/utilities/fuel-prices")

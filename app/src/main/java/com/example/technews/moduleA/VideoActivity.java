@@ -7,6 +7,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -21,14 +22,21 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
+import com.example.technews.chung.ChuyenMan;
+import com.example.technews.chung.PhanHoiDanhSach;
 import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.PhienDangNhap;
 import com.example.technews.chung.ThanhTabDuoi;
 import com.example.technews.chung.XuLyLoi;
+import com.example.technews.moduleC.ApiModuleC;
+import com.example.technews.moduleC.BinhLuanActivity;
+import com.example.technews.moduleC.Comment;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -37,6 +45,8 @@ import retrofit2.Response;
 // Tab Video (VIDEO-APP1 – Dũng): vuốt dọc xem video ngắn, mỗi video 1 trang, video đang xem tự phát.
 // API: GET /api/videos (đủ danh sách 1 lần). Mỗi lần bấm vào tab (onNewIntent) thì tải lại và đảo thứ tự.
 // Xem quá video cuối thì quay vòng (VideoAdapter). Mỗi lúc chỉ 1 video phát, và chỉ phát khi trang đã dừng hẳn.
+// VIDEO-APP2: tim (POST / DELETE /api/me/video-likes) và bình luận (mở BinhLuanActivity kèm MA_VIDEO).
+// Kết quả API cập nhật thẳng object VideoNgan + view của trang, KHÔNG notifyItemChanged (video sẽ bị tải lại).
 public class VideoActivity extends AppCompatActivity {
 
     // (1) Khai báo view
@@ -47,7 +57,21 @@ public class VideoActivity extends AppCompatActivity {
     private TextView txtThongBao;
     private Button btnThuLai;
 
-    private final VideoAdapter adapter = new VideoAdapter();
+    private final VideoAdapter adapter = new VideoAdapter(new VideoAdapter.XuLyNut() {
+        @Override
+        public void bamTim(VideoAdapter.KhungVideo khung, VideoNgan video) {
+            xuLyBamTim(khung, video);
+        }
+
+        @Override
+        public void bamBinhLuan(VideoNgan video) {
+            moBinhLuan(video);
+        }
+    });
+    // Mã các video đang gửi tim / bỏ tim (chặn bấm trùng khi chưa có kết quả)
+    private final Set<Long> dangGuiTim = new HashSet<>();
+    // Video vừa mở màn Bình luận: quay về thì đếm lại số bình luận của đúng video này
+    private VideoNgan videoVuaXemBinhLuan;
     // Trang đang hiện trên màn / trang đang phát (-1 = không phát trang nào)
     private int viTriDangXem = 0;
     private int viTriDangPhat = -1;
@@ -86,6 +110,11 @@ public class VideoActivity extends AppCompatActivity {
         // TechNewsApp đặt màu chữ thanh trạng thái ở onActivityStarted; màn này nền đen nên chữ phải trắng
         new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
         if (!dangTai && !adapter.rong()) phatTrang(viTriDangXem);
+        // Vừa ở màn Bình luận về (có thể đã gửi bình luận) → đếm lại số bình luận
+        if (videoVuaXemBinhLuan != null) {
+            capNhatSoBinhLuan(videoVuaXemBinhLuan);
+            videoVuaXemBinhLuan = null;
+        }
     }
 
     // Sang màn khác, bấm Home, tắt màn hình → tắt tiếng ngay
@@ -233,6 +262,7 @@ public class VideoActivity extends AppCompatActivity {
     private void phatTrang(int viTri) {
         VideoAdapter.KhungVideo khung = layKhung(viTri);
         if (khung == null) return;
+        khung.hienTimVaSoBinhLuan(); // trang vẽ sẵn từ trước có thể đang hiện số cũ (cùng video ở trang khác vừa đổi)
         khung.phat(adapter.layVideo(viTri), dangTatTieng);
         khungDangPhat = khung;
         viTriDangPhat = viTri;
@@ -251,5 +281,103 @@ public class VideoActivity extends AppCompatActivity {
         btnTiengVideo.setImageResource(dangTatTieng ? R.drawable.ic_loa_tat : R.drawable.ic_loa_bat);
         btnTiengVideo.setContentDescription(getString(dangTatTieng ? R.string.a_bat_tieng : R.string.a_tat_tieng));
         if (khungDangPhat != null) khungDangPhat.datTieng(dangTatTieng);
+    }
+
+    // (5) Tim: chưa đăng nhập → màn Đăng nhập; đang gửi cho video này → bỏ qua; đã tim → bỏ tim, chưa → tim
+    private void xuLyBamTim(VideoAdapter.KhungVideo khung, VideoNgan video) {
+        String token = PhienDangNhap.layToken(this);
+        if (!PhienDangNhap.daDangNhap(this) || token == null) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        if (dangGuiTim.contains(video.id)) return;
+        dangGuiTim.add(video.id);
+        khung.btnTim.setEnabled(false);
+        boolean boTim = video.liked;
+
+        ApiModuleA api = ApiClient.taoApi(ApiModuleA.class);
+        Call<PhanHoiDuLieu<LuotThichVideo>> lanGoi = boTim
+                ? api.boTimVideo(token, video.id)
+                : api.timVideo(token, new YeuCauThichVideo(video.id));
+        lanGoi.enqueue(new Callback<PhanHoiDuLieu<LuotThichVideo>>() {
+            @Override
+            public void onResponse(@NonNull Call<PhanHoiDuLieu<LuotThichVideo>> call,
+                                   @NonNull Response<PhanHoiDuLieu<LuotThichVideo>> phanHoi) {
+                dangGuiTim.remove(video.id);
+                if (isFinishing() || isDestroyed()) return;
+                if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().data != null) {
+                    LuotThichVideo ketQua = phanHoi.body().data;
+                    video.like_count = Math.max(0, ketQua.like_count);
+                    video.liked = ketQua.liked;
+                } else if (!boTim && phanHoi.code() == 409) {
+                    video.liked = true;   // đã tim từ trước (vd. ở máy khác): số tim máy chủ đã tính rồi
+                } else if (boTim && phanHoi.code() == 404) {
+                    video.liked = false;  // đã bỏ tim từ trước
+                } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                    PhienDangNhap.xoa(VideoActivity.this);
+                    Toast.makeText(VideoActivity.this, R.string.a_het_phien_video, Toast.LENGTH_SHORT).show();
+                    ChuyenMan.moDangNhap(VideoActivity.this);
+                } else {
+                    Toast.makeText(VideoActivity.this, XuLyLoi.layThongBao(phanHoi), Toast.LENGTH_SHORT).show();
+                }
+                xongTim(khung, video);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PhanHoiDuLieu<LuotThichVideo>> call, @NonNull Throwable loi) {
+                dangGuiTim.remove(video.id);
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(VideoActivity.this, XuLyLoi.thongBaoMatMang(), Toast.LENGTH_SHORT).show();
+                xongTim(khung, video); // số và tim giữ nguyên
+            }
+        });
+    }
+
+    // Gửi tim xong: mở khóa nút nếu trang vẫn đang gắn video này (trang đã dùng cho video khác thì để yên),
+    // rồi vẽ lại tim + số ở mọi trang đang gắn video này
+    private void xongTim(VideoAdapter.KhungVideo khung, VideoNgan video) {
+        if (khung.layVideo() == video) khung.btnTim.setEnabled(true);
+        veLaiCacTrangCua(video);
+    }
+
+    // Vẽ lại tim + số ở các trang ĐANG gắn đúng object này. Trang đã dùng cho video khác thì không đổi view
+    private void veLaiCacTrangCua(VideoNgan video) {
+        RecyclerView ds = (RecyclerView) dsVideo.getChildAt(0);
+        if (ds == null) return;
+        for (int i = 0; i < ds.getChildCount(); i++) {
+            RecyclerView.ViewHolder khung = ds.getChildViewHolder(ds.getChildAt(i));
+            if (khung instanceof VideoAdapter.KhungVideo && ((VideoAdapter.KhungVideo) khung).layVideo() == video) {
+                ((VideoAdapter.KhungVideo) khung).hienTimVaSoBinhLuan();
+            }
+        }
+    }
+
+    // (6) Bình luận: mở màn Bình luận của video (chưa đăng nhập vẫn xem được, màn đó tự hiện nút Đăng nhập)
+    private void moBinhLuan(VideoNgan video) {
+        videoVuaXemBinhLuan = video;
+        Intent yDinh = new Intent(this, BinhLuanActivity.class);
+        yDinh.putExtra(BinhLuanActivity.MA_VIDEO, video.id);
+        startActivity(yDinh);
+    }
+
+    // Quay về từ màn Bình luận: GET /api/videos/{id}/comments?page=1&limit=1 → meta.total = số bình luận đang hiện
+    private void capNhatSoBinhLuan(VideoNgan video) {
+        ApiClient.taoApi(ApiModuleC.class).layBinhLuanCuaVideo(video.id, 1, 1)
+                .enqueue(new Callback<PhanHoiDanhSach<Comment>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiDanhSach<Comment>> call,
+                                           @NonNull Response<PhanHoiDanhSach<Comment>> phanHoi) {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().meta != null) {
+                            video.comment_count = Math.max(0, phanHoi.body().meta.total);
+                            veLaiCacTrangCua(video);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiDanhSach<Comment>> call, @NonNull Throwable loi) {
+                        // Mất mạng: giữ số cũ, không báo (không phải thao tác người dùng vừa bấm)
+                    }
+                });
     }
 }

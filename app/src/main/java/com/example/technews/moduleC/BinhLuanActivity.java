@@ -38,7 +38,11 @@ import retrofit2.Response;
 // Màn Bình luận của 1 bài (C12 – Khánh), mở từ nút Bình luận ở Chi tiết bài qua NutBinhLuan.
 // Ai cũng xem được bình luận đang hiện; đã đăng nhập thì gửi được. Máy chủ tự lọc từ cấm:
 // không có từ cấm → hiện ngay; có từ cấm → tự ẩn (Admin vẫn Ẩn / Hiện lại được trên Web).
+// VIDEO-APP2: mở kèm MA_VIDEO (từ tab Video) thì dùng API bình luận video; cùng khuôn Comment nên phần còn lại giữ nguyên.
 public class BinhLuanActivity extends AppCompatActivity {
+
+    // Extra mã video ngắn (mở từ tab Video). Có mã video thì bỏ qua mã bài
+    public static final String MA_VIDEO = "video_id";
 
     // Số bình luận lấy mỗi trang và số ký tự tối đa (khớp máy chủ)
     private static final int SO_BINH_LUAN = 20;
@@ -60,6 +64,7 @@ public class BinhLuanActivity extends AppCompatActivity {
 
     private BinhLuanAdapter adapterBinhLuan;
     private long maBai;
+    private long maVideo;
     private int trangHienTai = 1;
     // Lần gọi danh sách gần nhất, giữ lại để hủy khi tải lại hoặc đóng màn
     private Call<PhanHoiDanhSach<Comment>> lanGoi;
@@ -70,8 +75,9 @@ public class BinhLuanActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         maBai = getIntent().getLongExtra(ChuyenMan.MA_BAI, -1);
-        if (maBai <= 0) {
-            // Thiếu mã bài → báo rồi đóng màn
+        maVideo = getIntent().getLongExtra(MA_VIDEO, -1);
+        if (maBai <= 0 && maVideo <= 0) {
+            // Thiếu cả mã bài lẫn mã video → báo rồi đóng màn
             Toast.makeText(this, R.string.c_thieu_ma_bai, Toast.LENGTH_SHORT).show();
             finish();
             return;
@@ -152,13 +158,17 @@ public class BinhLuanActivity extends AppCompatActivity {
         });
     }
 
-    // (3) Gọi GET /api/articles/{id}/comments theo số trang; trang 1 thay danh sách, trang sau nối thêm
+    // (3) Gọi GET /api/articles/{id}/comments (hoặc /api/videos/{id}/comments) theo số trang;
+    // trang 1 thay danh sách, trang sau nối thêm
     private void taiTrang(int trang) {
         if (lanGoi != null) lanGoi.cancel();
         if (trang == 1) hienDangTai();
         btnTaiThem.setEnabled(false);
 
-        lanGoi = ApiClient.taoApi(ApiModuleC.class).layBinhLuanCuaBai(maBai, trang, SO_BINH_LUAN);
+        ApiModuleC api = ApiClient.taoApi(ApiModuleC.class);
+        lanGoi = maVideo > 0
+                ? api.layBinhLuanCuaVideo(maVideo, trang, SO_BINH_LUAN)
+                : api.layBinhLuanCuaBai(maBai, trang, SO_BINH_LUAN);
         lanGoi.enqueue(new Callback<PhanHoiDanhSach<Comment>>() {
             @Override
             public void onResponse(@NonNull Call<PhanHoiDanhSach<Comment>> call,
@@ -182,7 +192,7 @@ public class BinhLuanActivity extends AppCompatActivity {
         });
     }
 
-    // Kiểm tra ô nhập rồi gọi POST /api/me/comments
+    // Kiểm tra ô nhập rồi gọi POST /api/me/comments (hoặc /api/me/video-comments)
     private void guiBinhLuan() {
         String noiDung = edtBinhLuan.getText().toString().trim();
         if (noiDung.isEmpty()) {
@@ -197,8 +207,11 @@ public class BinhLuanActivity extends AppCompatActivity {
         }
         btnGui.setEnabled(false);
 
-        lanGui = ApiClient.taoApi(ApiModuleC.class)
-                .guiBinhLuan(PhienDangNhap.layToken(this), new ApiModuleC.ThongTinBinhLuan(maBai, noiDung));
+        ApiModuleC api = ApiClient.taoApi(ApiModuleC.class);
+        String token = PhienDangNhap.layToken(this);
+        lanGui = maVideo > 0
+                ? api.guiBinhLuanVideo(token, new ApiModuleC.ThongTinBinhLuanVideo(maVideo, noiDung))
+                : api.guiBinhLuan(token, new ApiModuleC.ThongTinBinhLuan(maBai, noiDung));
         lanGui.enqueue(new Callback<PhanHoiDuLieu<Comment>>() {
             @Override
             public void onResponse(@NonNull Call<PhanHoiDuLieu<Comment>> call,
