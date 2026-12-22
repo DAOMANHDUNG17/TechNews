@@ -1,0 +1,38 @@
+# Mỗi lần push lên dev/<tên>: nếu chưa có PR mở vào develop thì tự tạo,
+# nhờ Dũng duyệt và bật auto-merge. Dũng Approve + check kiem-tra-web PASS
+# → PR tự merge vào develop. main không liên quan.
+name: Tự tạo PR vào develop
+
+on:
+  push:
+    branches: ["dev/**"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  tu-tao-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tạo PR (nếu chưa có) và bật auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          NHANH: ${{ github.ref_name }}
+          NGUOI_PUSH: ${{ github.actor }}
+        run: |
+          so_pr=$(gh pr list --head "$NHANH" --base develop --state open --json number -q '.[0].number')
+          if [ -z "$so_pr" ]; then
+            if ! gh pr create --head "$NHANH" --base develop \
+                --title "Gộp $NHANH vào develop" \
+                --body "PR tự tạo khi $NGUOI_PUSH push lên \`$NHANH\`. Dũng xem **Files changed** rồi **Approve** → tự merge khi check \`kiem-tra-web\` PASS." \
+                --reviewer DAOMANHDUNG17; then
+              echo "Không tạo được PR (có thể nhánh chưa có gì mới so với develop)."
+              exit 0
+            fi
+            so_pr=$(gh pr list --head "$NHANH" --base develop --state open --json number -q '.[0].number')
+          else
+            echo "Đã có PR #$so_pr, commit mới tự vào PR đó."
+          fi
+          gh pr merge "$so_pr" --auto --merge

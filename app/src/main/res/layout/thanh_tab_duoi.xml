@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thanh tab dưới Crystal SuperApp: nền trắng sạch, tab đang chọn nổi pill xanh băng -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/mau_the"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="6dp">
+
+    <TextView
+        android:id="@+id/tabTrangChu"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_trang_chu"
+        android:drawablePadding="2dp"
+        android:gravity="center"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:text="@string/tab_trang_chu"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/tabDanhMuc"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_danh_muc"
+        android:drawablePadding="2dp"
+        android:gravity="center"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:text="@string/tab_danh_muc"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/tabTienIch"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_tien_ich"
+        android:drawablePadding="2dp"
+        android:gravity="center"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:text="@string/tab_tien_ich"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/tabTaiKhoan"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_tai_khoan"
+        android:drawablePadding="2dp"
+        android:gravity="center"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:text="@string/tab_tai_khoan"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="11sp" />
+
+</LinearLayout>

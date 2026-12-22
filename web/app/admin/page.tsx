@@ -1,2 +1,3 @@
-import TrangDangXayDung from "@/frontend/shared/TrangDangXayDung";
-export default function Page() { return <TrangDangXayDung />; }
+// W12 → frontend/moduleA/thong-ke/TrangThongKe (Dũng)
+import TrangThongKe from "@/frontend/moduleA/thong-ke/TrangThongKe";
+export default function Page() { return <TrangThongKe />; }

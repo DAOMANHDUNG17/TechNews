@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô 1 ngày trong thẻ Thời tiết: thứ, biểu tượng, cao/thấp. Rộng chia đều (weight 1) trong khungCacNgay -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_margin="3dp"
+    android:layout_weight="1"
+    android:background="@drawable/nen_o_ngay"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <!-- Thứ -->
+    <TextView
+        android:id="@+id/txtThu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/chua_co_so_lieu"
+        android:textColor="@color/white"
+        android:textSize="12sp" />
+
+    <!-- Biểu tượng thời tiết (emoji) -->
+    <TextView
+        android:id="@+id/txtBieuTuong"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/a_bieu_tuong_mau"
+        android:textSize="18sp" />
+
+    <!-- Nhiệt độ cao / thấp -->
+    <TextView
+        android:id="@+id/txtCaoThap"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/a_cao_thap_chua_co"
+        android:textColor="@color/white"
+        android:textSize="12sp" />
+
+</LinearLayout>

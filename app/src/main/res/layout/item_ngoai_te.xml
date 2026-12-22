@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô 1 ngoại tệ kiểu Crystal trong thẻ Ngoại tệ: ô con bo góc 14dp nền #EEF4FC -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="8dp"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="116dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/nen_o_ngoai_te"
+        android:orientation="vertical"
+        android:padding="11dp">
+
+        <TextView
+            android:id="@+id/txtMaNgoaiTe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mau_chu"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtGiaNgoaiTe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="@string/chua_co_so_lieu"
+            android:textColor="@color/mau_chu"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtDoiNgoaiTe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/chua_co_so_lieu"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Giữ id vachNgoaiTe (ẩn đi vì ô đã bo góc tách biệt) để KhoiNgoaiTe không đổi logic -->
+    <View
+        android:id="@+id/vachNgoaiTe"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+</LinearLayout>

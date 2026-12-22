@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Bảng giá xăng dầu (moduleA – Dũng): mọi mặt hàng, giá Vùng 1 và Vùng 2. Back để quay về -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mau_nen"
+    android:orientation="vertical"
+    tools:context=".moduleA.GiaXangActivity">
+
+    <!-- Thanh tiêu đề -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Vùng cuộn: mỗi lúc chỉ hiện 1 thứ (đang tải / bảng giá / lỗi) -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Vòng xoay khi đang tải -->
+            <ProgressBar
+                android:id="@+id/pbDangTai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="48dp"
+                android:visibility="gone" />
+
+            <!-- Câu lỗi (chữ đỏ) -->
+            <TextView
+                android:id="@+id/txtThongBao"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="48dp"
+                android:gravity="center"
+                android:padding="16dp"
+                android:textColor="@color/mau_loi"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <!-- Nút Thử lại (chỉ hiện khi lỗi) -->
+            <Button
+                android:id="@+id/btnThuLai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nut_thu_lai"
+                android:visibility="gone" />
+
+            <!-- Bảng giá + ghi chú -->
+            <LinearLayout
+                android:id="@+id/khungNoiDung"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/nen_the"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <!-- Hàng tiêu đề cột -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/a_cot_mat_hang"
+                            android:textColor="@color/mau_chu_phu"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="76dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:text="@string/a_cot_vung_1"
+                            android:textColor="@color/mau_chu_phu"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="76dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:text="@string/a_cot_vung_2"
+                            android:textColor="@color/mau_chu_phu"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Đường kẻ -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/mau_vien" />
+
+                    <!-- Mỗi mặt hàng 1 dòng item_dong_gia_xang.xml (Java thêm vào) -->
+                    <LinearLayout
+                        android:id="@+id/khungBangGia"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <!-- "Nguồn: …, kỳ dd/MM/yyyy. Giá chỉ mang tính tham khảo." -->
+                <TextView
+                    android:id="@+id/txtNguonXang"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="@color/mau_chu_phu"
+                    android:textSize="13sp" />
+
+                <!-- Giải thích Vùng 2 -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/a_giai_thich_vung_2"
+                    android:textColor="@color/mau_chu_phu"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

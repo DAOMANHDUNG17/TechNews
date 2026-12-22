@@ -5,6 +5,25 @@
 -- Không xóa tài khoản trong Supabase Auth (auth.users).
 -- =====================================================================
 drop trigger if exists trg_auth_user_created on auth.users;
+-- Từ cấm (08_loc_tu_cam.sql); bảng comments xóa ở phần Giai đoạn 2
+drop table if exists public.banned_words cascade;
+drop function if exists public.tim_tu_cam(text);
+drop function if exists public.chuan_hoa_binh_luan(text);
+-- 1 bài nhiều danh mục (06_nhieu_danh_muc.sql)
+drop view  if exists public.public_articles cascade;
+drop table if exists public.article_categories cascade;
+drop function if exists public.set_extra_categories(bigint, bigint[]);
+-- Giai đoạn 2 (04_giai_doan_2.sql)
+drop table if exists public.comments           cascade;
+drop table if exists public.article_likes      cascade;
+drop table if exists public.reading_history    cascade;
+drop table if exists public.gold_price_history cascade;
+drop table if exists public.gold_prices        cascade;
+drop table if exists public.exchange_rates     cascade;
+drop function if exists public.check_comment();
+drop function if exists public.log_gold_price();
+drop function if exists public.keep_prev_rate();
+-- Giai đoạn 1
 drop view  if exists public.admin_stats;
 drop view  if exists public.public_articles;
 drop table if exists public.feedback   cascade;
@@ -14,6 +33,7 @@ drop table if exists public.categories cascade;
 drop table if exists public.profiles   cascade;
 drop function if exists public.handle_new_user();
 drop function if exists public.check_article_status();
+drop function if exists public.sync_main_category();
 drop function if exists public.check_feedback();
 drop function if exists public.set_updated_at();
 drop function if exists public.is_admin();

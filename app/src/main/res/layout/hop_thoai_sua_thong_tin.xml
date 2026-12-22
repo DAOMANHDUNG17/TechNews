@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nội dung hộp thoại sửa 1 thông tin ở màn Sửa tài khoản (moduleC – Khánh):
+     họ tên / số điện thoại / địa điểm. Gợi ý, kiểu nhập, độ dài do SuaTaiKhoanActivity đặt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="4dp">
+
+    <!-- Ô nhập, điền sẵn giá trị cũ -->
+    <EditText
+        android:id="@+id/edtGiaTri"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/vien_o_tim_kiem"
+        android:importantForAutofill="no"
+        android:padding="12dp"
+        android:textColor="@color/mau_chu"
+        android:textColorHint="@color/mau_chu_nhat"
+        android:textSize="16sp" />
+
+    <!-- Câu báo lỗi (ẩn khi không có lỗi) -->
+    <TextView
+        android:id="@+id/txtLoiHopThoai"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/mau_loi"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</LinearLayout>

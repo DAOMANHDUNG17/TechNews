@@ -1,0 +1,90 @@
+<!-- Chuỗi của moduleB (Thịnh): Chi tiết bài, link gốc, Đã lưu -->
+<resources>
+    <!-- Chi tiết bài -->
+    <string name="b_tieu_de_chi_tiet">Chi tiết bài</string>
+    <string name="b_mo_ta_quay_lai">Quay lại</string>
+    <string name="b_thieu_ma_bai">Không tìm thấy bài viết</string>
+    <string name="b_mo_ta_anh_bai">Ảnh bài viết</string>
+    <string name="b_tieu_de_ghi_chu_sv">Dành cho sinh viên CNTT</string>
+    <!-- %1$s = tên nguồn (source_name) -->
+    <string name="b_nguon_bai">Nguồn: %1$s</string>
+    <string name="b_nut_doc_bai_goc">Đọc bài gốc ↗</string>
+    <string name="b_nut_luu_bai">Lưu bài</string>
+    <string name="b_nut_bo_luu">Bỏ lưu</string>
+    <string name="b_nut_bao_link_loi">Báo lỗi</string>
+    <string name="b_khong_co_noi_dung">Bài viết chưa có nội dung</string>
+    <string name="b_link_goc_khong_hop_le">Đường dẫn bài gốc không hợp lệ</string>
+    <string name="b_khong_mo_duoc_link">Không tìm thấy ứng dụng để mở liên kết</string>
+    <string name="b_xac_nhan_bao_loi_tieu_de">Xác nhận báo link lỗi</string>
+    <string name="b_xac_nhan_bao_loi_noi_dung">Bạn muốn gửi báo link lỗi cho bài viết này tới quản trị viên?</string>
+    <string name="b_nut_gui_bao_loi">Gửi báo lỗi</string>
+    <string name="b_nut_huy">Hủy</string>
+    <string name="b_da_gui_bao_loi">Đã gửi báo lỗi</string>
+    <!-- %1$s = tiêu đề bài viết -->
+    <string name="b_tieu_de_bao_loi">Link lỗi: %1$s</string>
+    <!-- %1$s = đường dẫn source_url -->
+    <string name="b_noi_dung_bao_loi">Đường dẫn bài gốc bị lỗi: %1$s</string>
+    <string name="b_noi_dung_bao_loi_khong_link">Bài viết không có đường dẫn bài gốc hợp lệ.</string>
+    <string name="b_da_luu_bai">Đã lưu bài viết</string>
+    <string name="b_da_bo_luu_bai">Đã bỏ lưu bài viết</string>
+
+    <!-- Hàng nút Tương tác ở Chi tiết bài (GĐ2) -->
+    <string name="b_nut_thich">Thích</string>
+    <!-- %1$d = số lượt thích -->
+    <string name="b_thich_chua">♡ %1$d</string>
+    <string name="b_thich_roi">♥ %1$d</string>
+    <string name="b_nut_nghe">Nghe bài</string>
+    <string name="b_nut_dung">Dừng</string>
+    <string name="b_chua_co_giong_doc_viet">Máy chưa có giọng đọc tiếng Việt</string>
+    <string name="b_dang_chuan_bi_giong_doc">Đang chuẩn bị giọng đọc…</string>
+    <string name="b_nut_binh_luan">Bình luận</string>
+
+    <!-- Màn giữ chỗ GĐ2 (Thịnh làm thật) -->
+    <string name="b_tieu_de_ty_gia">Tỷ giá ngoại tệ</string>
+
+    <!-- Thẻ Ngoại tệ ở tab Tiện ích -->
+    <string name="b_ngoai_te_usd">🇺🇸 USD</string>
+    <string name="b_ngoai_te_eur">🇪🇺 EUR</string>
+    <string name="b_ngoai_te_jpy">🇯🇵 JPY</string>
+    <string name="b_nguon_ty_gia_chua_co">Tỷ giá tham khảo · Nguồn: —\nCập nhật: —</string>
+    <!-- %1$s = tên nguồn (ExchangeRate-API) -->
+    <string name="b_nguon_ty_gia_the">Tỷ giá tham khảo · %1$s</string>
+    <!-- %1$s = %2$s: cờ và mã ngoại tệ -->
+    <string name="b_co_va_ma">%1$s %2$s</string>
+    <!-- %1$s = số phần trăm đã định dạng -->
+    <string name="b_ty_gia_tang">▲ %1$s%%</string>
+    <string name="b_ty_gia_giam">▼ %1$s%%</string>
+
+    <!-- Màn Tỷ giá và Đổi tiền (B11) -->
+    <string name="b_tieu_de_doi_tien">Đổi tiền</string>
+    <string name="b_chon_ngoai_te">Chọn ngoại tệ</string>
+    <string name="b_goi_y_so_tien">Nhập số tiền…</string>
+    <string name="b_chieu_ngoai_te_sang_vnd">Ngoại tệ → VND</string>
+    <string name="b_chieu_vnd_sang_ngoai_te">VND → Ngoại tệ</string>
+    <string name="b_nut_doi_tien">Đổi tiền</string>
+    <string name="b_tieu_de_bang_ty_gia">Bảng tỷ giá tham khảo (1 đơn vị → VND)</string>
+    <!-- %1$s = cờ, %2$s = mã, %3$s = tên ngoại tệ -->
+    <string name="b_muc_spinner_ngoai_te">%1$s %2$s - %3$s</string>
+    <!-- %1$s = số VND đã định dạng -->
+    <string name="b_gia_vnd">%1$s VND</string>
+    <!-- %1$s = nguồn, %2$s = ngày giờ cập nhật -->
+    <string name="b_nguon_va_cap_nhat">Tỷ giá tham khảo – Nguồn: %1$s · Cập nhật lúc %2$s</string>
+    <!-- %1$s = số gốc, %2$s = đơn vị gốc, %3$s = kết quả, %4$s = đơn vị đích -->
+    <string name="b_ket_qua_doi_tien">%1$s %2$s = %3$s %4$s</string>
+    <string name="b_don_vi_vnd">VND</string>
+    <string name="b_loi_so_tien_trong">Vui lòng nhập số tiền</string>
+    <string name="b_loi_so_tien_khong_hop_le">Số tiền không hợp lệ</string>
+    <string name="b_loi_so_tien_nho_hon_0">Số tiền phải lớn hơn 0</string>
+    <string name="b_loi_so_tien_qua_lon">Số tiền tối đa 1.000.000.000</string>
+    <string name="b_loi_thap_phan">Tối đa 2 chữ số thập phân</string>
+    <string name="b_khong_co_du_lieu_ty_gia">Chưa có dữ liệu tỷ giá</string>
+
+    <!-- Đã lưu -->
+    <string name="b_tieu_de_da_luu">Đã lưu</string>
+    <!-- %1$s = thời gian lưu đã định dạng -->
+    <string name="b_thoi_gian_luu">Đã lưu: %1$s</string>
+    <string name="b_moi_dang_nhap_da_luu">Đăng nhập để xem bài đã lưu</string>
+    <string name="b_nut_dang_nhap">Đăng nhập</string>
+    <string name="b_chua_luu_bai_nao">Bạn chưa lưu bài nào</string>
+    <string name="b_nut_tai_them">Tải thêm</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền ảnh bìa chi tiết bài tông đỏ chuyển sắc đồng bộ logo TechNews -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:centerColor="#D91B2C"
+        android:endColor="#FF4A5B"
+        android:startColor="#991B1B"
+        android:type="linear" />
+</shape>

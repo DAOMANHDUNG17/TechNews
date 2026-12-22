@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn Trang chủ Crystal SuperApp (moduleA – Dũng) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/nen_man_hinh"
+    android:orientation="vertical"
+    tools:context=".moduleA.TrangChuActivity">
+
+    <!-- Thanh tiêu đề 2 dòng + badge cam + nút tìm kiếm -->
+    <include layout="@layout/thanh_tieu_de" />
+
+    <!-- Hàng chip danh mục vuốt ngang (chip đầu 'Mới nhất' xanh #2B6EFF) -->
+    <HorizontalScrollView
+        android:id="@+id/cuonDanhMuc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="6dp"
+        android:clipToPadding="false"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/khungDanhMuc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="4dp" />
+    </HorizontalScrollView>
+
+    <!-- Giữ ID txtTieuDeMuc ẩn để tương thích, tiêu đề mục đã nằm đẹp dưới dải 4 nút kẹo -->
+    <TextView
+        android:id="@+id/txtTieuDeMuc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <!-- Vùng nội dung chính -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ProgressBar
+            android:id="@+id/pbDangTai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/dsBaiViet"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="10dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txtThongBao"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="16dp"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnThuLai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/mau_chinh"
+            android:text="@string/nut_thu_lai"
+            android:textColor="@color/white"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/mau_vien" />
+
+    <include layout="@layout/thanh_tab_duoi" />
+
+</LinearLayout>

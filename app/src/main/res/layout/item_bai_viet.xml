@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ bài viết Crystal Card 1:1 ScreenBench: nền trắng bo góc 18dp, bóng xanh nhẹ, ảnh 82dp bên phải -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="14dp"
+    android:layout_marginTop="5dp"
+    android:layout_marginEnd="14dp"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/nen_the"
+    android:elevation="3dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <!-- Cột chữ bên trái -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtDanhMuc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.03"
+            android:textAllCaps="true"
+            android:textColor="@color/mau_chinh_dam"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtTieuDe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:textColor="@color/mau_chu"
+            android:textSize="14.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtTomTat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="11.5sp" />
+
+        <TextView
+            android:id="@+id/txtNgayDang"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/mau_chu_nhat"
+            android:textSize="10.5sp" />
+    </LinearLayout>
+
+    <!-- Ảnh bài bo góc 14dp bên phải -->
+    <ImageView
+        android:id="@+id/imgAnhBai"
+        android:layout_width="82dp"
+        android:layout_height="82dp"
+        android:background="@drawable/anh_mac_dinh"
+        android:contentDescription="@string/a_mo_ta_anh_bai"
+        android:scaleType="centerCrop" />
+</LinearLayout>

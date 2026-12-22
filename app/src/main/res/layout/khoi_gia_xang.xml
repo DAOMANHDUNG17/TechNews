@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ Giá xăng ở tab Tiện ích (moduleA – Dũng). KhoiGiaXang.hien(...) inflate và thêm các dòng giá -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/nen_the"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- "Kỳ điều chỉnh: 17/12/2026" (API không có ngày thì ẩn) -->
+    <TextView
+        android:id="@+id/txtKyDieuChinh"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <!-- Câu đang tải / lỗi -->
+    <TextView
+        android:id="@+id/txtThongBaoXang"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/a_dang_tai_gia_xang"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="15sp" />
+
+    <!-- 3 dòng giá Vùng 1: mỗi dòng 1 item_gia_xang.xml (Java thêm vào) -->
+    <LinearLayout
+        android:id="@+id/khungGia"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone" />
+</LinearLayout>

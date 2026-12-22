@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 ô ngày trong lưới Lịch Việt: ngày dương (to), ngày âm (nhỏ), chấm sự kiện.
+     Nền ô (hôm nay, đang chọn) do NgayLichAdapter đặt -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="2dp"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingTop="4dp">
+
+    <!-- Ngày dương -->
+    <TextView
+        android:id="@+id/txtNgayDuong"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/mau_chu"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <!-- Ngày âm (mùng 1 ghi kèm tháng, vd. 1/11) -->
+    <TextView
+        android:id="@+id/txtNgayAm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="11sp" />
+
+    <!-- Chấm báo ngày có sự kiện (không có thì để trống chỗ) -->
+    <TextView
+        android:id="@+id/txtChamSuKien"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:text="@string/a_cham_su_kien"
+        android:textColor="@color/mau_nut_cam_chu"
+        android:textSize="11sp"
+        android:visibility="invisible" />
+</LinearLayout>

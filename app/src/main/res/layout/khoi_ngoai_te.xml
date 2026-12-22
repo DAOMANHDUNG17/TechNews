@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ Ngoại tệ ở tab Tiện ích (moduleB – Thịnh): hàng ô ngoại tệ vuốt ngang + nguồn, giờ cập nhật.
+     KhoiNgoaiTe.hien(...) inflate và thêm mỗi ngoại tệ 1 ô item_ngoai_te.xml -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/nen_the"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- Hàng ô ngoại tệ: vuốt ngang, không hiện thanh cuộn -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <!-- Khung chứa các ô ngoại tệ (Java thêm vào) -->
+        <LinearLayout
+            android:id="@+id/khungDanhSachNgoaiTe"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <!-- Đường kẻ -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="8dp"
+        android:background="@color/mau_vien" />
+
+    <!-- Nguồn tỷ giá và thời gian cập nhật (2 dòng) -->
+    <TextView
+        android:id="@+id/txtNguonTyGia"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/b_nguon_ty_gia_chua_co"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="12sp"
+        android:textStyle="italic" />
+
+</LinearLayout>

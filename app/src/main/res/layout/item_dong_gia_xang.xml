@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 dòng trong màn Bảng giá xăng dầu: tên + đơn vị | Vùng 1 | Vùng 2. Độ rộng cột khớp hàng tiêu đề -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <!-- Cột Mặt hàng -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtTenXang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mau_chu"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/txtDonVi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Cột Vùng 1 -->
+    <TextView
+        android:id="@+id/txtVung1"
+        android:layout_width="76dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textColor="@color/mau_nut_cam_chu"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- Cột Vùng 2 -->
+    <TextView
+        android:id="@+id/txtVung2"
+        android:layout_width="76dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textColor="@color/mau_chu"
+        android:textSize="15sp" />
+</LinearLayout>

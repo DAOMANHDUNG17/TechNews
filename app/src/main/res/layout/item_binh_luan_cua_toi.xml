@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 dòng ở màn Bình luận của tôi (C13 – moduleC – Khánh): tên bài, nội dung, giờ gửi | trạng thái -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="16dp"
+    android:layout_marginTop="12dp"
+    android:layout_marginEnd="16dp"
+    android:background="@drawable/nen_the"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- Tên bài viết (đậm) -->
+    <TextView
+        android:id="@+id/txtTenBai"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/mau_chu"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- Nội dung bình luận -->
+    <TextView
+        android:id="@+id/txtNoiDung"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:lineSpacingExtra="2dp"
+        android:maxLines="4"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="14sp" />
+
+    <!-- Hàng dưới: giờ gửi bên trái, nhãn trạng thái bên phải -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Giờ gửi -->
+        <TextView
+            android:id="@+id/txtThoiGian"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/mau_chu_nhat"
+            android:textSize="12sp" />
+
+        <!-- Nhãn trạng thái: Đã hiện / Bị ẩn / Chờ duyệt -->
+        <TextView
+            android:id="@+id/txtTrangThai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>

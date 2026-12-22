@@ -1,0 +1,180 @@
+<!-- Chuỗi của moduleA (Dũng): Trang chủ, Danh mục, Tìm kiếm, Lịch Việt, Thời tiết, Lịch sử đọc -->
+<resources>
+    <!-- Trang chủ -->
+    <string name="a_tieu_de_trang_chu">TechNews</string>
+    <string name="a_tin_moi_nhat">Tin mới nhất</string>
+    <string name="a_chua_co_bai">Chưa có bài viết nào</string>
+
+    <!-- Tab Danh mục (danh sách các danh mục) -->
+    <string name="a_tieu_de_danh_sach_danh_muc">Danh mục</string>
+    <string name="a_chua_co_danh_muc">Chưa có danh mục nào</string>
+
+    <!-- Danh mục (bài của 1 danh mục) -->
+    <string name="a_khong_tim_thay_danh_muc">Không tìm thấy danh mục</string>
+    <string name="a_danh_muc_chua_co_bai">Danh mục này chưa có bài viết</string>
+
+    <!-- Tiêu đề 3 màn GĐ2 -->
+    <string name="a_tieu_de_thoi_tiet">Thời tiết</string>
+    <string name="a_tieu_de_lich_su_doc">Lịch sử đọc</string>
+    <string name="a_tieu_de_lich">Lịch Việt</string>
+
+    <!-- Thẻ Lịch Việt ở tab Tiện ích -->
+    <string name="a_thu_chua_co">THỨ —</string>
+    <string name="a_thang_nam_chua_co">TH.— - ——</string>
+    <!-- %1$d = tháng (1–12), %2$d = năm, vd. "TH.12 - 2026" -->
+    <string name="a_thang_nam">TH.%1$d - %2$d</string>
+    <string name="a_ngay_am_chua_co">Âm lịch: —</string>
+    <string name="a_nam_am_chua_co">Năm —</string>
+    <string name="a_nut_doi_ngay">📅 Đổi ngày</string>
+    <string name="a_nut_xem_lich_thang">🗓️ Xem lịch tháng</string>
+    <!-- Thứ trong tuần, theo thứ tự Calendar.DAY_OF_WEEK: [0] = Chủ nhật -->
+    <string-array name="a_cac_thu">
+        <item>CHỦ NHẬT</item>
+        <item>THỨ HAI</item>
+        <item>THỨ BA</item>
+        <item>THỨ TƯ</item>
+        <item>THỨ NĂM</item>
+        <item>THỨ SÁU</item>
+        <item>THỨ BẢY</item>
+    </string-array>
+    <!-- Ngày âm: %1$d = ngày, %2$d = tháng, vd. "10/11"; tháng nhuận "1/6 (nhuận)" -->
+    <string name="a_ngay_am">%1$d/%2$d</string>
+    <string name="a_ngay_am_nhuan">%1$d/%2$d (nhuận)</string>
+    <string name="a_am_lich">Âm lịch: %1$s</string>
+    <!-- %1$s = can chi, vd. "Năm Bính Ngọ" -->
+    <string name="a_nam_am">Năm %1$s</string>
+    <string name="a_khong_co_su_kien">Không có sự kiện</string>
+    <string name="a_loi_am_lich">Không tải được âm lịch</string>
+
+    <!-- Màn Lịch Việt (lịch tháng) -->
+    <string name="a_nut_thang_truoc">‹</string>
+    <string name="a_nut_thang_sau">›</string>
+    <string name="a_mo_ta_thang_truoc">Tháng trước</string>
+    <string name="a_mo_ta_thang_sau">Tháng sau</string>
+    <string name="a_hom_nay">Hôm nay</string>
+    <!-- %1$d = tháng, %2$d = năm -->
+    <string name="a_thang_dang_xem">Tháng %1$d / %2$d</string>
+    <string name="a_cot_t2">T2</string>
+    <string name="a_cot_t3">T3</string>
+    <string name="a_cot_t4">T4</string>
+    <string name="a_cot_t5">T5</string>
+    <string name="a_cot_t6">T6</string>
+    <string name="a_cot_t7">T7</string>
+    <string name="a_cot_cn">CN</string>
+    <string name="a_cham_su_kien">●</string>
+    <!-- %1$s = thứ, rồi ngày, tháng, năm, vd. "Thứ Sáu, 18/12/2026" -->
+    <string name="a_ngay_chon">%1$s, %2$02d/%3$02d/%4$d</string>
+    <!-- %1$s = ngày âm, %2$s = can chi -->
+    <string name="a_am_lich_day_du">Âm lịch: %1$s năm %2$s</string>
+
+    <!-- Sự kiện sắp tới (GD2-SUKIEN): thẻ Lịch + màn Lịch -->
+    <string name="a_su_kien_sap_toi">Sự kiện sắp tới</string>
+    <!-- %1$s = "24/12", %2$s = tên sự kiện, %3$s = "ngày mai" / "còn 3 ngày" -->
+    <string name="a_sap_toi">Sắp tới: %1$s · %2$s · %3$s</string>
+    <string name="a_ngay_mai">Ngày mai</string>
+    <string name="a_ngay_mai_thuong">ngày mai</string>
+    <!-- %1$d = số ngày còn lại -->
+    <string name="a_con_n_ngay">Còn %1$d ngày</string>
+    <string name="a_con_n_ngay_thuong">còn %1$d ngày</string>
+    <!-- %1$d = ngày âm, %2$d = tháng âm -->
+    <string name="a_am_ngan">%1$d/%2$d âm</string>
+    <string name="a_am_ngan_nhuan">%1$d/%2$d nhuận âm</string>
+    <string name="a_nghi_le">Nghỉ lễ</string>
+    <string name="a_loi_su_kien">Không tải được sự kiện</string>
+    <string name="a_khong_co_su_kien_sap_toi">Không có sự kiện nào trong 60 ngày tới</string>
+
+    <!-- Thẻ Thời tiết ở tab Tiện ích -->
+    <string name="a_thanh_pho_mau">📍 Hà Nội</string>
+    <string name="a_nhiet_do_chua_co">—°</string>
+    <string name="a_chi_tiet_thoi_tiet_chua_co" formatted="false">Ẩm —% · Gió — km/h</string>
+    <string name="a_bieu_tuong_mau">⛅</string>
+    <string name="a_cao_thap_chua_co">—/—</string>
+    <string name="a_thanh_pho">📍 %1$s</string>
+    <string name="a_nhiet_do">%1$d°</string>
+    <!-- %1$d = độ ẩm (%), %2$d = gió (km/h) -->
+    <string name="a_do_am_gio">Độ ẩm %1$d%% · Gió %2$d km/h</string>
+    <!-- %1$d = cao nhất, %2$d = thấp nhất -->
+    <string name="a_cao_thap">%1$d° / %2$d°</string>
+    <string name="a_loi_thoi_tiet">Không tải được thời tiết</string>
+    <!-- Thứ viết tắt, theo thứ tự Calendar.DAY_OF_WEEK: [0] = Chủ nhật -->
+    <string-array name="a_thu_ngan">
+        <item>CN</item>
+        <item>T2</item>
+        <item>T3</item>
+        <item>T4</item>
+        <item>T5</item>
+        <item>T6</item>
+        <item>T7</item>
+    </string-array>
+
+    <!-- Giá xăng: thẻ ở tab Tiện ích + màn Bảng giá xăng dầu -->
+    <string name="a_tien_ich_gia_xang">Giá xăng</string>
+    <string name="a_xem_bang_gia_xang">Xem bảng giá ›</string>
+    <string name="a_dang_tai_gia_xang">Đang tải giá xăng…</string>
+    <string name="a_loi_gia_xang">Chưa lấy được giá xăng</string>
+    <string name="a_ky_dieu_chinh">Kỳ điều chỉnh: %1$s</string>
+    <!-- %1$s = giá, %2$s = đơn vị, vd. "17.340 đ/lít" -->
+    <string name="a_gia_xang_don_vi">%1$s %2$s</string>
+    <string name="a_tieu_de_gia_xang">Bảng giá xăng dầu</string>
+    <string name="a_cot_mat_hang">Mặt hàng</string>
+    <string name="a_cot_vung_1">Vùng 1</string>
+    <string name="a_cot_vung_2">Vùng 2</string>
+    <!-- %1$s = nguồn, %2$s = "dd/MM/yyyy" -->
+    <string name="a_nguon_gia_xang">Nguồn: %1$s, kỳ %2$s. Giá chỉ mang tính tham khảo.</string>
+    <string name="a_nguon_gia_xang_khong_ky">Nguồn: %1$s. Giá chỉ mang tính tham khảo.</string>
+    <string name="a_giai_thich_vung_2">Vùng 2: các địa bàn xa cảng, kho.</string>
+
+    <!-- Màn Thời tiết -->
+    <string name="a_nhan_thanh_pho">Thành phố</string>
+    <!-- %1$s = thứ, %2$d/%3$d = ngày/tháng, vd. "Thứ Bảy 20/12" -->
+    <string name="a_thu_ngay_thang">%1$s %2$02d/%3$02d</string>
+    <string name="a_kha_nang_mua">Khả năng mưa %1$d%%</string>
+    <!-- %1$s = "HH:mm dd/MM" -->
+    <string name="a_cap_nhat_thoi_tiet">Cập nhật lúc %1$s · Nguồn: Open-Meteo</string>
+    <!-- Tên thứ, theo thứ tự Calendar.DAY_OF_WEEK: [0] = Chủ nhật -->
+    <string-array name="a_ten_thu">
+        <item>Chủ nhật</item>
+        <item>Thứ Hai</item>
+        <item>Thứ Ba</item>
+        <item>Thứ Tư</item>
+        <item>Thứ Năm</item>
+        <item>Thứ Sáu</item>
+        <item>Thứ Bảy</item>
+    </string-array>
+
+    <!-- Màn Lịch sử đọc -->
+    <string name="a_chuoi_ngay">🔥 %1$d ngày liên tiếp</string>
+    <!-- Nhãn ngắn ở Trang chủ và thẻ hồ sơ -->
+    <string name="a_nhan_chuoi">🔥 %1$d</string>
+    <string name="a_mo_ta_nhan_chuoi">Chuỗi đọc %1$d ngày liên tiếp, mở lịch sử đọc</string>
+    <!-- %1$d = kỷ lục, %2$d = tổng số ngày có đọc -->
+    <string name="a_ky_luc">Kỷ lục %1$d ngày · Đã đọc %2$d ngày</string>
+    <string name="a_nhac_giu_chuoi">Đọc 1 bài hôm nay để giữ chuỗi</string>
+    <string name="a_nhac_bat_dau_chuoi">Đọc 1 bài để bắt đầu chuỗi mới</string>
+    <string name="a_chua_doc_bai_nao">Bạn chưa đọc bài nào</string>
+    <!-- %1$s = ngày giờ đọc gần nhất -->
+    <string name="a_doc_luc">Đọc lúc %1$s</string>
+    <string name="a_nut_xoa_lich_su">Xóa lịch sử</string>
+    <string name="a_hoi_xoa_lich_su">Xóa toàn bộ lịch sử đọc? Chuỗi ngày đọc và kỷ lục cũng sẽ về 0.</string>
+    <string name="a_nut_xoa">Xóa</string>
+    <string name="a_nut_huy">Hủy</string>
+    <string name="a_da_xoa_lich_su">Đã xóa lịch sử đọc</string>
+    <string name="a_moi_dang_nhap_lich_su">Đăng nhập để xem lịch sử đọc</string>
+    <string name="a_het_phien">Phiên đăng nhập đã hết, vui lòng đăng nhập lại</string>
+    <string name="a_nut_dang_nhap">Đăng nhập</string>
+
+    <!-- Dòng bài viết -->
+    <string name="a_mo_ta_anh_bai">Ảnh bài viết</string>
+
+    <!-- Tìm kiếm -->
+    <string name="a_tieu_de_tim_kiem">Tìm kiếm</string>
+    <string name="a_goi_y_tu_khoa">Nhập từ khóa…</string>
+    <string name="a_nut_tim">Tìm</string>
+    <string name="a_nut_tai_them">Tải thêm</string>
+    <string name="a_hay_nhap_tu_khoa">Hãy nhập từ khóa</string>
+    <string name="a_chua_tim">Nhập từ khóa để tìm bài viết</string>
+    <!-- %1$d = số bài (meta.total), %2$s = từ khóa -->
+    <string name="a_tim_thay">Tìm thấy %1$d bài cho \"%2$s\"</string>
+    <!-- %1$s = từ khóa -->
+    <string name="a_khong_tim_thay">Không tìm thấy bài nào cho \"%1$s\"</string>
+</resources>

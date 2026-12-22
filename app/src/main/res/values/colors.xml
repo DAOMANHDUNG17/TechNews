@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bảng màu chủ đạo Đỏ TechNews đồng bộ với logo gốc (#FF4A5B -> #B30E20) -->
+<resources>
+    <color name="mau_chinh">#D91B2C</color>
+    <color name="mau_chinh_nhat">#FFF1F2</color>
+    <color name="mau_chinh_dam">#B30E20</color>
+    <color name="mau_nen">#FAFAFA</color>
+    <color name="mau_the">#FFFFFF</color>
+    <color name="mau_nen_o">#F3F4F6</color>
+    <color name="mau_chu">#0F172A</color>
+    <color name="mau_chu_phu">#475569</color>
+    <color name="mau_chu_nhat">#94A3B8</color>
+    <color name="mau_vien">#E5E7EB</color>
+    <color name="mau_loi">#B91C1C</color>
+    <color name="mau_nen_phu">#FAFAFA</color>
+    <color name="mau_tang">#059669</color>
+    <color name="mau_giam">#DC2626</color>
+    <color name="mau_vang">#B45309</color>
+    <color name="mau_troi_dam">#1E40AF</color>
+    <color name="mau_troi_nhat">#3B82F6</color>
+    <color name="mau_trang_mo">#26FFFFFF</color>
+    <color name="mau_la_dam">#047857</color>
+    <color name="mau_la_nhat">#10B981</color>
+    <color name="mau_o_ngay_lich">#065F46</color>
+    <color name="mau_nut_cam_nen">#FFF7ED</color>
+    <color name="mau_nut_cam_chu">#C2410C</color>
+    <color name="mau_nut_xanh_nen">#ECFDF5</color>
+    <color name="mau_vang_dam">#B45309</color>
+    <color name="mau_vang_nhat">#D97706</color>
+    <color name="mau_kem">#FFFBEB</color>
+    <!-- Viền / nền ô / chip trước đây viết cứng trong drawable; bản tối ở values-night/colors.xml -->
+    <color name="mau_vien_the">#E8EDF4</color>
+    <color name="mau_vien_nhat">#E2E8F0</color>
+    <color name="mau_nen_o_nhap">#F8FAFC</color>
+    <color name="mau_vien_o_nhap">#CBD5E1</color>
+    <color name="mau_chinh_vien">#FECDD3</color>
+    <color name="mau_chip_chon">#0F172A</color>
+    <color name="mau_icon_tim_nen">#EEF2FF</color>
+    <color name="mau_icon_xanh_duong_nen">#EFF6FF</color>
+    <!-- Chữ xanh lá trên nút "Hôm nay" (Lịch) và chữ xanh trời "Khả năng mưa" (Thời tiết) -->
+    <color name="mau_chu_xanh_la">#065F46</color>
+    <color name="mau_chu_xanh_troi">#1E40AF</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

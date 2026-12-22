@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thanh tiêu đề hiện đại: có nút quay lại cho mọi màn phụ, logo chữ T ở 4 tab chính, nút tìm kiếm gọn -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp">
+
+    <!-- Nút quay lại: tự động bật ở tất cả 16 màn phụ -->
+    <ImageView
+        android:id="@+id/btnQuayLai"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/nen_nut_tron_trang"
+        android:contentDescription="Quay lại"
+        android:padding="9dp"
+        android:src="@drawable/ic_quay_lai"
+        android:visibility="gone"
+        app:tint="@color/mau_chu" />
+
+    <!-- Logo chữ T (dùng luôn icon App), hiện ở 4 tab chính; TechNewsApp bật/tắt -->
+    <ImageView
+        android:id="@+id/imgLogoTieuDe"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginEnd="10dp"
+        android:contentDescription="@string/app_name"
+        android:src="@mipmap/ic_launcher"
+        android:visibility="gone" />
+
+    <!-- Khối tiêu đề chính + phụ đề -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtTieuDeMan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:letterSpacing="-0.025"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            android:textColor="@color/mau_chu"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtPhuDeMan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Tin công nghệ dành cho sinh viên CNTT"
+            android:textColor="@color/mau_chu_nhat"
+            android:textSize="11.5sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Chuỗi ngày đọc "🔥 5" (chỉ Trang chủ bật khi đã đăng nhập, xem NhanChuoiDoc) -->
+    <TextView
+        android:id="@+id/txtChuoiTieuDe"
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/nen_the"
+        android:gravity="center"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:textColor="@color/mau_nut_cam_chu"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- Nút kính lúp tìm kiếm dạng tròn tinh gọn -->
+    <ImageView
+        android:id="@+id/btnTimKiem"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/nen_nut_tron_trang"
+        android:contentDescription="@string/mo_ta_tim_kiem"
+        android:padding="9dp"
+        android:src="@drawable/ic_tim_kiem"
+        android:visibility="gone"
+        app:tint="@color/mau_chu" />
+
+</LinearLayout>

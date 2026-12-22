@@ -1,0 +1,155 @@
+<!-- Chuỗi của moduleC (Khánh): Đăng nhập/Đăng ký, Hồ sơ, Phản hồi -->
+<resources>
+    <!-- Đăng nhập -->
+    <string name="c_tieu_de_dang_nhap">Đăng nhập</string>
+    <string name="c_goi_y_email">Email</string>
+    <string name="c_goi_y_mat_khau">Mật khẩu</string>
+    <string name="c_nut_dang_nhap">Đăng nhập</string>
+    <string name="c_chua_co_tai_khoan">Chưa có tài khoản? Đăng ký</string>
+    <string name="c_hay_nhap_email">Vui lòng nhập email</string>
+    <string name="c_hay_nhap_mat_khau">Vui lòng nhập mật khẩu</string>
+    <string name="c_dang_nhap_thanh_cong">Đăng nhập thành công</string>
+
+    <!-- Đăng ký -->
+    <string name="c_tieu_de_dang_ky">Đăng ký</string>
+    <string name="c_goi_y_ho_ten">Họ tên</string>
+    <string name="c_goi_y_mat_khau_moi">Mật khẩu (ít nhất 8 ký tự)</string>
+    <string name="c_goi_y_nhap_lai_mat_khau">Nhập lại mật khẩu</string>
+    <string name="c_nut_dang_ky">Đăng ký</string>
+    <string name="c_da_co_tai_khoan">Đã có tài khoản? Đăng nhập</string>
+    <string name="c_hay_nhap_ho_ten">Vui lòng nhập họ tên</string>
+    <string name="c_mat_khau_qua_ngan">Mật khẩu phải có ít nhất 8 ký tự</string>
+    <string name="c_hay_nhap_lai_mat_khau">Vui lòng nhập lại mật khẩu</string>
+    <string name="c_mat_khau_khong_khop">Mật khẩu nhập lại không khớp</string>
+    <string name="c_dang_ky_thanh_cong">Đăng ký thành công</string>
+    <string name="c_dang_ky_xong_hay_dang_nhap">Đăng ký thành công, vui lòng đăng nhập</string>
+
+    <!-- Tài khoản -->
+    <string name="c_tieu_de_tai_khoan">Tài khoản</string>
+    <string name="c_moi_dang_nhap">Đăng nhập để lưu bài và gửi phản hồi</string>
+    <string name="c_het_phien">Phiên đăng nhập đã hết, vui lòng đăng nhập lại</string>
+    <string name="c_nut_dang_xuat">Đăng xuất</string>
+    <string name="c_da_dang_xuat">Đã đăng xuất</string>
+    <string name="c_bai_da_luu">Bài đã lưu</string>
+    <string name="c_lich_su_doc">Lịch sử đọc</string>
+    <string name="c_binh_luan_cua_toi">Bình luận của tôi</string>
+
+    <!-- Bình luận (C12) -->
+    <string name="c_nut_binh_luan">Bình luận</string>
+    <!-- %1$d = số bình luận đang hiện -->
+    <string name="c_nut_binh_luan_so">Bình luận (%1$d)</string>
+    <string name="c_tieu_de_binh_luan">Bình luận</string>
+    <string name="c_thieu_ma_bai">Không tìm thấy bài viết</string>
+    <string name="c_chua_co_binh_luan">Chưa có bình luận nào</string>
+    <string name="c_goi_y_binh_luan">Viết bình luận…</string>
+    <!-- %1$d = số ký tự đã nhập -->
+    <string name="c_dem_ky_tu">%1$d/500</string>
+    <string name="c_dang_nhap_de_binh_luan">Đăng nhập để bình luận</string>
+    <string name="c_hay_nhap_binh_luan">Vui lòng nhập nội dung bình luận</string>
+    <string name="c_binh_luan_qua_dai">Bình luận tối đa 500 ký tự</string>
+    <string name="c_da_gui_binh_luan">Đã đăng bình luận</string>
+    <string name="c_binh_luan_bi_an">Bình luận chứa từ không phù hợp nên đã bị ẩn</string>
+    <string name="c_nut_da_hieu">Đã hiểu</string>
+    <string name="c_mo_ta_gui">Gửi bình luận</string>
+
+    <!-- Bình luận của tôi (C13) -->
+    <string name="c_loc_tat_ca">Tất cả</string>
+    <string name="c_loc_da_hien">Đã hiện</string>
+    <string name="c_loc_bi_an">Bị ẩn</string>
+    <string name="c_nhan_da_hien">Đã hiện</string>
+    <string name="c_nhan_bi_an">Bị ẩn</string>
+    <string name="c_nhan_cho_duyet">Chờ duyệt</string>
+    <string name="c_chua_co_binh_luan_cua_toi">Bạn chưa có bình luận nào</string>
+    <string name="c_moi_dang_nhap_binh_luan">Đăng nhập để xem bình luận của bạn</string>
+    <string name="c_bai_khong_ten">(Bài viết)</string>
+
+    <!-- Giá vàng (C11) -->
+    <string name="c_tieu_de_gia_vang">Giá vàng</string>
+
+    <!-- Thẻ Giá vàng ở tab Tiện ích -->
+    <string name="c_ten_vang_mau">Vàng miếng SJC 1 lượng</string>
+    <string name="c_nhan_mua">Mua</string>
+    <string name="c_nhan_ban">Bán</string>
+    <string name="c_cap_nhat_chua_co">Cập nhật: —</string>
+    <string name="c_chua_co_gia_vang">Chưa có giá vàng</string>
+    <!-- %1$s = giờ cập nhật dạng HH:mm dd/MM -->
+    <string name="c_cap_nhat_vang">Cập nhật %1$s</string>
+    <!-- %1$s = số tiền chênh lệch so với lần trước -->
+    <string name="c_gia_tang">▲ %1$s</string>
+    <string name="c_gia_giam">▼ %1$s</string>
+    <string name="c_don_vi_luong">đ/lượng</string>
+    <string name="c_don_vi_chi">đ/chỉ</string>
+
+    <!-- Nút chung của hộp thoại -->
+    <string name="c_nut_luu">Lưu</string>
+    <string name="c_nut_huy">Hủy</string>
+
+    <!-- Ô Cài đặt ở màn Tài khoản: mở Sửa tài khoản (APP-CAIDAT) -->
+    <string name="c_nut_cai_dat">Cài đặt</string>
+    <string name="c_mo_sua_tai_khoan">Mở Sửa tài khoản</string>
+
+    <!-- Sửa tài khoản (GD2-SUATK) -->
+    <string name="c_tieu_de_sua_tai_khoan">Sửa tài khoản</string>
+    <string name="c_nhom_tai_khoan">Tài khoản</string>
+    <string name="c_nhom_thong_tin_ca_nhan">Thông tin cá nhân</string>
+    <string name="c_nhan_email">Email</string>
+    <string name="c_nhan_mat_khau">Mật khẩu</string>
+    <string name="c_nhan_so_dien_thoai">Số điện thoại</string>
+    <string name="c_nhan_ho_va_ten">Họ và tên</string>
+    <string name="c_nhan_gioi_tinh">Giới tính</string>
+    <string name="c_nhan_dia_diem">Địa điểm</string>
+    <string name="c_mat_khau_an">••••••••</string>
+    <string name="c_chua_co">Chưa có</string>
+    <string name="c_gioi_tinh_nam">Nam</string>
+    <string name="c_gioi_tinh_nu">Nữ</string>
+    <string name="c_gioi_tinh_khac">Khác</string>
+    <string name="c_nut_bo_chon">Bỏ chọn</string>
+    <string name="c_goi_y_so_dien_thoai">Ví dụ: 0901234567</string>
+    <string name="c_goi_y_dia_diem">Ví dụ: Hà Nội</string>
+    <string name="c_cam_ket_bao_mat">TechNews 2 cam kết bảo mật thông tin của bạn.</string>
+    <string name="c_da_cap_nhat">Đã cập nhật</string>
+    <string name="c_so_dien_thoai_sai">Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0</string>
+    <string name="c_doi_mat_khau">Đổi mật khẩu</string>
+    <string name="c_goi_y_mat_khau_hien_tai">Mật khẩu hiện tại</string>
+    <string name="c_goi_y_mat_khau_moi_doi">Mật khẩu mới</string>
+    <string name="c_mat_khau_it_nhat_8">Ít nhất 8 ký tự</string>
+    <string name="c_goi_y_nhap_lai_mat_khau_moi">Nhập lại mật khẩu mới</string>
+    <string name="c_hay_nhap_mat_khau_hien_tai">Vui lòng nhập mật khẩu hiện tại</string>
+    <string name="c_mat_khau_moi_qua_ngan">Mật khẩu mới phải có ít nhất 8 ký tự</string>
+    <string name="c_mat_khau_moi_trung_cu">Mật khẩu mới phải khác mật khẩu cũ</string>
+    <string name="c_da_doi_mat_khau">Đã đổi mật khẩu</string>
+    <string name="c_da_doi_mat_khau_dang_nhap_lai">Đã đổi mật khẩu, vui lòng đăng nhập lại</string>
+
+    <!-- Loại và trạng thái phản hồi -->
+    <string name="c_loai_gop_y">Góp ý</string>
+    <string name="c_loai_loi_app">Báo lỗi app</string>
+    <string name="c_loai_de_xuat">Đề xuất chủ đề</string>
+    <string name="c_loai_link_loi">Báo link lỗi</string>
+    <string name="c_loai_khac">Phản hồi</string>
+    <string name="c_trang_thai_moi">Mới</string>
+    <string name="c_trang_thai_dang_xu_ly">Đang xử lý</string>
+    <string name="c_trang_thai_da_xu_ly">Đã xử lý</string>
+
+    <!-- Gửi phản hồi -->
+    <string name="c_gui_phan_hoi">Gửi phản hồi</string>
+    <string name="c_loai_phan_hoi">Loại phản hồi</string>
+    <string name="c_goi_y_tieu_de">Tiêu đề</string>
+    <string name="c_goi_y_noi_dung">Nội dung (ít nhất 10 ký tự)</string>
+    <string name="c_nut_gui">Gửi</string>
+    <string name="c_hay_nhap_tieu_de">Vui lòng nhập tiêu đề</string>
+    <string name="c_noi_dung_qua_ngan">Nội dung phải có ít nhất 10 ký tự</string>
+    <string name="c_gui_phan_hoi_thanh_cong">Đã gửi phản hồi</string>
+
+    <!-- Phản hồi của tôi -->
+    <string name="c_phan_hoi_cua_toi">Phản hồi của tôi</string>
+    <string name="c_chua_co_phan_hoi">Bạn chưa gửi phản hồi nào</string>
+    <string name="c_nut_tai_them">Tải thêm</string>
+
+    <!-- Chi tiết phản hồi -->
+    <string name="c_tieu_de_chi_tiet_phan_hoi">Chi tiết phản hồi</string>
+    <string name="c_ngay_gui">Gửi lúc %1$s</string>
+    <string name="c_trang_thai">Trạng thái: %1$s</string>
+    <string name="c_bai_lien_quan">Bài viết liên quan: %1$s</string>
+    <string name="c_tra_loi_cua_admin">Trả lời của Admin</string>
+    <string name="c_chua_co_tra_loi">Chưa có trả lời</string>
+</resources>

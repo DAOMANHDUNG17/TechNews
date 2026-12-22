@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ Lịch Việt hiện đại kiểu tờ lịch xé tông Đỏ TechNews: gọn sạch, bỏ nút Xem lịch tháng bị lặp -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/nen_the"
+    android:elevation="1dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <!-- Ô tờ lịch xé bên trái: đầu đỏ hiện Thứ, thân trắng hiện Ngày to + Tháng-Năm -->
+    <LinearLayout
+        android:layout_width="90dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/nen_o_lich_trang"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/txtThu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/nen_dau_o_lich"
+            android:gravity="center"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:text="@string/a_thu_chua_co"
+            android:textColor="@color/white"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtNgayDuong"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/chua_co_so_lieu"
+            android:textColor="@color/mau_chu"
+            android:textSize="34sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtThangNam"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/a_thang_nam_chua_co"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Khối thông tin âm lịch bên phải + duy nhất 1 nút Đổi ngày gọn gàng -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtNgayAm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/a_ngay_am_chua_co"
+            android:textColor="@color/mau_chu"
+            android:textSize="15.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtNamAm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="@string/a_nam_am_chua_co"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/txtSuKien"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="@string/chua_co_so_lieu"
+            android:textColor="@color/mau_chinh_dam"
+            android:textSize="12.5sp" />
+
+        <!-- "Sắp tới: 24/12 · Đêm Giáng sinh · còn 3 ngày" (GD2-SUKIEN). Lỗi / không có → ẩn.
+             3 dòng để cỡ chữ Rất lớn vẫn thấy "còn N ngày" ở cuối -->
+        <TextView
+            android:id="@+id/txtSapToi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="3"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="12.5sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnDoiNgay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/nen_nut_doi_ngay"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="@string/a_nut_doi_ngay"
+                android:textColor="@color/mau_chinh_dam"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <!-- Giữ ID ẩn để tương thích KhoiLich.java vì đã có "Lịch tháng ›" ở tiêu đề và bấm thẻ -->
+            <TextView
+                android:id="@+id/btnXemLichThang"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

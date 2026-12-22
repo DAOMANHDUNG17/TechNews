@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 dòng ở màn Giá vàng (moduleC – Khánh): tên + đơn vị, 2 cột Mua | Bán, giờ cập nhật -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/nen_the"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- Hàng đầu: tên loại vàng | đơn vị -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Tên loại vàng -->
+        <TextView
+            android:id="@+id/txtTenVang"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/mau_chu"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Đơn vị: đ/lượng hoặc đ/chỉ -->
+        <TextView
+            android:id="@+id/txtDonVi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Hàng 2 cột bằng nhau: Mua | Bán -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <!-- Cột Mua: nhãn, giá, chênh lệch -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/c_nhan_mua"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/txtGiaMua"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/mau_vang"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtDoiMua"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Cột Bán: nhãn, giá, chênh lệch -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/c_nhan_ban"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/txtGiaBan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/mau_vang"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtDoiBan"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Giờ cập nhật giá -->
+    <TextView
+        android:id="@+id/txtCapNhatVang"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="12sp"
+        android:textStyle="italic" />
+
+</LinearLayout>
