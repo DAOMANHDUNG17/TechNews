@@ -5,6 +5,12 @@
 -- Không xóa tài khoản trong Supabase Auth (auth.users).
 -- =====================================================================
 drop trigger if exists trg_auth_user_created on auth.users;
+-- Video ngắn (12_video_ngan.sql)
+drop view  if exists public.short_video_list;
+drop table if exists public.short_video_comments cascade;
+drop table if exists public.short_video_likes    cascade;
+drop table if exists public.short_videos         cascade;
+drop function if exists public.check_video_comment();
 -- Từ cấm (08_loc_tu_cam.sql); bảng comments xóa ở phần Giai đoạn 2
 drop table if exists public.banned_words cascade;
 drop function if exists public.tim_tu_cam(text);

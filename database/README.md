@@ -35,6 +35,9 @@ Thiết kế chi tiết: `docs/design.md`. Quy tắc nghiệp vụ: `docs/spec.m
 ## Hồ sơ mở rộng – chạy thêm sau 08, không sửa dữ liệu cũ
 14. Chạy `09_ho_so_mo_rong.sql` → bảng cuối: `so_cot_moi` 3. Thêm 3 cột (cho phép null) vào `profiles`: `phone` (10 số, bắt đầu bằng 0), `gender` (`male`/`female`/`other`), `location` (1–100 ký tự). Chạy lại không lỗi.
 
+## Video ngắn – chạy thêm sau 09, không sửa bảng cũ
+15. Chạy `12_video_ngan.sql` → bảng cuối: `so_bang` 3 · `rls_bat` 3 · `so_video` 0 (lần đầu). Thêm bảng `short_videos` (mã video YouTube 11 ký tự, tiêu đề, tên kênh; không chứa file video), `short_video_likes`, `short_video_comments` (tự lọc từ cấm bằng `tim_tu_cam` của 08), view `short_video_list` (kèm `like_count`, `comment_count`). Chạy lại không lỗi. Số 10, 11 là file dọn dữ liệu, không nằm trong repo.
+
 `00_reset.sql` **xóa sạch** dữ liệu TechNews — chỉ chạy khi cả nhóm đồng ý.
 
 ## Lấy key cho Backend
