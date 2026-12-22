@@ -50,6 +50,9 @@
         <activity android:name=".moduleA.GiaXangActivity" />
         <activity android:name=".moduleA.LichSuDocActivity" />
         <activity android:name=".moduleA.LichActivity" />
+        <activity
+            android:name=".moduleA.VideoActivity"
+            android:configChanges="orientation|screenSize" />
 
         <!-- moduleB (Thịnh) -->
         <activity android:name=".moduleB.ChiTietBaiActivity" />

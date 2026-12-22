@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
     implementation(libs.recyclerview)
+    implementation(libs.viewpager2)
     // Gọi API (Retrofit + Gson) và tải ảnh (Glide)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)

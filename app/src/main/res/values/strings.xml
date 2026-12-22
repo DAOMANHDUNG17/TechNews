@@ -5,6 +5,7 @@
     <!-- Thanh tab dưới -->
     <string name="tab_trang_chu">Trang chủ</string>
     <string name="tab_danh_muc">Danh mục</string>
+    <string name="tab_video">Video</string>
     <string name="tab_tien_ich">Tiện ích</string>
     <string name="tab_tai_khoan">Tài khoản</string>
 
