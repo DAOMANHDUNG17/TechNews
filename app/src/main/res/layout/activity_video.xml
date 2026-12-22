@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tab Video (VIDEO-APP1): nền đen ở cả chế độ sáng và tối; không dùng thanh_tieu_de.
+     Quy định YouTube: không đặt gì đè lên trình phát → nút thoát / loa nằm trên thanh riêng PHÍA TRÊN danh sách video. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:orientation="vertical">
+
+    <!-- (1) Thanh trên 48dp: mũi tên thoát (trái), nút loa (phải) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@android:color/black"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Thoát: về màn trước đó -->
+        <ImageView
+            android:id="@+id/btnThoat"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/a_thoat_video"
+            android:padding="12dp"
+            android:src="@drawable/ic_quay_lai"
+            android:tint="@android:color/white" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Loa: tắt / bật tiếng (mặc định bật tiếng) -->
+        <ImageView
+            android:id="@+id/btnTiengVideo"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/a_tat_tieng"
+            android:padding="12dp"
+            android:src="@drawable/ic_loa_bat" />
+    </LinearLayout>
+
+    <!-- (2) Danh sách video vuốt dọc + trạng thái tải / lỗi / rỗng -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Mỗi trang 1 video (item_video.xml) -->
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/dsVideo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="invisible" />
+
+        <!-- Vòng xoay khi đang tải -->
+        <ProgressBar
+            android:id="@+id/pbDangTai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminateTint="@android:color/white"
+            android:visibility="gone" />
+
+        <!-- Câu lỗi hoặc "Chưa có video nào" -->
+        <TextView
+            android:id="@+id/txtThongBao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginBottom="40dp"
+            android:gravity="center"
+            android:padding="24dp"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- Nút Thử lại (chỉ hiện khi lỗi) -->
+        <Button
+            android:id="@+id/btnThuLai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="48dp"
+            android:text="@string/nut_thu_lai"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- (3) Thanh tab dưới -->
+    <include layout="@layout/thanh_tab_duoi" />
+
+</LinearLayout>
