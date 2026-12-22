@@ -28,15 +28,28 @@ import java.util.List;
 // Danh sách trang của tab Video (ViewPager2 dọc, item_video.xml): mỗi trang 1 video, phát bằng trình phát nhúng của YouTube.
 // Quay vòng: có từ 2 video trở lên thì số trang là Integer.MAX_VALUE, trang viTri là video (viTri % số video).
 // Quy định YouTube: KHÔNG đặt gì đè lên trình phát (webVideo); ảnh chờ nằm PHÍA SAU và chỉ thấy khi webVideo ẩn.
+// VIDEO-APP2: cột phải có tim + số tim, bình luận + số bình luận; bấm thì báo lên màn qua XuLyNut (màn gọi API).
 public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.KhungVideo> {
 
     // Tên gói App làm địa chỉ gốc: YouTube đòi biết App nào nhúng, thiếu sẽ báo lỗi 153
     private static final String DIA_CHI_GOC = "https://com.example.technews";
     private static final String MAU_MA_VIDEO = "[A-Za-z0-9_-]{11}";
 
+    // Màn Video xử lý bấm tim / bình luận (gọi API, mở màn khác)
+    public interface XuLyNut {
+        void bamTim(KhungVideo khung, VideoNgan video);
+
+        void bamBinhLuan(VideoNgan video);
+    }
+
     private final List<VideoNgan> danhSach = new ArrayList<>();
     // Mọi WebView đã tạo, để màn hủy hết trong onDestroy()
     private final List<WebView> cacWebView = new ArrayList<>();
+    private final XuLyNut xuLyNut;
+
+    public VideoAdapter(XuLyNut xuLyNut) {
+        this.xuLyNut = xuLyNut;
+    }
 
     // Thay cả danh sách (đã đảo thứ tự ở màn) rồi vẽ lại
     public void datDanhSach(List<VideoNgan> moi) {
@@ -66,7 +79,7 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.KhungVideo> 
     @Override
     public KhungVideo onCreateViewHolder(@NonNull ViewGroup cha, int loai) {
         View trang = LayoutInflater.from(cha.getContext()).inflate(R.layout.item_video, cha, false);
-        KhungVideo khung = new KhungVideo(trang);
+        KhungVideo khung = new KhungVideo(trang, xuLyNut);
         cacWebView.add(khung.webVideo);
         return khung;
     }
@@ -107,6 +120,10 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.KhungVideo> 
     public static class KhungVideo extends RecyclerView.ViewHolder {
         final ImageView imgAnhCho;
         final WebView webVideo;
+        final ImageView btnTim;
+        final TextView txtSoTim;
+        final ImageView btnBinhLuanVideo;
+        final TextView txtSoBinhLuan;
         final TextView btnNguon;
         final TextView txtTieuDeVideo;
         final TextView txtKenh;
@@ -115,14 +132,24 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.KhungVideo> 
         // KHÔNG tải about:blank lần nữa, vì lệnh đó trên WebView vừa tạo có thể đè lên lệnh phat ngay sau
         private boolean daTaiTrinhPhat = false;
 
-        KhungVideo(@NonNull View trang) {
+        KhungVideo(@NonNull View trang, XuLyNut xuLyNut) {
             super(trang);
             imgAnhCho = trang.findViewById(R.id.imgAnhCho);
             webVideo = trang.findViewById(R.id.webVideo);
+            btnTim = trang.findViewById(R.id.btnTim);
+            txtSoTim = trang.findViewById(R.id.txtSoTim);
+            btnBinhLuanVideo = trang.findViewById(R.id.btnBinhLuanVideo);
+            txtSoBinhLuan = trang.findViewById(R.id.txtSoBinhLuan);
             btnNguon = trang.findViewById(R.id.btnNguon);
             txtTieuDeVideo = trang.findViewById(R.id.txtTieuDeVideo);
             txtKenh = trang.findViewById(R.id.txtKenh);
             caiDatWebView();
+            btnTim.setOnClickListener(v -> {
+                if (video != null) xuLyNut.bamTim(this, video);
+            });
+            btnBinhLuanVideo.setOnClickListener(v -> {
+                if (video != null) xuLyNut.bamBinhLuan(video);
+            });
             btnNguon.setOnClickListener(v -> {
                 if (video != null && video.youtube_id != null && video.youtube_id.matches(MAU_MA_VIDEO)) {
                     moLinkNgoai(v.getContext(), "https://www.youtube.com/shorts/" + video.youtube_id);
@@ -150,11 +177,28 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.KhungVideo> 
             });
         }
 
+        // Video đang gắn với trang này (trang được dùng lại cho video khác thì đổi theo)
+        VideoNgan layVideo() {
+            return video;
+        }
+
+        // Tim (đỏ / viền trắng) + số tim + số bình luận theo object VideoNgan đang gắn.
+        // Danh sách quay vòng nên 1 VideoNgan có thể ở nhiều trang đã vẽ sẵn → màn gọi lại hàm này mỗi lần phát trang
+        void hienTimVaSoBinhLuan() {
+            if (video == null) return;
+            btnTim.setImageResource(video.liked ? R.drawable.ic_tim_day : R.drawable.ic_tim);
+            btnTim.setContentDescription(itemView.getContext().getString(video.liked ? R.string.a_bo_tim_video : R.string.a_tim_video));
+            txtSoTim.setText(String.valueOf(Math.max(0, video.like_count)));
+            txtSoBinhLuan.setText(String.valueOf(Math.max(0, video.comment_count)));
+        }
+
         // Đổ chữ + ảnh chờ; trang mới vẽ thì chưa phát
         void ganDuLieu(VideoNgan moi) {
             dung();
             video = moi;
             if (moi == null) return;
+            btnTim.setEnabled(true); // trang dùng lại từ video đang gửi tim → mở khóa (màn vẫn chặn bấm trùng theo mã video)
+            hienTimVaSoBinhLuan();
             txtTieuDeVideo.setText(moi.title);
             txtKenh.setText(itemView.getContext().getString(R.string.a_nguon_kenh_video, moi.channel_name));
             if (moi.youtube_id != null && moi.youtube_id.matches(MAU_MA_VIDEO)) {

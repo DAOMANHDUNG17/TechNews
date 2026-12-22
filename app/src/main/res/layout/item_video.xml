@@ -3,6 +3,7 @@
      Quy định YouTube: KHÔNG có chữ, nút, ảnh, lớp mờ nào đè lên trình phát (webVideo).
      Cột nút nằm BÊN PHẢI, tiêu đề nằm BÊN DƯỚI trình phát; ảnh chờ nằm PHÍA SAU, chỉ thấy khi webVideo ẩn. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@android:color/black"
@@ -38,7 +39,7 @@
                 android:visibility="invisible" />
         </FrameLayout>
 
-        <!-- Cột nút bên phải, dồn xuống dưới (tim, bình luận: VIDEO-APP2) -->
+        <!-- Cột nút bên phải, dồn xuống dưới: tim, bình luận, nguồn -->
         <LinearLayout
             android:id="@+id/cotNut"
             android:layout_width="56dp"
@@ -46,6 +47,51 @@
             android:gravity="bottom|center_horizontal"
             android:orientation="vertical"
             android:paddingBottom="8dp">
+
+            <!-- Tim: chưa tim = viền trắng (ic_tim), đã tim = tim đỏ (ic_tim_day); đổi trong code -->
+            <ImageView
+                android:id="@+id/btnTim"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/a_tim_video"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_tim" />
+
+            <!-- Số tim -->
+            <TextView
+                android:id="@+id/txtSoTim"
+                android:layout_width="56dp"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textSize="12sp" />
+
+            <!-- Bình luận: mở màn Bình luận của video -->
+            <ImageView
+                android:id="@+id/btnBinhLuanVideo"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/a_binh_luan_video"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_binh_luan"
+                app:tint="@android:color/white" />
+
+            <!-- Số bình luận đang hiện -->
+            <TextView
+                android:id="@+id/txtSoBinhLuan"
+                android:layout_width="56dp"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textSize="12sp" />
 
             <!-- Nguồn: mở video gốc trên YouTube -->
             <TextView

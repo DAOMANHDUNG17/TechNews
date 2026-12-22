@@ -189,4 +189,10 @@
     <string name="a_nguon_kenh_video">Nguồn: %1$s trên YouTube</string>
     <string name="a_chua_co_video">Chưa có video nào</string>
     <string name="a_khong_mo_duoc_link">Không mở được liên kết</string>
+
+    <!-- Tim, bình luận trên tab Video (VIDEO-APP2) -->
+    <string name="a_tim_video">Thích video</string>
+    <string name="a_bo_tim_video">Bỏ thích video</string>
+    <string name="a_binh_luan_video">Bình luận video</string>
+    <string name="a_het_phien_video">Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại</string>
 </resources>

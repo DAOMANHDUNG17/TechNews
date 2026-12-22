@@ -77,6 +77,18 @@ public interface ApiModuleC {
     @POST("api/me/comments")
     Call<PhanHoiDuLieu<Comment>> guiBinhLuan(@Header("Authorization") String token, @Body ThongTinBinhLuan thongTin);
 
+    // GET /api/videos/{id}/comments: bình luận đang hiện của 1 video ngắn (VIDEO-BE2), cùng khuôn Comment với bài viết.
+    // meta.total = số bình luận đang hiện. Video ẩn / không có → 404
+    @GET("api/videos/{id}/comments")
+    Call<PhanHoiDanhSach<Comment>> layBinhLuanCuaVideo(@Path("id") long maVideo,
+                                                       @Query("page") int trang, @Query("limit") int soDong);
+
+    // POST /api/me/video-comments: gửi bình luận video → 201, status "approved" hoặc "hidden" (có từ cấm, tự ẩn).
+    // Gửi trùng trong 1 phút → 409; video ẩn / không có → 404
+    @POST("api/me/video-comments")
+    Call<PhanHoiDuLieu<Comment>> guiBinhLuanVideo(@Header("Authorization") String token,
+                                                  @Body ThongTinBinhLuanVideo thongTin);
+
     // GET /api/me/comments: bình luận của chính mình, mới nhất trước (cần đăng nhập).
     // trangThai = null → tất cả; hoặc "approved" | "hidden" | "pending"
     @GET("api/me/comments")
@@ -144,6 +156,17 @@ public interface ApiModuleC {
 
         public ThongTinBinhLuan(long maBai, String noiDung) {
             this.article_id = maBai;
+            this.content = noiDung;
+        }
+    }
+
+    // Body gửi lên khi gửi bình luận video: { video_id, content }
+    class ThongTinBinhLuanVideo {
+        public long video_id;
+        public String content;
+
+        public ThongTinBinhLuanVideo(long maVideo, String noiDung) {
+            this.video_id = maVideo;
             this.content = noiDung;
         }
     }
