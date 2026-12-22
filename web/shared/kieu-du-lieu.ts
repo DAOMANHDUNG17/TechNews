@@ -137,10 +137,30 @@ export type ShortVideo = {
   created_at: string;
   like_count: number;
   comment_count: number;
+  /** Người gọi đã tim video này chưa; không có token / token sai → false. */
+  liked: boolean;
 };
 
-/** Video ở trang Admin (GET/POST /api/admin/videos, PATCH /api/admin/videos/:id). */
-export type AdminShortVideo = ShortVideo & { is_visible: boolean; updated_at: string };
+/** Video ở trang Admin (GET/POST /api/admin/videos, PATCH /api/admin/videos/:id). Không có liked. */
+export type AdminShortVideo = Omit<ShortVideo, "liked"> & { is_visible: boolean; updated_at: string };
+
+/** Bình luận video công khai (GET /api/videos/:id/comments). Không có email. */
+export type ShortVideoComment = { id: number; content: string; author_name: string; created_at: string };
+
+/** Bình luận video ở trang Admin (GET /api/admin/videos/:id/comments, PATCH /api/admin/video-comments/:id/status). */
+export type AdminShortVideoComment = {
+  id: number;
+  video_id: number;
+  content: string;
+  status: "approved" | "hidden";
+  created_at: string;
+  user_email: string;
+  user_full_name: string;
+  /** true = hệ thống tự ẩn vì có từ cấm, Admin chưa xem lại. Admin đổi trạng thái → false. */
+  auto_hidden: boolean;
+  /** Từ cấm đã khớp lúc gửi (giữ cả khi Admin đã bỏ ẩn); không có → null. */
+  blocked_word: string | null;
+};
 
 /** Số liệu trang Thống kê của Website Admin (GET /api/admin/stats). Mọi số đếm là number. */
 export type AdminStats = {

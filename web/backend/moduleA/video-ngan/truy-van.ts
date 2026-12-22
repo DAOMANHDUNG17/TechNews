@@ -24,8 +24,8 @@ export type VideoMoi = { youtube_id: string; title: string; channel_name: string
 /** Các cột được đổi bằng PATCH (không có youtube_id, channel_name). */
 export type ThayDoiVideo = Partial<{ title: string; is_visible: boolean }>;
 
-/** Video đang hiện, mới nhất trước (created_at giảm rồi id giảm), tối đa 200. */
-export async function layVideoCongKhai(): Promise<KetQua<{ danhSach: ShortVideo[] }>> {
+/** Video đang hiện, mới nhất trước (created_at giảm rồi id giảm), tối đa 200. Chưa có liked: api.ts gắn sau. */
+export async function layVideoCongKhai(): Promise<KetQua<{ danhSach: Omit<ShortVideo, "liked">[] }>> {
   const { data, error } = await taoSupabaseQuanTri()
     .from("short_video_list")
     .select(COT_CONG_KHAI)
@@ -34,7 +34,7 @@ export async function layVideoCongKhai(): Promise<KetQua<{ danhSach: ShortVideo[
     .order("id", { ascending: false })
     .limit(SO_VIDEO_CONG_KHAI);
   if (error) return { loi: error };
-  return { loi: null, danhSach: (data ?? []) as ShortVideo[] };
+  return { loi: null, danhSach: (data ?? []) as Omit<ShortVideo, "liked">[] };
 }
 
 /** Mọi video (cả đang ẩn), cùng thứ tự, tối đa 1000. */
