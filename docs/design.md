@@ -1,4 +1,4 @@
-# Bước 3 — Thiết kế (Design) — TechNews 2
+# Bước 3 — Thiết kế (Design) — TechNews
 
 > Trạng thái: phần **Database** đã merge (PR #2) và đã chạy trên Supabase chung (DB-CLOUD-01 PASS, 03/12/2026).
 > Phần **API / data contract**: **ĐÃ DUYỆT** (Dũng, 03/12/2026).
@@ -10,7 +10,7 @@
 - Đăng nhập: **Supabase Auth** (email + mật khẩu). App/Web nhận access token, gửi kèm header `Authorization: Bearer <token>` cho API.
 - API Next.js: xác minh token với Supabase → đọc `profiles.role`, `profiles.status` → trả 401/403 nếu sai quyền → truy vấn database bằng **service_role key (chỉ ở máy chủ)**.
 - RLS bật trên mọi bảng như **lớp bảo vệ thứ 2**: nếu ai đó cầm anon key gọi thẳng Supabase cũng chỉ đọc được bài công khai.
-- Triển khai: Supabase cloud, **1 project chung** cho cả nhóm. API Next.js: chạy local trước, nơi deploy sẽ chốt sau.
+- Triển khai: Supabase cloud, **1 project chung** cho cả nhóm. API + Website Admin (Next.js) deploy trên **Vercel** (`https://tech-news-inky.vercel.app`), tự deploy từ nhánh `main`.
 
 ## Sơ đồ quan hệ (ERD)
 ```
@@ -27,6 +27,8 @@ auth.users 1──1 profiles 1──n articles (created_by)
 | `articles` (TV2) | `id` bigint, `title`, `category_id`, `image_url`, `summary`, `content`, `student_note`, `source_name`, `source_url`, `status`, `published_at`, `created_by`, `updated_by`, `created_at`, `updated_at` | FK `category_id` → categories (**RESTRICT**: không xóa danh mục có bài); FK `created_by` → profiles; `status` ∈ {draft, published, hidden}; link ảnh/nguồn phải `https://`; bài khác draft phải đủ summary, content, source_name, source_url |
 | `favorites` (TV2) | `user_id`, `article_id`, `created_at` | **PK (user_id, article_id)** → chặn lưu trùng; xóa user/bài → xóa bản lưu |
 | `feedback` (TV3) | `id` bigint, `user_id`, `type`, `title`, `content`, `article_id`, `status`, `admin_reply`, `replied_by`, `replied_at`, `created_at`, `updated_at` | `type` ∈ {suggestion, app_bug, topic_request, broken_link}; broken_link bắt buộc `article_id`; `status` ∈ {new, in_progress, resolved}; title 1–150, content 10–2000 ký tự |
+
+> Ghi chú (21/12): từ ngày này 1 bài có thể thuộc nhiều danh mục qua bảng `article_categories`; `articles.category_id` là danh mục chính. Xem `docs/giai-doan-2.md`, mục "Thay đổi sau khi duyệt".
 
 **View**
 | View | Dùng cho | Nội dung |
