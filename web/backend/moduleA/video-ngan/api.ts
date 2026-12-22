@@ -2,7 +2,7 @@ import "server-only";
 import { doiLoiDatabase, traVeDuLieu, traVeLoi, xuLyLoiKhongLuongTruoc } from "@/backend/shared/phan-hoi";
 import { docMaSo } from "@/backend/shared/doc-ma-so";
 import { LoiDichVuNgoai, traVeLoiDichVuNgoai } from "@/backend/shared/goi-ngoai";
-import { yeuCauAdmin } from "@/backend/shared/xac-thuc";
+import { layNguoiDung, yeuCauAdmin } from "@/backend/shared/xac-thuc";
 import { docMaVideo, hoiOEmbed } from "@/backend/moduleA/video-ngan/youtube";
 import {
   layTatCaVideo,
@@ -13,6 +13,7 @@ import {
   xoaVideo,
   type ThayDoiVideo,
 } from "@/backend/moduleA/video-ngan/truy-van";
+import { layVideoDaTim } from "@/backend/moduleA/tuong-tac-video/truy-van";
 
 // API Video ngắn (VIDEO-BE1). Admin dán link YouTube; máy chủ chỉ giữ mã video, tiêu đề, tên kênh.
 //   GET    /api/videos              công khai, cho App
@@ -20,7 +21,7 @@ import {
 //   POST   /api/admin/videos        Admin — thêm từ link
 //   PATCH  /api/admin/videos/[id]   Admin — sửa tiêu đề, ẩn/hiện
 //   DELETE /api/admin/videos/[id]   Admin
-// API Admin gọi yeuCauAdmin ĐẦU TIÊN (401 / 403), trước khi đọc body. Tim và bình luận video: VIDEO-BE2.
+// API Admin gọi yeuCauAdmin ĐẦU TIÊN (401 / 403), trước khi đọc body. Tim và bình luận video: tuong-tac-video/.
 
 /** Khớp CHECK short_videos_title_len / short_videos_channel_len. */
 const TIEU_DE_TOI_DA = 200;
@@ -84,12 +85,23 @@ function kiemTraHienThi(giaTri: unknown): KiemTra<boolean> {
 
 // ---------------------------------------------------------------- /api/videos
 
-/** GET /api/videos → { data: ShortVideo[] } video đang hiện, mới nhất trước, tối đa 200, không phân trang. */
-export async function layDanhSachVideo(): Promise<Response> {
+/**
+ * GET /api/videos → { data: ShortVideo[] } video đang hiện, mới nhất trước, tối đa 200, không phân trang.
+ * Token không bắt buộc: token đúng → liked theo người gọi; không có / sai / hết hạn → coi như khách (liked = false).
+ */
+export async function layDanhSachVideo(request: Request): Promise<Response> {
   try {
-    const ketQua = await layVideoCongKhai();
+    const [nguoiDung, ketQua] = await Promise.all([layNguoiDung(request), layVideoCongKhai()]);
     if (ketQua.loi) return doiLoiDatabase(ketQua.loi);
-    return traVeDuLieu(ketQua.danhSach);
+
+    // Đọc 1 lần mọi tim của người gọi trong danh sách này (không đọc từng video)
+    let daTim = new Set<number>();
+    if (nguoiDung && ketQua.danhSach.length > 0) {
+      const tim = await layVideoDaTim(nguoiDung.id, ketQua.danhSach.map((video) => Number(video.id)));
+      if (tim.loi) return doiLoiDatabase(tim.loi);
+      daTim = tim.cacMa;
+    }
+    return traVeDuLieu(ketQua.danhSach.map((video) => ({ ...video, liked: daTim.has(Number(video.id)) })));
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);
   }
