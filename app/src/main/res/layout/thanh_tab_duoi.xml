@@ -42,6 +42,23 @@
         android:textColor="@color/mau_chu_phu"
         android:textSize="11sp" />
 
+    <!-- Tab Video (giữa thanh) -->
+    <TextView
+        android:id="@+id/tabVideo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:layout_marginEnd="2dp"
+        android:layout_weight="1"
+        android:drawableTop="@drawable/ic_video"
+        android:drawablePadding="2dp"
+        android:gravity="center"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:text="@string/tab_video"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="11sp" />
+
     <TextView
         android:id="@+id/tabTienIch"
         android:layout_width="0dp"

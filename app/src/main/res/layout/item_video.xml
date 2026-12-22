@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1 trang của tab Video (VideoAdapter), nền đen.
+     Quy định YouTube: KHÔNG có chữ, nút, ảnh, lớp mờ nào đè lên trình phát (webVideo).
+     Cột nút nằm BÊN PHẢI, tiêu đề nằm BÊN DƯỚI trình phát; ảnh chờ nằm PHÍA SAU, chỉ thấy khi webVideo ẩn. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:orientation="vertical">
+
+    <!-- (1) Hàng trên: khung phát + cột nút bên phải -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Khung phát: ảnh chờ phía sau, trình phát YouTube phía trước -->
+        <FrameLayout
+            android:id="@+id/khungPhat"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <!-- Ảnh bìa YouTube, thấy khi video chưa phát / đã dừng -->
+            <ImageView
+                android:id="@+id/imgAnhCho"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/a_anh_cho_video"
+                android:scaleType="fitCenter" />
+
+            <!-- Trình phát nhúng của YouTube (WebView), ẩn khi không phát -->
+            <WebView
+                android:id="@+id/webVideo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="invisible" />
+        </FrameLayout>
+
+        <!-- Cột nút bên phải, dồn xuống dưới (tim, bình luận: VIDEO-APP2) -->
+        <LinearLayout
+            android:id="@+id/cotNut"
+            android:layout_width="56dp"
+            android:layout_height="match_parent"
+            android:gravity="bottom|center_horizontal"
+            android:orientation="vertical"
+            android:paddingBottom="8dp">
+
+            <!-- Nguồn: mở video gốc trên YouTube -->
+            <TextView
+                android:id="@+id/btnNguon"
+                android:layout_width="56dp"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/a_mo_nguon_video"
+                android:drawableTop="@drawable/ic_nguon"
+                android:drawablePadding="4dp"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:text="@string/a_nut_nguon"
+                android:textColor="@android:color/white"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- (2) Khối thông tin dưới trình phát: tiêu đề + ghi nguồn -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <!-- Tiêu đề video, tối đa 2 dòng -->
+        <TextView
+            android:id="@+id/txtTieuDeVideo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- "Nguồn: <tên kênh> trên YouTube" -->
+        <TextView
+            android:id="@+id/txtKenh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#B3FFFFFF"
+            android:textSize="12.5sp" />
+    </LinearLayout>
+
+</LinearLayout>

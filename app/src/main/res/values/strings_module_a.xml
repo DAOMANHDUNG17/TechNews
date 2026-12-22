@@ -177,4 +177,16 @@
     <string name="a_tim_thay">Tìm thấy %1$d bài cho \"%2$s\"</string>
     <!-- %1$s = từ khóa -->
     <string name="a_khong_tim_thay">Không tìm thấy bài nào cho \"%1$s\"</string>
+
+    <!-- Tab Video (VIDEO-APP1) -->
+    <string name="a_thoat_video">Thoát</string>
+    <string name="a_tat_tieng">Tắt tiếng</string>
+    <string name="a_bat_tieng">Bật tiếng</string>
+    <string name="a_nut_nguon">Nguồn</string>
+    <string name="a_mo_nguon_video">Mở video gốc trên YouTube</string>
+    <string name="a_anh_cho_video">Ảnh bìa video</string>
+    <!-- %1$s = tên kênh YouTube (ghi nguồn) -->
+    <string name="a_nguon_kenh_video">Nguồn: %1$s trên YouTube</string>
+    <string name="a_chua_co_video">Chưa có video nào</string>
+    <string name="a_khong_mo_duoc_link">Không mở được liên kết</string>
 </resources>

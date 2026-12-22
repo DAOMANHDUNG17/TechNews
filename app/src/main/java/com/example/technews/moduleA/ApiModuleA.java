@@ -15,7 +15,7 @@ import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.Query;
 
-// Các API module A (Trang chủ, Danh mục, Tìm kiếm, Lịch Việt, Thời tiết, Giá xăng, Lịch sử đọc) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleA.class)
+// Các API module A (Trang chủ, Danh mục, Tìm kiếm, Lịch Việt, Thời tiết, Giá xăng, Lịch sử đọc, Video ngắn) gọi tới. Tạo bằng ApiClient.taoApi(ApiModuleA.class)
 public interface ApiModuleA {
 
     // GET /api/articles: danh sách bài đã xuất bản, mới nhất trước.
@@ -52,6 +52,11 @@ public interface ApiModuleA {
     // GET /api/utilities/weather?city=<mã>: thời tiết hiện tại + 7 ngày của 1 thành phố
     @GET("api/utilities/weather")
     Call<PhanHoiDuLieu<ThoiTiet>> layThoiTiet(@Query("city") String maThanhPho);
+
+    // GET /api/videos: video ngắn đang hiện, mới nhất trước, tối đa 200, KHÔNG phân trang (App tự đảo thứ tự).
+    // token: "Bearer ..." hoặc null (chưa đăng nhập vẫn xem được)
+    @GET("api/videos")
+    Call<PhanHoiDuLieu<List<VideoNgan>>> layVideo(@Header("Authorization") String token);
 
     // GET /api/utilities/fuel-prices: giá xăng dầu vùng 1, vùng 2 (giá tham khảo)
     @GET("api/utilities/fuel-prices")
