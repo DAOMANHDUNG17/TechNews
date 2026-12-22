@@ -456,7 +456,7 @@
                         app:drawableTopCompat="@drawable/c_ic_phan_hoi" />
 
                     <TextView
-                        android:id="@+id/btnGame"
+                        android:id="@+id/btnCaiDat"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -464,12 +464,12 @@
                         android:gravity="center"
                         android:maxLines="2"
                         android:padding="4dp"
-                        android:text="@string/c_nut_game"
+                        android:text="@string/c_nut_cai_dat"
                         android:textColor="@color/mau_chu"
                         android:textSize="11.5sp"
                         android:visibility="gone"
                         app:drawableTint="@color/mau_chu"
-                        app:drawableTopCompat="@drawable/c_ic_game" />
+                        app:drawableTopCompat="@drawable/c_ic_cai_dat" />
 
                     <TextView
                         android:id="@+id/btnMoTienIchTk"
