@@ -2,7 +2,7 @@
 
 // Trang /admin/video (VIDEO-FE): Admin dán link YouTube Shorts, sửa tiêu đề, ẩn/hiện, xóa video ngắn.
 // Gọi API /api/admin/videos qua goiApi (chỉ Admin, backend/moduleA/video-ngan). Máy chủ chỉ giữ mã video.
-// Drawer bình luận của video (bấm số Bình luận) làm sau VIDEO-BE2.
+// Bấm số ở cột Bình luận → Drawer bình luận của video đó (BinhLuanVideo.tsx, VIDEO-FE2).
 
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, Card, Form, Image, Input, message, Popconfirm, Switch, Table, Typography } from "antd";
@@ -12,6 +12,7 @@ import { goiApi, LoiApi } from "@/frontend/shared/goi-api";
 import { hienNgayGio } from "@/frontend/shared/dinh-dang";
 import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
 import type { AdminShortVideo } from "@/shared/kieu-du-lieu";
+import BinhLuanVideo from "@/frontend/moduleA/video-ngan/BinhLuanVideo";
 
 const CHU_THICH =
   "Dán link video YouTube, App sẽ phát bằng trình phát của YouTube và tự ghi tên kênh. " +
@@ -45,6 +46,8 @@ export default function TrangVideo() {
   const [dangThem, setDangThem] = useState(false);
   /** id các video đang đổi Hiển thị (Switch quay loading, khóa bấm tiếp). */
   const [dangDoiHien, setDangDoiHien] = useState<number[]>([]);
+  /** Video đang mở Drawer bình luận; null = đóng. */
+  const [videoBinhLuan, setVideoBinhLuan] = useState<AdminShortVideo | null>(null);
 
   /** Gọi API danh sách; chỉ setState SAU khi có kết quả (dùng được cả trong effect). */
   const napDanhSach = useCallback(
@@ -168,7 +171,24 @@ export default function TrangVideo() {
     },
     { title: "Kênh", dataIndex: "channel_name", width: 180 },
     { title: "Tim", dataIndex: "like_count", width: 80, align: "right" },
-    { title: "Bình luận", dataIndex: "comment_count", width: 100, align: "right" },
+    {
+      title: "Bình luận",
+      dataIndex: "comment_count",
+      width: 100,
+      align: "right",
+      // Số = bình luận đang hiện; vẫn bấm được khi là 0 vì có thể có bình luận đang bị ẩn
+      render: (so: number, video) => (
+        <Button
+          type="link"
+          size="small"
+          style={{ padding: 0 }}
+          aria-label={`Xem bình luận của video ${video.title}`}
+          onClick={() => setVideoBinhLuan(video)}
+        >
+          {so}
+        </Button>
+      ),
+    },
     {
       title: "Hiển thị",
       dataIndex: "is_visible",
@@ -271,6 +291,13 @@ export default function TrangVideo() {
           pagination={{ defaultPageSize: 20, hideOnSinglePage: true, showTotal: (tong) => `${tong} video` }}
         />
       </Card>
+      <BinhLuanVideo
+        video={videoBinhLuan}
+        onDong={() => {
+          setVideoBinhLuan(null);
+          taiDanhSach(); // Admin vừa Ẩn / Hiện lại → cột Bình luận đếm lại cho đúng
+        }}
+      />
     </>
   );
 }

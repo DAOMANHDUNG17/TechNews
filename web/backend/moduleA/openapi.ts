@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, giá xăng, lịch sử đọc, thống kê tương tác, video ngắn).
+// Mô tả OpenAPI (Swagger) cho API của Module A — Dũng (tin tức công khai, danh mục, bảng bài, thống kê, lịch Việt, thời tiết, giá xăng, lịch sử đọc, thống kê tương tác, video ngắn, tim và bình luận video).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_A], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -299,7 +299,21 @@ const ShortVideo = {
   },
 };
 
-/** Schema AdminShortVideo — ShortVideo + is_visible, updated_at. */
+/** Schema ShortVideo ở GET /api/videos — thêm liked theo người gọi (VIDEO-BE2). */
+const ShortVideoCongKhai = {
+  allOf: [
+    ShortVideo,
+    {
+      type: "object",
+      required: ["liked"],
+      properties: {
+        liked: { type: "boolean", description: "Người gọi đã tim video này chưa. Không có token / token sai → false." },
+      },
+    },
+  ],
+};
+
+/** Schema AdminShortVideo — video + is_visible, updated_at (không có liked). */
 const AdminShortVideo = {
   allOf: [
     ShortVideo,
@@ -335,6 +349,67 @@ const thamSoMaVideo = {
 };
 
 const khongThayVideo = moTaLoi("Không có video này", "NOT_FOUND", "Không tìm thấy video");
+const khongThayVideoHien = moTaLoi("Video không tồn tại hoặc đang ẩn", "NOT_FOUND", "Không tìm thấy video");
+
+/** Tim video (VIDEO-BE2). */
+const TimVideo = {
+  type: "object",
+  required: ["like_count", "liked"],
+  properties: {
+    like_count: { type: "integer", minimum: 0, description: "Số tim sau khi đổi." },
+    liked: { type: "boolean" },
+  },
+};
+
+/** Bình luận video công khai — không có email, không có mã người viết. */
+const BinhLuanVideo = {
+  type: "object",
+  required: ["id", "content", "author_name", "created_at"],
+  properties: {
+    id: { type: "integer", format: "int64" },
+    content: { type: "string", maxLength: 500 },
+    author_name: { type: "string", description: "Họ tên người viết; trống → \"Người dùng\"." },
+    created_at: { type: "string", format: "date-time" },
+  },
+};
+
+const BinhLuanVideoVuaGui = {
+  type: "object",
+  required: ["id", "video_id", "content", "status", "created_at"],
+  properties: {
+    id: { type: "integer", format: "int64" },
+    video_id: { type: "integer", format: "int64" },
+    content: { type: "string", maxLength: 500 },
+    status: { type: "string", enum: ["approved", "hidden"], description: "Database quyết định: có từ cấm → hidden." },
+    created_at: { type: "string", format: "date-time" },
+  },
+};
+
+const BinhLuanVideoAdmin = {
+  type: "object",
+  required: ["id", "video_id", "content", "status", "created_at", "user_email", "user_full_name", "auto_hidden", "blocked_word"],
+  properties: {
+    id: { type: "integer", format: "int64" },
+    video_id: { type: "integer", format: "int64" },
+    content: { type: "string", maxLength: 500 },
+    status: { type: "string", enum: ["approved", "hidden"] },
+    created_at: { type: "string", format: "date-time" },
+    user_email: { type: "string" },
+    user_full_name: { type: "string" },
+    auto_hidden: { type: "boolean", description: "true = hệ thống tự ẩn vì có từ cấm, Admin chưa xem lại. Admin đổi trạng thái → false." },
+    blocked_word: { type: "string", nullable: true, description: "Từ cấm đã khớp lúc gửi (giữ cả khi Admin đã bỏ ẩn)." },
+  },
+};
+
+/** Tham số đường dẫn {id} của bình luận video. */
+const thamSoMaBinhLuanVideo = {
+  name: "id",
+  in: "path",
+  required: true,
+  description: "Mã bình luận video (số nguyên dương).",
+  schema: { type: "integer", format: "int64", minimum: 1 },
+  example: 1,
+};
 
 export const duongDanModuleA: MoTaDuongDan = {
   // W06 (A08) — backend/moduleA/tin-cong-khai/api.ts → layDanhSachDanhMuc
@@ -1213,15 +1288,16 @@ export const duongDanModuleA: MoTaDuongDan = {
       summary: "Danh sách video ngắn (cho App)",
       description:
         "Công khai. Video đang hiện, mới nhất trước (created_at giảm rồi id giảm), tối đa 200, " +
-        "**không phân trang** (App nhận đủ danh sách 1 lần rồi tự đảo thứ tự). Máy chủ chỉ giữ mã video, không giữ file video.",
-      security: [],
+        "**không phân trang** (App nhận đủ danh sách 1 lần rồi tự đảo thứ tự). Máy chủ chỉ giữ mã video, không giữ file video. " +
+        "Token không bắt buộc: có token đúng thì liked theo người gọi; không có, sai hoặc hết hạn → coi như khách (liked = false).",
+      security: [{}, { bearerAuth: [] }],
       responses: {
         "200": {
           description: "Video ngắn",
           content: {
             "application/json": {
-              schema: taoDuLieu({ type: "array", items: ShortVideo }),
-              example: { data: [viDuVideo] },
+              schema: taoDuLieu({ type: "array", items: ShortVideoCongKhai }),
+              example: { data: [{ ...viDuVideo, liked: false }] },
             },
           },
         },
@@ -1355,6 +1431,150 @@ export const duongDanModuleA: MoTaDuongDan = {
         "401": loi(401),
         "403": loi(403),
         "404": khongThayVideo,
+        "500": loi(500),
+      },
+    },
+  },
+  // VIDEO-BE2 — backend/moduleA/tuong-tac-video/api.ts → timVideo
+  "/api/me/video-likes": {
+    post: {
+      tags: [TAG_MODULE_A],
+      operationId: "timVideo",
+      summary: "Tim video ngắn",
+      description: "user_id lấy từ token. Chỉ tim video đang hiện. Mỗi người 1 tim cho 1 video.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: { type: "object", required: ["video_id"], properties: { video_id: { type: "integer", format: "int64", minimum: 1, example: 1 } } },
+          },
+        },
+      },
+      responses: {
+        "201": { description: "Đã tim", content: { "application/json": { schema: taoDuLieu(TimVideo), example: { data: { like_count: 1, liked: true } } } } },
+        "400": moTaLoi("video_id không phải số nguyên dương", "VALIDATION_ERROR", "Mã video không hợp lệ"),
+        "401": loi(401),
+        "404": khongThayVideoHien,
+        "409": moTaLoi("Đã tim video này rồi", "DUPLICATE", "Bạn đã thích video này"),
+        "500": loi(500),
+      },
+    },
+  },
+  // VIDEO-BE2 — backend/moduleA/tuong-tac-video/api.ts → boTimVideo
+  "/api/me/video-likes/{videoId}": {
+    delete: {
+      tags: [TAG_MODULE_A],
+      operationId: "boTimVideo",
+      summary: "Bỏ tim video ngắn",
+      description: "Bỏ được cả khi video đang ẩn.",
+      security: [{ bearerAuth: [] }],
+      parameters: [{ ...thamSoMaVideo, name: "videoId" }],
+      responses: {
+        "200": { description: "Đã bỏ tim", content: { "application/json": { schema: taoDuLieu(TimVideo), example: { data: { like_count: 0, liked: false } } } } },
+        "400": moTaLoi("Mã video không phải số nguyên dương", "VALIDATION_ERROR", "Mã video không hợp lệ"),
+        "401": loi(401),
+        "404": moTaLoi("Chưa tim video này", "NOT_FOUND", "Bạn chưa thích video này"),
+        "500": loi(500),
+      },
+    },
+  },
+  // VIDEO-BE2 — backend/moduleA/tuong-tac-video/api.ts → layBinhLuanVideo
+  "/api/videos/{id}/comments": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layBinhLuanVideo",
+      summary: "Bình luận của 1 video ngắn (cho App)",
+      description: "Công khai. Chỉ bình luận đang hiện (approved), mới nhất trước. Không trả email.",
+      security: [],
+      parameters: [thamSoMaVideo, { $ref: "#/components/parameters/page" }, { $ref: "#/components/parameters/limit" }],
+      responses: {
+        "200": { description: "Bình luận + meta phân trang", content: { "application/json": { schema: taoDanhSach(BinhLuanVideo) } } },
+        "400": loi(400),
+        "404": khongThayVideoHien,
+        "500": loi(500),
+      },
+    },
+  },
+  // VIDEO-BE2 — backend/moduleA/tuong-tac-video/api.ts → guiBinhLuanVideo
+  "/api/me/video-comments": {
+    post: {
+      tags: [TAG_MODULE_A],
+      operationId: "guiBinhLuanVideo",
+      summary: "Gửi bình luận video ngắn",
+      description:
+        "user_id lấy từ token. content 1–500 ký tự (đếm theo ký tự Unicode, sau khi bỏ khoảng trắng hai đầu). " +
+        "Database tự lọc từ cấm (cùng danh sách với bình luận bài viết): sạch → approved, hiện ngay; có từ cấm → hidden. " +
+        "Không trả từ đã khớp. Gửi trùng nội dung trên cùng video trong 1 phút → 409.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["video_id", "content"],
+              properties: {
+                video_id: { type: "integer", format: "int64", minimum: 1, example: 1 },
+                content: { type: "string", minLength: 1, maxLength: 500, example: "Video hay quá!" },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "201": { description: "Đã gửi", content: { "application/json": { schema: taoDuLieu(BinhLuanVideoVuaGui) } } },
+        "400": moTaLoi("Sai video_id, nội dung trống hoặc quá 500 ký tự", "VALIDATION_ERROR", "Vui lòng nhập nội dung bình luận"),
+        "401": loi(401),
+        "404": khongThayVideoHien,
+        "409": moTaLoi("Gửi trùng nội dung trong 1 phút", "DUPLICATE", "Bình luận trùng nội dung vừa gửi, vui lòng đợi 1 phút (BR32)"),
+        "500": loi(500),
+      },
+    },
+  },
+  // VIDEO-BE2 — backend/moduleA/tuong-tac-video/api.ts → layBinhLuanVideoAdmin
+  "/api/admin/videos/{id}/comments": {
+    get: {
+      tags: [TAG_MODULE_A],
+      operationId: "layBinhLuanVideoAdmin",
+      summary: "Bình luận của 1 video ngắn (Admin, mọi trạng thái)",
+      description: "Mọi trạng thái, mới nhất trước, kèm người viết và từ cấm đã khớp. Video đang ẩn vẫn xem được.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaVideo, { $ref: "#/components/parameters/page" }, { $ref: "#/components/parameters/limit" }],
+      responses: {
+        "200": { description: "Bình luận + meta phân trang", content: { "application/json": { schema: taoDanhSach(BinhLuanVideoAdmin) } } },
+        "400": loi(400),
+        "401": loi(401),
+        "403": loi(403),
+        "404": khongThayVideo,
+        "500": loi(500),
+      },
+    },
+  },
+  // VIDEO-BE2 — backend/moduleA/tuong-tac-video/api.ts → doiTrangThaiBinhLuanVideoAdmin
+  "/api/admin/video-comments/{id}/status": {
+    patch: {
+      tags: [TAG_MODULE_A],
+      operationId: "doiTrangThaiBinhLuanVideoAdmin",
+      summary: "Ẩn / hiện lại bình luận video ngắn",
+      description: "Chỉ đổi trạng thái, không sửa nội dung. Đổi trạng thái → auto_hidden = false.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBinhLuanVideo],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: { type: "object", required: ["status"], properties: { status: { type: "string", enum: ["approved", "hidden"], example: "approved" } } },
+          },
+        },
+      },
+      responses: {
+        "200": { description: "Bình luận sau khi đổi", content: { "application/json": { schema: taoDuLieu(BinhLuanVideoAdmin) } } },
+        "400": moTaLoi("Sai mã hoặc trạng thái", "VALIDATION_ERROR", "Trạng thái chỉ nhận approved hoặc hidden"),
+        "401": loi(401),
+        "403": loi(403),
+        "404": moTaLoi("Không có bình luận này", "NOT_FOUND", "Không tìm thấy bình luận"),
+        "409": moTaLoi("Bình luận đã ở trạng thái này", "INVALID_STATE", "Bình luận đã ở trạng thái Đang hiện"),
         "500": loi(500),
       },
     },
