@@ -84,9 +84,8 @@
     <string name="c_nut_luu">Lưu</string>
     <string name="c_nut_huy">Hủy</string>
 
-    <!-- Ô Game ở màn Tài khoản (GD2-SUATK) -->
-    <string name="c_nut_game">Game</string>
-    <string name="c_game_dang_phat_trien">Tính năng Game đang phát triển</string>
+    <!-- Ô Cài đặt ở màn Tài khoản: mở Sửa tài khoản (APP-CAIDAT) -->
+    <string name="c_nut_cai_dat">Cài đặt</string>
     <string name="c_mo_sua_tai_khoan">Mở Sửa tài khoản</string>
 
     <!-- Sửa tài khoản (GD2-SUATK) -->

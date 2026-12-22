@@ -55,7 +55,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
     private TextView btnBinhLuanCuaToi;
     private TextView btnGuiPhanHoi;
     private TextView btnPhanHoiCuaToi;
-    private TextView btnGame;
+    private TextView btnCaiDat;
     private TextView btnDangXuat;
     private View theVipTaiKhoan;
     private ImageView imgMuiTenHoSo;
@@ -124,7 +124,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         btnBinhLuanCuaToi = findViewById(R.id.btnBinhLuanCuaToi);
         btnGuiPhanHoi = findViewById(R.id.btnGuiPhanHoi);
         btnPhanHoiCuaToi = findViewById(R.id.btnPhanHoiCuaToi);
-        btnGame = findViewById(R.id.btnGame);
+        btnCaiDat = findViewById(R.id.btnCaiDat);
         btnDangXuat = findViewById(R.id.btnDangXuat);
         theVipTaiKhoan = findViewById(R.id.theVipTaiKhoan);
         imgMuiTenHoSo = findViewById(R.id.imgMuiTenHoSo);
@@ -146,8 +146,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         btnBinhLuanCuaToi.setOnClickListener(v -> startActivity(new Intent(this, BinhLuanCuaToiActivity.class)));
         btnGuiPhanHoi.setOnClickListener(v -> startActivity(new Intent(this, GuiPhanHoiActivity.class)));
         btnPhanHoiCuaToi.setOnClickListener(v -> startActivity(new Intent(this, PhanHoiCuaToiActivity.class)));
-        btnGame.setOnClickListener(v ->
-                Toast.makeText(this, R.string.c_game_dang_phat_trien, Toast.LENGTH_SHORT).show());
+        btnCaiDat.setOnClickListener(v -> moSuaTaiKhoan());
         theVipTaiKhoan.setOnClickListener(v -> moSuaTaiKhoan());
         btnDangXuat.setOnClickListener(v -> dangXuat());
         findViewById(R.id.bannerTyGiaCrystal).setOnClickListener(v ->
@@ -227,7 +226,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         hienChuaDangNhap(R.string.c_het_phien);
     }
 
-    // Bấm thẻ hồ sơ: đã đăng nhập → Sửa tài khoản (quay lại thì onResume tải lại tên mới), khách → Đăng nhập
+    // Bấm thẻ hồ sơ hoặc ô Cài đặt: đã đăng nhập → Sửa tài khoản (quay lại thì onResume tải lại tên mới), khách → Đăng nhập
     private void moSuaTaiKhoan() {
         if (PhienDangNhap.daDangNhap(this)) {
             startActivity(new Intent(this, SuaTaiKhoanActivity.class));
@@ -241,7 +240,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         khungNoiDung.setGravity(Gravity.TOP);
         View[] cacView = {pbDangTai, imgChuaDangNhap, txtTieuDeKhach, txtTrangThai, txtLoi, txtChuCaiTen, txtHoTen,
                 txtEmail, btnDangNhap, btnThuLai, btnDaLuu, btnLichSuDoc, btnBinhLuanCuaToi, btnGuiPhanHoi,
-                btnPhanHoiCuaToi, btnGame, btnDangXuat, khungLoiTaiKhoan, khungDichVuCrystal, khungTienIchKhach,
+                btnPhanHoiCuaToi, btnCaiDat, btnDangXuat, khungLoiTaiKhoan, khungDichVuCrystal, khungTienIchKhach,
                 txtChuoiDoc, imgMuiTenHoSo};
         for (View v : cacView) v.setVisibility(View.GONE);
     }
@@ -285,7 +284,7 @@ public class TaiKhoanActivity extends AppCompatActivity {
         btnBinhLuanCuaToi.setVisibility(View.VISIBLE);
         btnGuiPhanHoi.setVisibility(View.VISIBLE);
         btnPhanHoiCuaToi.setVisibility(View.VISIBLE);
-        btnGame.setVisibility(View.VISIBLE);
+        btnCaiDat.setVisibility(View.VISIBLE);
         btnDangXuat.setVisibility(View.VISIBLE);
     }
 
