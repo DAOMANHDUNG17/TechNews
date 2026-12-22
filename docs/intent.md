@@ -1,4 +1,4 @@
-# Bước 1 — Ý định (Intent) — TechNews 2
+# Bước 1 — Ý định (Intent) — TechNews
 
 > Trạng thái tài liệu: **ĐÃ DUYỆT** bởi Dũng (03/12/2026). Viết ở mức đủ để thiết kế database dùng chung.
 > Nguồn: Bảng phân công V2.0 (01/12/2026, tên cũ "IT Pulse") + các quyết định Dũng chốt ngày 03/12/2026.

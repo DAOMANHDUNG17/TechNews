@@ -1,12 +1,12 @@
 ---
-title: "TechNews 2 – Giai đoạn 2: Đặc tả và Thiết kế"
+title: "TechNews – Giai đoạn 2: Đặc tả và Thiết kế"
 subtitle: "Bổ sung cho spec.md và design.md · Dũng duyệt 18/12/2026 · Bản 2 (Tiện ích dạng thẻ, tỷ giá có mũi tên)"
 ---
 
 # 0. Phạm vi và những gì đã chốt
 
 - **Làm:** đổi bố cục App; **Tiện ích** (Lịch Việt, Thời tiết, Tỷ giá ngoại tệ, Giá vàng); **Tương tác** (Lịch sử đọc + chuỗi ngày đọc, Thích bài + nghe đọc bài, Bình luận).
-- **Chưa làm:** Giải trí (game). Tab Giải trí thêm sau nếu còn thời gian.
+- **Không làm:** Giải trí (game) — nhóm chốt bỏ 22/12/2026.
 - **Cách làm (Dũng chốt 18/12):** Dũng làm Database + API + Web Admin cho cả hai phần trước, rồi giao App cho từng người. Mỗi người làm App Tiện ích xong mới sang App Tương tác.
 - **Giữ nguyên mọi quy ước cũ:** khuôn JSON `{ data }` / `{ error }`, phân trang `page`/`limit`, mã lỗi, BR01–BR18, không SQLite, mỗi màn = 1 Activity + 1 XML trong package của người làm.
 - **Không sửa bảng cũ, không sửa API cũ.** Chỉ thêm bảng mới và API mới.
@@ -274,3 +274,20 @@ API thống kê cũ `/api/admin/stats` giữ nguyên. Chuông Thông báo (W-UI2
 - [x] Dũng duyệt 18/12 (Q12–Q16 theo đề xuất). Bổ sung 18/12 23:00: Tiện ích dạng thẻ tổng hợp, tỷ giá có ▲/▼ → thêm bảng `exchange_rates` (tổng 6 bảng mới)
 - [ ] Đã trả lời Q12–Q16
 - [ ] Sau khi duyệt: đưa nội dung vào `docs/spec.md`, `docs/design.md` (Dũng tự commit), rồi soạn prompt bước "Đổi bố cục App"
+
+# Thay đổi sau khi duyệt (19–22/12/2026)
+
+Phần trên là bản Dũng duyệt 18/12, giữ nguyên để đối chiếu. Bảng dưới ghi những gì đã đổi hoặc thêm khi làm thật; chỗ nào khác với phần trên thì **làm theo bảng này**. Các file SQL đều chỉ thêm mới, chạy lại được.
+
+| Ngày | Thay đổi | Ảnh hưởng (bảng/API/màn hình) |
+|---|---|---|
+| 19/12 | **Nghe đọc bài** dùng giọng đọc có sẵn trên máy (Android TextToSpeech), không dùng dịch vụ ngoài, không gọi API (đúng BR28). | Màn Chi tiết bài (moduleB), nút Nghe |
+| 21/12 | **Tab Tiện ích thêm Giá xăng** (moduleA). Thứ tự thẻ mới: Lịch Việt → Thời tiết → Giá xăng → Ngoại tệ → Giá vàng (thay cho thứ tự ở mục 8.1). | API `GET /api/utilities/fuel-prices`; thẻ `KhoiGiaXang` + màn Bảng giá xăng dầu |
+| 21/12 | **1 bài thuộc nhiều danh mục**: 1 danh mục chính (`articles.category_id`, giữ nguyên) + các danh mục phụ. Ẩn danh mục chính thì bài không còn công khai; ẩn danh mục phụ thì bài chỉ mất nhãn đó. | `database/06_nhieu_danh_muc.sql`: bảng `article_categories`; API bài viết trả thêm mảng `categories`; Web Admin soạn bài chọn được nhiều danh mục |
+| 21/12 | **Giá vàng tự cập nhật** từ nguồn ngoài (vang.today, giá tham khảo, tối đa 15 phút/lần, lỗi thì giữ giá đang lưu). Loại vàng có mã nguồn thì máy chủ tự ghi giá; loại không có mã thì Admin vẫn nhập tay như cũ (BR22 giữ nguyên). | `database/07_gia_vang_tu_dong.sql`: cột `gold_prices.source_code`; API `POST /api/admin/gold-prices/sync`; trang Web "Giá vàng" có nút "Cập nhật giá ngay" |
+| 21/12 | **Bình luận tự lọc từ cấm**, thay cho Admin duyệt tay. Bình luận sạch → hiện ngay; có từ cấm → tự ẩn. So khớp nguyên từ / nguyên cụm, không phân biệt hoa thường và dấu. **R23:** gửi xong không còn "Đang chờ duyệt"; bình luận sạch hiện công khai ngay, bị ẩn thì App báo "Bình luận chứa từ không phù hợp nên đã bị ẩn"; "Bình luận của tôi" vẫn thấy trạng thái. **R24:** Admin không phải duyệt; trang Bình luận lọc được "Bị tự ẩn", Admin bỏ ẩn nếu lọc nhầm hoặc ẩn tay; chuông Thông báo đếm "n bình luận bị tự ẩn" thay cho "n bình luận chờ duyệt". **BR30:** bình luận mới do database đặt luôn **Đã duyệt** hoặc **Đã ẩn** (không còn Chờ duyệt); Đã duyệt ⇄ Đã ẩn như cũ; "Chờ duyệt" chỉ còn ở dữ liệu cũ. | `database/08_loc_tu_cam.sql`: bảng `banned_words`, cột `comments.auto_hidden`, `comments.blocked_word`, trigger lọc; API `/api/admin/banned-words`; trang Web "Từ cấm" (mới) |
+| 21/12 | **Sửa tài khoản + đổi mật khẩu**: sửa họ tên, số điện thoại, giới tính, địa điểm; đổi mật khẩu phải nhập mật khẩu cũ, đổi xong các phiên cũ bị hủy (App tự đăng nhập lại). | `database/09_ho_so_mo_rong.sql`: cột `profiles.phone`, `gender`, `location`; `GET/PATCH /api/me`, `POST /api/me/password`; màn Sửa tài khoản (moduleC) |
+| 21/12 | **Cài đặt hiển thị** trong App: chế độ sáng / tối / theo hệ thống và 4 cỡ chữ, lưu trên máy. | Màn Tài khoản, dòng "Cài đặt hiển thị"; không có API |
+| 21/12 | **Lịch Việt: sự kiện sắp tới** (ngày lễ + mùng 1, rằm), có nhãn "Nghỉ lễ" cho ngày nghỉ chính thức; thêm một số ngày lễ và Giao thừa vào danh sách sự kiện (bổ sung BR35). | API `GET /api/utilities/calendar/upcoming`; dòng "Sắp tới" ở thẻ Lịch, mục "Sự kiện sắp tới" ở màn Lịch |
+| 22/12 | **Bỏ Game / tab Giải trí** (nhóm chốt). Ô ở màn Tài khoản là "Cài đặt", mở màn Sửa tài khoản. | Màn Tài khoản (moduleC) |
+| 22/12 | **Deploy** Web Admin + API lên Vercel; App gọi `https://tech-news-inky.vercel.app` thay cho máy chủ chạy trên máy (`http://10.0.2.2:8000` chỉ còn dùng khi chạy local). | `ApiClient.DIA_CHI_API` (App); database vẫn là Supabase chung |

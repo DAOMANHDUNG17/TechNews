@@ -1,4 +1,4 @@
-# Bước 2 — Đặc tả (Spec) — TechNews 2
+# Bước 2 — Đặc tả (Spec) — TechNews
 
 > Trạng thái tài liệu: **ĐÃ DUYỆT** bởi Dũng (03/12/2026). Tập trung vào phần quyết định cấu trúc database.
 > Chưa có tên bảng/cột cụ thể: đó là việc của Bước 3 (design.md).
