@@ -1,15 +1,15 @@
-# Hướng dẫn triển khai dự án TechNews 2 (dành cho thành viên nhóm)
+# Hướng dẫn triển khai dự án TechNews (dành cho thành viên nhóm)
 
 > Người viết: Dũng (TV1, nhóm trưởng) · Ngày: 03/12/2026
 > Người đọc: Thịnh (TV2), Khánh (TV3)
 > Mục đích: giúp cả nhóm hiểu **hệ thống gồm những phần nào, chúng nói chuyện với nhau ra sao, ai làm phần nào và làm theo thứ tự nào**.
 > Tài liệu chi tiết (đọc khi cần): `docs/intent.md`, `docs/spec.md`, `docs/design.md`.
 
-## 1. TechNews 2 là gì?
+## 1. TechNews là gì?
 
 Một hệ thống tin tức công nghệ cho sinh viên CNTT, gồm 2 phía:
 
-- **App Android** (cho sinh viên): đọc tin, lọc theo danh mục, tìm kiếm, lưu bài, gửi phản hồi.
+- **App Android** (cho sinh viên): đọc tin, lọc theo danh mục, tìm kiếm, lưu bài, gửi phản hồi. Giai đoạn 2 thêm: tab Tiện ích (Lịch Việt, Thời tiết, Giá xăng, Tỷ giá, Giá vàng), thích bài, nghe đọc bài, bình luận, lịch sử đọc + chuỗi ngày đọc, sửa tài khoản, chế độ tối + cỡ chữ (xem `docs/giai-doan-2.md`).
 - **Website Admin** (cho quản trị viên): quản lý danh mục, soạn và xuất bản bài, trả lời phản hồi, xem thống kê, khóa tài khoản.
 
 Hai phía **tương tác hai chiều**: Admin đăng bài trên Web → sinh viên đọc trên App; sinh viên gửi phản hồi trên App → Admin trả lời trên Web → sinh viên xem lại trên App.
@@ -115,7 +115,7 @@ App chỉ cần hiện `message` cho người dùng. Riêng mã **401** thì chu
 | 409 | `DUPLICATE` / `INVALID_STATE` | Dữ liệu trùng, hoặc đổi trạng thái sai luồng |
 | 500 | `INTERNAL_ERROR` | Lỗi bất ngờ ở máy chủ, không trả chi tiết kỹ thuật ra ngoài |
 
-Bảng mã lỗi đầy đủ nằm trong `docs/design.md` (PR #4).
+Bảng mã lỗi đầy đủ nằm trong `docs/design.md` (đã duyệt 03/12/2026).
 
 ## 6. Cách tổ chức code App Android
 
@@ -145,7 +145,7 @@ Mỗi người làm **trọn một module**, gồm cả màn hình App, trang We
 | **Thịnh (TV2)** | B – Bài viết | Chi tiết bài, mở link gốc, lưu bài, danh sách đã lưu | Soạn bài, xuất bản / ẩn bài | `articles`, `favorites` |
 | **Khánh (TV3)** | C – Tài khoản & phản hồi | Đăng ký, đăng nhập, hồ sơ, gửi và xem phản hồi | Trả lời phản hồi, xem / khóa tài khoản, phân quyền Admin | `profiles`, `feedback` |
 
-Danh sách API của từng người nằm trong `docs/design.md`, mục API contract (đang chờ duyệt qua Pull Request #4). **Không tự đổi tên bảng, cột hay API đã chốt**; cần đổi thì báo nhóm trước.
+Danh sách API của từng người nằm trong `docs/design.md`, mục API contract (đã duyệt 03/12/2026, PR #4). **Không tự đổi tên bảng, cột hay API đã chốt**; cần đổi thì báo nhóm trước.
 
 ## 8. Làm việc với Git
 
@@ -181,10 +181,11 @@ Sau đó vào GitHub mở **Pull Request** từ `dev/<tên bạn>` vào `develop
 
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
-| 1. Database | 5 bảng, phân quyền, dữ liệu mẫu (7 danh mục, 9 bài, 3 tài khoản thử) trên Supabase cloud | **Xong** (đã kiểm tra trên cloud 03/12) |
-| 2. API contract | Danh sách API, dữ liệu gửi/nhận, mã lỗi | Đang chờ duyệt (PR #4) |
-| 3. Website Admin + API | Mỗi người làm trang Web và API của module mình | Chưa bắt đầu |
-| 4. App Android | Mỗi người làm màn hình App của module mình | Chưa bắt đầu |
+| 1. Database | 5 bảng, phân quyền, dữ liệu mẫu trên Supabase cloud; giai đoạn 2 thêm bảng mới (`database/04`–`09`) | **Xong** (22/12/2026) |
+| 2. API contract | Danh sách API, dữ liệu gửi/nhận, mã lỗi | **Đã duyệt** (03/12/2026) |
+| 3. Website Admin + API | Mỗi người làm trang Web và API của module mình (W01–W23 + giai đoạn 2) | **Xong** (22/12/2026) |
+| 4. App Android | Giai đoạn 1 (A/B/C) + giai đoạn 2 (Tiện ích, Tương tác, Sửa tài khoản) | **Xong** (22/12/2026) |
+| 5. Deploy | Web Admin + API trên Vercel (`https://tech-news-inky.vercel.app`), App gọi API này | **Xong** (22/12/2026) |
 
 **Thịnh và Khánh cần làm ngay:**
 

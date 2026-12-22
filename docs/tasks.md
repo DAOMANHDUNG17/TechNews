@@ -1,4 +1,4 @@
-# Bước 4 — Kế hoạch task: Website Admin + API — TechNews 2
+# Bước 4 — Kế hoạch task: Website Admin + API — TechNews
 
 > Trạng thái: **ĐÃ DUYỆT** (Dũng, 03/12/2026).
 > Dựa trên: `docs/spec.md` (BR01–BR18, đã duyệt), `docs/design.md` (DB đã chạy cloud — DB-CLOUD-01 PASS; API contract ở PR #4), bảng phân công V2.0.
