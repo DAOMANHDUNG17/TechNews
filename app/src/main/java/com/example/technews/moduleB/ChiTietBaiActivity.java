@@ -31,6 +31,7 @@ import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.Category;
 import com.example.technews.chung.ChuyenMan;
+import com.example.technews.chung.KenhTinHieu;
 import com.example.technews.chung.NgayGio;
 import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.PhienDangNhap;
@@ -83,6 +84,15 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private int soLuotThich = 0; // tổng số lượt thích của bài
     private boolean daThich = false; // người dùng hiện tại đã thích bài hay chưa
     private boolean dangXuLyThich = false; // khóa nút Thích trong lúc gọi API
+
+    // Thời gian thực (KenhTinHieu): có người thích / bỏ thích đúng bài này, hoặc vừa nối lại mạng → đếm lại lượt thích.
+    // Đang gửi Thích của chính mình thì bỏ qua (kết quả gửi sẽ cập nhật số).
+    private final KenhTinHieu.NguoiNghe nguoiNgheTinHieu = (suKien, loai, ma) -> {
+        boolean dungBai = KenhTinHieu.TIM.equals(suKien) && KenhTinHieu.LOAI_BAI.equals(loai) && ma == maBai;
+        if ((dungBai || KenhTinHieu.KET_NOI_LAI.equals(suKien)) && baiHienTai != null && !dangXuLyThich) {
+            taiLuotThich();
+        }
+    };
     private Call<PhanHoiDuLieu<LuotThich>> lanGoiLuotThich;
     private TextToSpeech mayDoc; // máy đọc văn bản tiếng Việt (B13)
     private boolean ttsSanSang = false;
@@ -120,6 +130,14 @@ public class ChiTietBaiActivity extends AppCompatActivity {
                 taiLuotThich();
             }
         }
+        KenhTinHieu.dangKy(nguoiNgheTinHieu);
+    }
+
+    // Rời màn thì thôi nghe tín hiệu
+    @Override
+    protected void onPause() {
+        KenhTinHieu.huyDangKy(nguoiNgheTinHieu);
+        super.onPause();
     }
 
     // Rời màn thì dừng đọc ngay (B13)

@@ -5,6 +5,7 @@ import { doiLoiDatabase, traVeDanhSach, traVeDuLieu, traVeLoi, xuLyLoiKhongLuong
 import { docPhanTrang } from "@/backend/shared/phan-trang";
 import { chuanHoaTuKhoa } from "@/backend/shared/tim-kiem";
 import { yeuCauAdmin } from "@/backend/shared/xac-thuc";
+import { guiTinHieu } from "@/backend/shared/tin-hieu";
 import { TRANG_THAI_BINH_LUAN, type TrangThaiBinhLuan } from "@/backend/moduleC/binh-luan/truy-van";
 import {
   layBangBinhLuan,
@@ -105,7 +106,10 @@ export async function doiTrangThaiBinhLuanAdmin(
 
     const ketQua = await suaTrangThaiBinhLuan(maBinhLuan, hienTai.trangThai, trangThaiMoi, kiemTra.nguoiDung.id);
     if (ketQua.loi) return doiLoiDatabase(ketQua.loi);
-    if (ketQua.binhLuan) return traVeDuLieu(ketQua.binhLuan);
+    if (ketQua.binhLuan) {
+      guiTinHieu("binh_luan", { loai: "bai", ma: ketQua.binhLuan.article_id });
+      return traVeDuLieu(ketQua.binhLuan);
+    }
 
     // Admin khác vừa đổi trạng thái (hoặc bình luận vừa bị xóa theo bài / tài khoản) → báo trạng thái mới nhất
     const moiNhat = await layTrangThaiBinhLuan(maBinhLuan);

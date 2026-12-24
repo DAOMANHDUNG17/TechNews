@@ -20,6 +20,7 @@ import {
   ReloadOutlined,
 } from "@ant-design/icons";
 import { goiApi, goiApiDanhSach, LoiApi } from "@/frontend/shared/goi-api";
+import { useTinHieu } from "@/frontend/shared/tin-hieu";
 import { hienNgayGio } from "@/frontend/shared/dinh-dang";
 import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
 import type { AdminArticle } from "@/shared/kieu-du-lieu";
@@ -151,6 +152,12 @@ function NoiDungTrangBinhLuan() {
   }
 
   const taiLaiBang = () => setSoLanTai((n) => n + 1);
+
+  // Thời gian thực: có bình luận bài mới / Admin khác vừa Duyệt, Ẩn → tải lại trang đang xem (giữ bộ lọc, số trang)
+  useTinHieu(["binh_luan"], taiLaiBang, (duLieu) => {
+    if (duLieu.loai !== "bai") return false;
+    return !boLoc.article_id || String(duLieu.ma) === boLoc.article_id;
+  });
 
   /** Duyệt / Ẩn / Hiện lại. Lỗi (vd. 409: Admin khác vừa đổi) → hiện câu của API rồi cũng tải lại bảng. */
   async function doiTrangThai(binhLuan: BinhLuanAdmin, trangThai: TrangThaiMoi) {

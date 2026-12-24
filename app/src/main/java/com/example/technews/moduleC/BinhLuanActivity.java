@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
+import com.example.technews.chung.KenhTinHieu;
 import com.example.technews.chung.PhanHoiDanhSach;
 import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.PhienDangNhap;
@@ -39,6 +40,7 @@ import retrofit2.Response;
 // Ai cũng xem được bình luận đang hiện; đã đăng nhập thì gửi được. Máy chủ tự lọc từ cấm:
 // không có từ cấm → hiện ngay; có từ cấm → tự ẩn (Admin vẫn Ẩn / Hiện lại được trên Web).
 // VIDEO-APP2: mở kèm MA_VIDEO (từ tab Video) thì dùng API bình luận video; cùng khuôn Comment nên phần còn lại giữ nguyên.
+// Thời gian thực (KenhTinHieu): có người bình luận / Admin ẩn, hiện lại ở đúng bài (video) này → tự tải ngầm trang đầu.
 public class BinhLuanActivity extends AppCompatActivity {
 
     // Extra mã video ngắn (mở từ tab Video). Có mã video thì bỏ qua mã bài
@@ -69,6 +71,17 @@ public class BinhLuanActivity extends AppCompatActivity {
     // Lần gọi danh sách gần nhất, giữ lại để hủy khi tải lại hoặc đóng màn
     private Call<PhanHoiDanhSach<Comment>> lanGoi;
     private Call<PhanHoiDuLieu<Comment>> lanGui;
+    // Lần tải ngầm trang đầu khi có tín hiệu thời gian thực
+    private Call<PhanHoiDanhSach<Comment>> lanLamMoi;
+
+    // Tín hiệu bình luận của đúng bài (video) này, hoặc vừa nối lại mạng → hẹn tải ngầm (gộp tín hiệu dồn dập)
+    private final KenhTinHieu.NguoiNghe nguoiNgheTinHieu = (suKien, loai, ma) -> {
+        boolean dungMuc = KenhTinHieu.BINH_LUAN.equals(suKien) && (maVideo > 0
+                ? KenhTinHieu.LOAI_VIDEO.equals(loai) && ma == maVideo
+                : KenhTinHieu.LOAI_BAI.equals(loai) && ma == maBai);
+        if (dungMuc || KenhTinHieu.KET_NOI_LAI.equals(suKien)) henLamMoi();
+    };
+    private final Runnable lamMoi = this::lamMoiNgam;
 
     // (2) Mở màn
     @Override
@@ -95,6 +108,15 @@ public class BinhLuanActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         hienVungGui();
+        KenhTinHieu.dangKy(nguoiNgheTinHieu);
+    }
+
+    // Rời màn (sang màn khác, bấm Home) thì thôi nghe tín hiệu
+    @Override
+    protected void onPause() {
+        KenhTinHieu.huyDangKy(nguoiNgheTinHieu);
+        if (dsBinhLuan != null) dsBinhLuan.removeCallbacks(lamMoi);
+        super.onPause();
     }
 
     // Đóng màn thì hủy các lần gọi còn dở
@@ -102,6 +124,7 @@ public class BinhLuanActivity extends AppCompatActivity {
     protected void onDestroy() {
         if (lanGoi != null) lanGoi.cancel();
         if (lanGui != null) lanGui.cancel();
+        if (lanLamMoi != null) lanLamMoi.cancel();
         super.onDestroy();
     }
 
@@ -239,6 +262,57 @@ public class BinhLuanActivity extends AppCompatActivity {
                 Toast.makeText(BinhLuanActivity.this, XuLyLoi.thongBaoMatMang(), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    // Thời gian thực: chờ 0,7 giây rồi mới tải (nhiều tín hiệu liền nhau chỉ tải 1 lần)
+    private void henLamMoi() {
+        dsBinhLuan.removeCallbacks(lamMoi);
+        dsBinhLuan.postDelayed(lamMoi, 700);
+    }
+
+    // Tải ngầm trang đầu rồi gộp vào danh sách: không hiện vòng xoay, không làm nhảy chỗ đang đọc.
+    // Danh sách chưa hiện (đang tải, trống, lỗi) → tải lại bình thường từ trang 1.
+    private void lamMoiNgam() {
+        if (isFinishing() || isDestroyed()) return;
+        if (dsBinhLuan.getVisibility() != View.VISIBLE) {
+            taiTrang(1);
+            return;
+        }
+        if (lanLamMoi != null) lanLamMoi.cancel();
+        ApiModuleC api = ApiClient.taoApi(ApiModuleC.class);
+        lanLamMoi = maVideo > 0
+                ? api.layBinhLuanCuaVideo(maVideo, 1, SO_BINH_LUAN)
+                : api.layBinhLuanCuaBai(maBai, 1, SO_BINH_LUAN);
+        lanLamMoi.enqueue(new Callback<PhanHoiDanhSach<Comment>>() {
+            @Override
+            public void onResponse(@NonNull Call<PhanHoiDanhSach<Comment>> call,
+                                   @NonNull Response<PhanHoiDanhSach<Comment>> phanHoi) {
+                if (call.isCanceled() || isFinishing() || isDestroyed()) return;
+                if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().data != null) {
+                    gopVaoDanhSach(phanHoi.body());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PhanHoiDanhSach<Comment>> call, @NonNull Throwable loi) {
+                // Tải ngầm lỗi (mất mạng) → giữ danh sách đang có, không báo
+            }
+        });
+    }
+
+    // Gộp trang đầu mới vào danh sách; đang ở đầu danh sách thì cuộn lên để thấy bình luận mới
+    private void gopVaoDanhSach(PhanHoiDanhSach<Comment> ketQua) {
+        LinearLayoutManager boCuc = (LinearLayoutManager) dsBinhLuan.getLayoutManager();
+        boolean dangODau = boCuc == null || boCuc.findFirstVisibleItemPosition() <= 0;
+        adapterBinhLuan.gopTrangDau(ketQua.data, ketQua.conTrangSau());
+        if (adapterBinhLuan.getItemCount() == 0) {
+            moKhungTrangThai();
+            hienThongBao(getString(R.string.c_chua_co_binh_luan), R.color.mau_chu_phu);
+            return;
+        }
+        if (dangODau) dsBinhLuan.scrollToPosition(0);
+        // Chưa tải thêm trang nào thì nút Tải thêm theo trang đầu mới; đã tải thêm thì giữ như cũ
+        if (trangHienTai == 1) btnTaiThem.setVisibility(ketQua.conTrangSau() ? View.VISIBLE : View.GONE);
     }
 
     // Đếm ký tự như máy chủ (emoji tính 1)

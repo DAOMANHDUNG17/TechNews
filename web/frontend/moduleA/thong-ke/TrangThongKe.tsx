@@ -23,6 +23,7 @@ import { goiApi, LoiApi } from "@/frontend/shared/goi-api";
 import { useNguoiDungAdmin } from "@/frontend/shared/BaoVeAdmin";
 import { DauMuc } from "@/frontend/shared/TieuDeTrang";
 import { KhoiThongBao, usePhanHoiMoi } from "@/frontend/shared/ThongBaoPhanHoi";
+import { useTinHieu } from "@/frontend/shared/tin-hieu";
 import { MAU } from "@/frontend/shared/giao-dien";
 import type { AdminStats } from "@/shared/kieu-du-lieu";
 import KhoiTuongTac from "@/frontend/moduleA/thong-ke/KhoiTuongTac";
@@ -86,6 +87,9 @@ export default function TrangThongKe() {
     void taiSoLieu();
     taiThongBao();
   }, [taiSoLieu, taiThongBao]);
+
+  // Thời gian thực: có bình luận, tim, phản hồi mới → tải lại ngầm số liệu + thẻ Tương tác (khối Thông báo tự nghe riêng)
+  useTinHieu(["binh_luan", "tim", "phan_hoi"], () => void taiSoLieu());
 
   /** Làm mới: tải lại cả số liệu và khối Thông báo. */
   function lamMoi() {

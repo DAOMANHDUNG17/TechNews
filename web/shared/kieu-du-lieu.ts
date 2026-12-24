@@ -178,6 +178,31 @@ export type AdminStats = {
   articles_by_category: { category_id: number; category_name: string; count: number }[];
 };
 
+// ===== Tín hiệu thời gian thực (Supabase Realtime Broadcast) =====
+/**
+ * Tên tín hiệu máy chủ gửi sau khi ghi xong. Tín hiệu chỉ báo "có thay đổi", không mang dữ liệu:
+ * Web / App nhận xong tự gọi lại API cũ để lấy số liệu thật.
+ *   binh_luan: có bình luận mới hoặc Admin đổi trạng thái bình luận
+ *   tim:       có người thích / bỏ thích
+ *   phan_hoi:  sinh viên gửi phản hồi hoặc Admin trả lời / đổi trạng thái
+ */
+export type SuKienTinHieu = "binh_luan" | "tim" | "phan_hoi";
+
+/** Dữ liệu kèm tín hiệu: chỉ có mã số, không có nội dung, email hay tên. */
+export type DuLieuTinHieu = {
+  /** Bình luận / tim thuộc bài viết hay video ngắn (tín hiệu phan_hoi không có). */
+  loai?: "bai" | "video";
+  /** Mã bài, mã video hoặc mã phản hồi. */
+  ma: number;
+};
+
+/** Cách nối kênh tín hiệu (GET /api/realtime). api_key là khóa công khai của Supabase, không phải khóa bí mật. */
+export type CauHinhTinHieu = {
+  websocket_url: string;
+  api_key: string;
+  channel: string;
+};
+
 // ===== Khung phản hồi của API =====
 export type PhanTrangMeta = { page: number; limit: number; total: number };
 

@@ -10,6 +10,7 @@ import { Button, Card, Flex, message, Spin, Table, Tag, Tooltip, Typography } fr
 import type { TableColumnsType } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 import { goiApiDanhSach, LoiApi } from "@/frontend/shared/goi-api";
+import { useTinHieu } from "@/frontend/shared/tin-hieu";
 import { hienNgayGio, NHAN_LOAI_PHAN_HOI, NHAN_TRANG_THAI_PHAN_HOI } from "@/frontend/shared/dinh-dang";
 import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
 import type { Feedback, LoaiPhanHoi, TrangThaiPhanHoi } from "@/shared/kieu-du-lieu";
@@ -115,6 +116,9 @@ function NoiDungTrangPhanHoi() {
   }
 
   const taiLaiBang = () => setSoLanTai((n) => n + 1);
+
+  // Thời gian thực: sinh viên vừa gửi phản hồi / Admin khác vừa xử lý → tải lại bảng (Drawer đang mở giữ nguyên chữ đang gõ)
+  useTinHieu(["phan_hoi"], taiLaiBang);
 
   /** Có bản mới của 1 phản hồi → cập nhật Drawer + dòng trong bảng ngay (không F5). */
   function capNhatPhanHoi(moi: Feedback) {

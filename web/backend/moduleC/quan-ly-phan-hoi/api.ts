@@ -4,6 +4,7 @@ import { doiLoiDatabase, traVeDanhSach, traVeDuLieu, traVeLoi, xuLyLoiKhongLuong
 import { docMaSo } from "@/backend/shared/doc-ma-so";
 import { docPhanTrang } from "@/backend/shared/phan-trang";
 import { yeuCauAdmin } from "@/backend/shared/xac-thuc";
+import { guiTinHieu } from "@/backend/shared/tin-hieu";
 import {
   layBangPhanHoiAdmin,
   layPhanHoiAdminTheoId,
@@ -172,6 +173,7 @@ export async function suaPhanHoiAdmin(request: Request, { params }: ThamSoDuongD
     const ketQua = await suaPhanHoi(maPhanHoi, thayDoi, kiemTra.nguoiDung.id);
     if (ketQua.loi) return doiLoiDatabase(ketQua.loi); // P0001 lọt qua (2 Admin sửa cùng lúc) → 409
     if (!ketQua.phanHoi) return traVeLoi(404, "NOT_FOUND", LOI_KHONG_THAY);
+    guiTinHieu("phan_hoi", { ma: ketQua.phanHoi.id });
     return traVeDuLieu(ketQua.phanHoi);
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);

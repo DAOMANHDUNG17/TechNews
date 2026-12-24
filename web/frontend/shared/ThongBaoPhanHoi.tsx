@@ -2,6 +2,7 @@
 
 // Thông báo cho Admin (W-UI2) = phản hồi trạng thái "Mới" của sinh viên + số bình luận bị tự ẩn vì có từ cấm (GĐ2-LOC).
 // Chỉ đọc API có sẵn GET /api/admin/feedback?status=new (W21-BE) và GET /api/admin/comments?auto_hidden=true, không polling.
+// Thời gian thực: có phản hồi mới / vừa được xử lý, có bình luận bài mới (có thể bị tự ẩn) → tự tải lại (tin-hieu.ts).
 //   - usePhanHoiMoi(): tải danh sách + tổng số phản hồi Mới, số bình luận bị tự ẩn mà Admin chưa đổi tay.
 //   - ChuongThongBao: nút chuông trên header (KhungAdmin), bấm → Popover 5 phản hồi mới nhất.
 //   - KhoiThongBao: thẻ "Thông báo" trên trang Thống kê (3 phản hồi mới nhất).
@@ -12,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { Badge, Button, Divider, Empty, Flex, Popover, Skeleton, Tag, Tooltip, Typography, theme } from "antd";
 import { BellOutlined, CommentOutlined, MessageOutlined } from "@ant-design/icons";
 import { goiApiDanhSach } from "@/frontend/shared/goi-api";
+import { useTinHieu } from "@/frontend/shared/tin-hieu";
 import { hienNgayGio, NHAN_LOAI_PHAN_HOI, NHAN_TRANG_THAI_PHAN_HOI } from "@/frontend/shared/dinh-dang";
 import { MAU } from "@/frontend/shared/giao-dien";
 import type { Feedback } from "@/shared/kieu-du-lieu";
@@ -65,6 +67,9 @@ export function usePhanHoiMoi(): PhanHoiMoi {
         setDangTai(false);
       });
   }, []);
+
+  // Chuông chỉ đếm bình luận của bài viết (bình luận video xem ở trang Video ngắn)
+  useTinHieu(["phan_hoi", "binh_luan"], taiLai, (duLieu, suKien) => suKien === "phan_hoi" || duLieu.loai === "bai");
 
   return { ds, tong, binhLuanTuAn, dangTai, loi, taiLai };
 }
