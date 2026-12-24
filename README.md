@@ -7,6 +7,8 @@ Dự án là bài tập lớn môn Lập trình ứng dụng di động, làm th
 
 **[⬇ Tải App Android (APK)](https://github.com/DAOMANHDUNG17/TechNews/releases/latest/download/TechNews.apk)**
 
+Phiên bản hiện tại: **1.2**. Có thêm tab Video ngắn; bình luận, lượt tim và phản hồi tự cập nhật (realtime).
+
 - **App Android:** cần Android 7.0 trở lên; khi cài, cho phép "cài từ nguồn không xác định". Mở App rồi đăng ký tài khoản sinh viên ngay trong App.
 - **Website quản trị + API:** https://tech-news-inky.vercel.app
   - `/admin`: trang quản trị
