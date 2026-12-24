@@ -9,6 +9,7 @@ import { Alert, Button, Card, Form, Image, Input, message, Popconfirm, Switch, T
 import type { TableColumnsType } from "antd";
 import { DeleteOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { goiApi, LoiApi } from "@/frontend/shared/goi-api";
+import { useTinHieu } from "@/frontend/shared/tin-hieu";
 import { hienNgayGio } from "@/frontend/shared/dinh-dang";
 import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
 import type { AdminShortVideo } from "@/shared/kieu-du-lieu";
@@ -70,6 +71,9 @@ export default function TrangVideo() {
   useEffect(() => {
     void napDanhSach();
   }, [napDanhSach]);
+
+  // Thời gian thực: có người tim / bình luận video → tải lại ngầm để số Tim, Bình luận đúng (không hiện vòng xoay)
+  useTinHieu(["tim", "binh_luan"], () => void napDanhSach(), (duLieu) => duLieu.loai === "video");
 
   /** Thay 1 dòng bằng bản API vừa trả (sau PATCH), không phải tải lại cả bảng. */
   function capNhatDong(moi: AdminShortVideo) {

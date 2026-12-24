@@ -16,6 +16,8 @@ Mọi file có dòng `import "server-only";`. Được import: `@/backend/shared
 | `phan-trang.ts` | `docPhanTrang(searchParams)` | Đọc `?page&limit` (page ≥ 1 mặc định 1; limit 1–50 mặc định 20) → `{ page, limit, tu, den }`, sai → `{ loi }` (400) | xem khuôn mẫu bên dưới |
 | `danh-muc-phu.ts` | `COT_DANH_MUC_BAI`, `tachDanhMucBai(dong)` | Đọc danh mục chính + phụ của bài ở API Admin (Module A, B) | `.select("id, category_id, " + COT_DANH_MUC_BAI)` |
 | `health.ts` | `GET` | `GET /api/health` → `{ data: { ok: true, database: true } }` | `Goi-Api GET "/api/health"` |
+| `tin-hieu.ts` | `guiTinHieu(suKien, duLieu)` | Báo "có thay đổi" qua Supabase Realtime Broadcast (kênh công khai `technews`), gọi **sau khi** ghi database thành công. Gửi chạy sau khi đã trả kết quả (`after`), lỗi thì bỏ qua. Tín hiệu chỉ có mã số: `binh_luan { loai: "bai" \| "video", ma }`, `tim { loai, ma }`, `phan_hoi { ma }` | `guiTinHieu("tim", { loai: "bai", ma: maBai });` |
+| | `GET` | `GET /api/realtime` → `{ data: { websocket_url, api_key, channel } }` cho Web / App nối kênh; `api_key` là khóa công khai (anon / publishable), không phải khóa bí mật | `Goi-Api GET "/api/realtime"` |
 
 Kiểu dữ liệu trả về (`ArticleCard`, `Category`, `MaLoi`…) nằm ở `@/shared/kieu-du-lieu`.
 

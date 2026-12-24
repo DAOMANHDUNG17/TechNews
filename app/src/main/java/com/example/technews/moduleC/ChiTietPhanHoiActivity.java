@@ -21,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
+import com.example.technews.chung.KenhTinHieu;
 import com.example.technews.chung.NgayGio;
 import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.PhienDangNhap;
@@ -54,6 +55,14 @@ public class ChiTietPhanHoiActivity extends AppCompatActivity {
     private Button btnThuLai;
 
     private long maPhanHoi;
+
+    // Thời gian thực: Admin vừa trả lời / đổi trạng thái đúng phản hồi này, hoặc vừa nối lại mạng → tải NGẦM
+    // (đang hiện nội dung thì lỗi mạng / lỗi máy chủ giữ nguyên nội dung; chưa có nội dung thì tải bình thường)
+    private final KenhTinHieu.NguoiNghe nguoiNgheTinHieu = (suKien, loai, ma) -> {
+        if ((KenhTinHieu.PHAN_HOI.equals(suKien) && ma == maPhanHoi) || KenhTinHieu.KET_NOI_LAI.equals(suKien)) {
+            taiDuLieu(khungNoiDung.getVisibility() == View.VISIBLE);
+        }
+    };
     // Lần gọi API gần nhất, giữ lại để hủy khi tải lại hoặc đóng màn
     private Call<PhanHoiDuLieu<Feedback>> lanGoi;
 
@@ -81,6 +90,14 @@ public class ChiTietPhanHoiActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         taiDuLieu();
+        KenhTinHieu.dangKy(nguoiNgheTinHieu);
+    }
+
+    // Rời màn thì thôi nghe tín hiệu
+    @Override
+    protected void onPause() {
+        KenhTinHieu.huyDangKy(nguoiNgheTinHieu);
+        super.onPause();
     }
 
     // Đóng màn thì hủy lần gọi còn dở
@@ -127,6 +144,12 @@ public class ChiTietPhanHoiActivity extends AppCompatActivity {
 
     // (3) Gọi GET /api/me/feedback/{id}
     private void taiDuLieu() {
+        taiDuLieu(false);
+    }
+
+    // ngam = true: tải ngầm do tín hiệu thời gian thực → lỗi mạng / lỗi máy chủ thì giữ nội dung đang hiện,
+    // không báo lỗi. Hết phiên vẫn xử lý như tải thường (xóa phiên, mời đăng nhập).
+    private void taiDuLieu(boolean ngam) {
         if (lanGoi != null) lanGoi.cancel();
         if (!PhienDangNhap.daDangNhap(this)) {
             hienMoiDangNhap(R.string.c_moi_dang_nhap);
@@ -144,14 +167,14 @@ public class ChiTietPhanHoiActivity extends AppCompatActivity {
                 } else if (XuLyLoi.laHetPhien(phanHoi)) {
                     PhienDangNhap.xoa(ChiTietPhanHoiActivity.this);
                     hienMoiDangNhap(R.string.c_het_phien);
-                } else {
+                } else if (!ngam) {
                     hienLoi(XuLyLoi.layThongBao(phanHoi));
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<PhanHoiDuLieu<Feedback>> call, @NonNull Throwable loi) {
-                if (call.isCanceled()) return;
+                if (call.isCanceled() || ngam) return;
                 hienLoi(XuLyLoi.thongBaoMatMang());
             }
         });

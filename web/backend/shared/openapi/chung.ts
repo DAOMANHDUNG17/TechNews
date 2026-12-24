@@ -310,4 +310,36 @@ export const duongDanChung: MoTaDuongDan = {
       },
     },
   },
+  "/api/realtime": {
+    get: {
+      tags: [TAG_CHUNG],
+      operationId: "layCauHinhTinHieu",
+      summary: "Cách nối kênh tín hiệu thời gian thực (Supabase Realtime Broadcast)",
+      description:
+        "Web Admin và App nối WebSocket tới websocket_url?apikey=<api_key>&vsn=1.0.0, vào kênh realtime:<channel> " +
+        "rồi nghe các tín hiệu broadcast: binh_luan { loai: bai | video, ma }, tim { loai: bai | video, ma }, phan_hoi { ma }. " +
+        "Tín hiệu chỉ báo có thay đổi, không mang dữ liệu: nhận xong thì gọi lại API thường để lấy số liệu thật. " +
+        "api_key là khóa công khai (anon / publishable) của Supabase, không phải khóa bí mật.",
+      security: [],
+      responses: {
+        "200": {
+          description: "Cấu hình kênh",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({
+                type: "object",
+                required: ["websocket_url", "api_key", "channel"],
+                properties: {
+                  websocket_url: { type: "string", example: "wss://<project>.supabase.co/realtime/v1/websocket" },
+                  api_key: { type: "string", description: "Khóa công khai của Supabase" },
+                  channel: { type: "string", example: "technews" },
+                },
+              }),
+            },
+          },
+        },
+        "500": loi(500),
+      },
+    },
+  },
 };

@@ -12,7 +12,9 @@ import com.example.technews.R;
 import com.example.technews.chung.NgayGio;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 // Đổ bình luận đã duyệt vào RecyclerView, mỗi bình luận 1 dòng layout/item_binh_luan.xml (C12 – Khánh)
 public class BinhLuanAdapter extends RecyclerView.Adapter<BinhLuanAdapter.DongBinhLuan> {
@@ -26,11 +28,45 @@ public class BinhLuanAdapter extends RecyclerView.Adapter<BinhLuanAdapter.DongBi
         notifyDataSetChanged();
     }
 
-    // Nối thêm vào cuối khi tải trang tiếp theo
+    // Nối thêm vào cuối khi tải trang tiếp theo. Bỏ bình luận đã có (vừa có bình luận mới chèn lên đầu
+    // thì trang sau của máy chủ lùi lại, có thể trùng vài dòng đã hiện)
     public void themVao(List<Comment> phanThem) {
+        Set<Long> daCo = new HashSet<>();
+        for (Comment binhLuan : danhSach) daCo.add(binhLuan.id);
         int viTriDau = danhSach.size();
-        danhSach.addAll(phanThem);
-        notifyItemRangeInserted(viTriDau, phanThem.size());
+        for (Comment binhLuan : phanThem) {
+            if (daCo.add(binhLuan.id)) danhSach.add(binhLuan);
+        }
+        notifyItemRangeInserted(viTriDau, danhSach.size() - viTriDau);
+    }
+
+    // Thời gian thực: gộp trang đầu vừa tải lại vào danh sách đang hiện.
+    // Trang đầu là bản đúng cho các bình luận từ dòng cuối của nó trở lên (mã bình luận tăng dần theo thời gian):
+    //   - bình luận mới → hiện ở đầu; bình luận vừa bị Admin ẩn → mất; Admin hiện lại → hiện đúng chỗ
+    //   - phần đã tải thêm cũ hơn trang đầu thì giữ nguyên
+    // conTrangSau = false → trang đầu đã là toàn bộ bình luận. Trả về số bình luận mới (chưa có trước đó).
+    public int gopTrangDau(List<Comment> trangDau, boolean conTrangSau) {
+        Set<Long> daCo = new HashSet<>();
+        for (Comment binhLuan : danhSach) daCo.add(binhLuan.id);
+        long maNhoNhat = Long.MAX_VALUE;
+        Set<Long> trongTrangDau = new HashSet<>();
+        List<Comment> moi = new ArrayList<>();
+        int soMoi = 0;
+        for (Comment binhLuan : trangDau) {
+            if (!trongTrangDau.add(binhLuan.id)) continue;
+            moi.add(binhLuan);
+            maNhoNhat = Math.min(maNhoNhat, binhLuan.id);
+            if (!daCo.contains(binhLuan.id)) soMoi++;
+        }
+        if (conTrangSau) {
+            for (Comment binhLuan : danhSach) {
+                if (binhLuan.id < maNhoNhat && !trongTrangDau.contains(binhLuan.id)) moi.add(binhLuan);
+            }
+        }
+        danhSach.clear();
+        danhSach.addAll(moi);
+        notifyDataSetChanged();
+        return soMoi;
     }
 
     // Tạo 1 dòng từ XML
