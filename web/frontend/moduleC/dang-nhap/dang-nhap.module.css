@@ -1,0 +1,281 @@
+/* Trang /login (C04): đầu trang trắng, dải ảnh 3D có khung đăng nhập đè lên, chân trang.
+   Không ghi mã màu ở đây: TrangDangNhap truyền màu theme qua biến --mau-* (lấy từ giao-dien.ts / theme.useToken). */
+
+.trang {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--mau-nen);
+  color: var(--mau-chu);
+  font-family: var(--phong-chu);
+}
+
+/* ---------- Đầu trang ---------- */
+.dauTrang {
+  position: relative;
+  z-index: 2;
+  background: var(--mau-trang);
+  border-bottom: 1px solid var(--mau-vien);
+}
+
+.dauTrangTrong {
+  max-width: 1200px;
+  height: 72px;
+  margin: 0 auto;
+  padding: 0 32px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.vach {
+  width: 1px;
+  height: 30px;
+  background: var(--mau-vien);
+}
+
+.tieuDeDau {
+  font-size: 22px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.giupDo {
+  margin-left: auto;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--mau-chinh);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.giupDo:hover,
+.giupDo:focus-visible {
+  text-decoration: underline;
+}
+
+.noiDungGiupDo {
+  max-width: 280px;
+  margin: 0;
+}
+
+/* ---------- Dải ảnh 3D + khung đăng nhập ---------- */
+.vungAnh {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: max(600px, calc(100vh - 73px));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Cảnh 3 lớp; --lx, --ly (-1..1) do CanhDangNhap đặt theo vị trí chuột */
+.canh {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  pointer-events: none;
+}
+
+.lop {
+  position: absolute;
+  inset: -40px;
+  transform-origin: 72% 58%;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+
+.lopNen {
+  transform: translate3d(calc(var(--lx, 0) * -10px), calc(var(--ly, 0) * -6px), 0);
+}
+
+.lopGiua {
+  transform: translate3d(calc(var(--lx, 0) * -22px), calc(var(--ly, 0) * -14px), 0)
+    rotateY(calc(var(--lx, 0) * 2.2deg)) rotateX(calc(var(--ly, 0) * -1.6deg));
+}
+
+.lopTruoc {
+  transform: translate3d(calc(var(--lx, 0) * -42px), calc(var(--ly, 0) * -26px), 0)
+    rotateY(calc(var(--lx, 0) * 3deg)) rotateX(calc(var(--ly, 0) * -2deg));
+}
+
+.anh {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: right center;
+  animation: hienLen 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.anhGiua {
+  animation-delay: 0.12s;
+}
+
+.anhTruoc {
+  animation-delay: 0.26s;
+}
+
+@keyframes hienLen {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.khungTrong {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 32px;
+  box-sizing: border-box;
+}
+
+.theDangNhap {
+  width: 100%;
+  max-width: 440px;
+  box-sizing: border-box;
+  padding: 40px 40px 30px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--mau-trang) 70%, transparent);
+  background: color-mix(in srgb, var(--mau-trang) 93%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 32px 80px -24px color-mix(in srgb, var(--mau-chinh) 38%, transparent),
+    0 10px 28px color-mix(in srgb, var(--mau-chu) 8%, transparent);
+  animation: theVao 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes theVao {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tieuDeThe {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--mau-chu);
+}
+
+.moTaThe {
+  margin: 0 0 28px;
+  text-align: center;
+  color: var(--mau-chu-phu);
+}
+
+.nutDangNhap {
+  height: 50px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px -10px var(--mau-chinh);
+}
+
+.ghiChuThe {
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--mau-vien);
+  text-align: center;
+  font-size: 13px;
+  color: var(--mau-chu-phu);
+}
+
+/* ---------- Chân trang ---------- */
+.chanTrang {
+  background: var(--mau-nen);
+  border-top: 1px solid var(--mau-vien);
+}
+
+.chanTrangTrong {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 32px 32px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.lienKet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 40px;
+  margin-bottom: 14px;
+}
+
+.lienKet a {
+  color: var(--mau-chu-phu);
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.lienKet a:hover,
+.lienKet a:focus-visible {
+  color: var(--mau-chinh);
+}
+
+.banQuyen {
+  font-size: 13px;
+  color: var(--mau-chu-phu);
+}
+
+/* ---------- Màn hình hẹp ---------- */
+@media (max-width: 960px) {
+  .khungTrong {
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dauTrangTrong {
+    padding: 0 16px;
+  }
+
+  .vach,
+  .tieuDeDau {
+    display: none;
+  }
+
+  .theDangNhap {
+    padding: 30px 22px 24px;
+    border-radius: 16px;
+  }
+
+  .tieuDeThe {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lop {
+    transition: none;
+    transform: none;
+  }
+
+  .anh,
+  .theDangNhap {
+    animation: none;
+  }
+}
