@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" preserveAspectRatio="xMaxYMid slice">
+<!-- Ảnh minh họa trang đăng nhập Admin TechNews (vẽ isometric, cùng khung 1600x800 với 2 lớp còn lại). Lớp nền: trời hồng, lưới sàn, vòng sóng, bong bóng mờ. -->
+<defs>
+<linearGradient id="nTroi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF9FA"/><stop offset=".55" stop-color="#FDEEF1"/><stop offset="1" stop-color="#F8D5DC"/></linearGradient>
+<radialGradient id="nSang" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity=".35"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+<radialGradient id="nHong" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#F4A1B0" stop-opacity=".55"/><stop offset="1" stop-color="#F4A1B0" stop-opacity="0"/></radialGradient>
+<radialGradient id="nDo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#C8102E" stop-opacity=".16"/><stop offset="1" stop-color="#C8102E" stop-opacity="0"/></radialGradient>
+<radialGradient id="nMo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<mask id="nMatNa"><ellipse cx="1190" cy="632" rx="760" ry="330" fill="url(#nMo)"/></mask>
+<radialGradient id="nBokeh" cx="0.35" cy="0.35" r="0.65"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".15"/></radialGradient>
+<radialGradient id="nBokehHong" cx="0.35" cy="0.35" r="0.65"><stop offset="0" stop-color="#F7B6C2" stop-opacity=".8"/><stop offset="1" stop-color="#F7B6C2" stop-opacity=".1"/></radialGradient>
+</defs>
+<rect width="1600" height="800" fill="url(#nTroi)"/>
+<circle cx="1420" cy="150" r="380" fill="url(#nHong)"/>
+<circle cx="220" cy="760" r="430" fill="url(#nHong)" opacity=".7"/>
+<circle cx="1190" cy="432" r="600" fill="url(#nSang)"/>
+<ellipse cx="1190" cy="642" rx="620" ry="260" fill="url(#nDo)"/>
+<g mask="url(#nMatNa)" fill="none" stroke="#C8102E" stroke-opacity=".13" stroke-width="1"><polyline points="1190,-179.6 -84.8,556.4"/><polyline points="1190,-179.6 2464.8,556.4"/><polyline points="1229.8,-156.6 -45,579.4"/><polyline points="1150.2,-156.6 2425,579.4"/><polyline points="1269.7,-133.6 -5.1,602.4"/><polyline points="1110.3,-133.6 2385.1,602.4"/><polyline points="1309.5,-110.6 34.7,625.4"/><polyline points="1070.5,-110.6 2345.3,625.4"/><polyline points="1349.3,-87.6 74.6,648.4"/><polyline points="1030.7,-87.6 2305.4,648.4"/><polyline points="1389.2,-64.6 114.4,671.4"/><polyline points="990.8,-64.6 2265.6,671.4"/><polyline points="1429,-41.6 154.2,694.4"/><polyline points="951,-41.6 2225.8,694.4"/><polyline points="1468.9,-18.6 194.1,717.4"/><polyline points="911.1,-18.6 2185.9,717.4"/><polyline points="1508.7,4.4 233.9,740.4"/><polyline points="871.3,4.4 2146.1,740.4"/><polyline points="1548.5,27.4 273.7,763.4"/><polyline points="831.5,27.4 2106.3,763.4"/><polyline points="1588.4,50.4 313.6,786.4"/><polyline points="791.6,50.4 2066.4,786.4"/><polyline points="1628.2,73.4 353.4,809.4"/><polyline points="751.8,73.4 2026.6,809.4"/><polyline points="1668,96.4 393.3,832.4"/><polyline points="712,96.4 1986.7,832.4"/><polyline points="1707.9,119.4 433.1,855.4"/><polyline points="672.1,119.4 1946.9,855.4"/><polyline points="1747.7,142.4 472.9,878.4"/><polyline points="632.3,142.4 1907.1,878.4"/><polyline points="1787.6,165.4 512.8,901.4"/><polyline points="592.4,165.4 1867.2,901.4"/><polyline points="1827.4,188.4 552.6,924.4"/><polyline points="552.6,188.4 1827.4,924.4"/><polyline points="1867.2,211.4 592.4,947.4"/><polyline points="512.8,211.4 1787.6,947.4"/><polyline points="1907.1,234.4 632.3,970.4"/><polyline points="472.9,234.4 1747.7,970.4"/><polyline points="1946.9,257.4 672.1,993.4"/><polyline points="433.1,257.4 1707.9,993.4"/><polyline points="1986.7,280.4 712,1016.4"/><polyline points="393.3,280.4 1668,1016.4"/><polyline points="2026.6,303.4 751.8,1039.4"/><polyline points="353.4,303.4 1628.2,1039.4"/><polyline points="2066.4,326.4 791.6,1062.4"/><polyline points="313.6,326.4 1588.4,1062.4"/><polyline points="2106.3,349.4 831.5,1085.4"/><polyline points="273.7,349.4 1548.5,1085.4"/><polyline points="2146.1,372.4 871.3,1108.4"/><polyline points="233.9,372.4 1508.7,1108.4"/><polyline points="2185.9,395.4 911.1,1131.4"/><polyline points="194.1,395.4 1468.9,1131.4"/><polyline points="2225.8,418.4 951,1154.4"/><polyline points="154.2,418.4 1429,1154.4"/><polyline points="2265.6,441.4 990.8,1177.4"/><polyline points="114.4,441.4 1389.2,1177.4"/><polyline points="2305.4,464.4 1030.7,1200.4"/><polyline points="74.6,464.4 1349.3,1200.4"/><polyline points="2345.3,487.4 1070.5,1223.4"/><polyline points="34.7,487.4 1309.5,1223.4"/><polyline points="2385.1,510.4 1110.3,1246.4"/><polyline points="-5.1,510.4 1269.7,1246.4"/><polyline points="2425,533.4 1150.2,1269.4"/><polyline points="-45,533.4 1229.8,1269.4"/><polyline points="2464.8,556.4 1190,1292.4"/><polyline points="-84.8,556.4 1190,1292.4"/></g>
+<ellipse cx="1190" cy="556.4" rx="428.2" ry="247.2" fill="none" stroke="#F27D8E" stroke-opacity="0.55" stroke-width="2" />
+<ellipse cx="1190" cy="556.4" rx="507" ry="292.7" fill="none" stroke="#F27D8E" stroke-opacity="0.38" stroke-width="2" stroke-dasharray="6 10"/>
+<ellipse cx="1190" cy="556.4" rx="597.2" ry="344.8" fill="none" stroke="#F27D8E" stroke-opacity="0.22" stroke-width="2" />
+<circle cx="860" cy="120" r="46" fill="url(#nBokeh)"/>
+<circle cx="1540" cy="610" r="38" fill="url(#nBokeh)"/>
+<circle cx="700" cy="330" r="22" fill="url(#nBokehHong)"/>
+<circle cx="1290" cy="70" r="18" fill="url(#nBokehHong)"/>
+<circle cx="980" cy="720" r="26" fill="url(#nBokehHong)"/>
+<circle cx="1580" cy="90" r="30" fill="url(#nBokeh)"/>
+<circle cx="560" cy="120" r="30" fill="url(#nBokehHong)"/>
+<circle cx="420" cy="520" r="18" fill="url(#nBokeh)"/>
+
+</svg>
