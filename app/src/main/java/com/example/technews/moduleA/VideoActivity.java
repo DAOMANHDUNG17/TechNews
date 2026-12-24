@@ -23,6 +23,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
 import com.example.technews.chung.ChuyenMan;
+import com.example.technews.chung.KenhTinHieu;
 import com.example.technews.chung.PhanHoiDanhSach;
 import com.example.technews.chung.PhanHoiDuLieu;
 import com.example.technews.chung.PhienDangNhap;
@@ -47,6 +48,8 @@ import retrofit2.Response;
 // Xem quá video cuối thì quay vòng (VideoAdapter). Mỗi lúc chỉ 1 video phát, và chỉ phát khi trang đã dừng hẳn.
 // VIDEO-APP2: tim (POST / DELETE /api/me/video-likes) và bình luận (mở BinhLuanActivity kèm MA_VIDEO).
 // Kết quả API cập nhật thẳng object VideoNgan + view của trang, KHÔNG notifyItemChanged (video sẽ bị tải lại).
+// Thời gian thực (KenhTinHieu): có người tim / bình luận video đang có trong danh sách → cập nhật số tim, số bình luận
+// (không đảo lại thứ tự, không tải lại video đang phát).
 public class VideoActivity extends AppCompatActivity {
 
     // (1) Khai báo view
@@ -82,6 +85,17 @@ public class VideoActivity extends AppCompatActivity {
     private boolean dangTai = false;
     private boolean dangHien = false;       // màn đang ở trạng thái resumed
 
+    // Tín hiệu tim / bình luận của 1 video đang có trong danh sách, hoặc vừa nối lại mạng → hẹn cập nhật số
+    private final KenhTinHieu.NguoiNghe nguoiNgheTinHieu = (suKien, loai, ma) -> {
+        if (KenhTinHieu.KET_NOI_LAI.equals(suKien)) {
+            henCapNhatSo();
+            return;
+        }
+        boolean timHoacBinhLuan = KenhTinHieu.TIM.equals(suKien) || KenhTinHieu.BINH_LUAN.equals(suKien);
+        if (timHoacBinhLuan && KenhTinHieu.LOAI_VIDEO.equals(loai) && adapter.timTheoMa(ma) != null) henCapNhatSo();
+    };
+    private final Runnable capNhatSo = this::capNhatSoTuMayChu;
+
     // (2) Mở màn
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -115,6 +129,7 @@ public class VideoActivity extends AppCompatActivity {
             capNhatSoBinhLuan(videoVuaXemBinhLuan);
             videoVuaXemBinhLuan = null;
         }
+        KenhTinHieu.dangKy(nguoiNgheTinHieu);
     }
 
     // Sang màn khác, bấm Home, tắt màn hình → tắt tiếng ngay
@@ -122,6 +137,8 @@ public class VideoActivity extends AppCompatActivity {
     protected void onPause() {
         dangHien = false;
         dungVideoDangPhat();
+        KenhTinHieu.huyDangKy(nguoiNgheTinHieu);
+        dsVideo.removeCallbacks(capNhatSo);
         super.onPause();
     }
 
@@ -358,6 +375,43 @@ public class VideoActivity extends AppCompatActivity {
         Intent yDinh = new Intent(this, BinhLuanActivity.class);
         yDinh.putExtra(BinhLuanActivity.MA_VIDEO, video.id);
         startActivity(yDinh);
+    }
+
+    // (7) Thời gian thực: chờ 0,8 giây rồi mới gọi API (nhiều tín hiệu liền nhau chỉ gọi 1 lần)
+    private void henCapNhatSo() {
+        dsVideo.removeCallbacks(capNhatSo);
+        dsVideo.postDelayed(capNhatSo, 800);
+    }
+
+    // GET /api/videos (cùng API lúc mở tab) nhưng chỉ lấy số tim, số bình luận, đã tim của từng video theo mã;
+    // giữ nguyên thứ tự và video đang phát. Video đang gửi tim của chính mình thì bỏ qua (kết quả gửi sẽ cập nhật).
+    private void capNhatSoTuMayChu() {
+        if (dangTai || adapter.rong()) return;
+        ApiClient.taoApi(ApiModuleA.class).layVideo(PhienDangNhap.layToken(this))
+                .enqueue(new Callback<PhanHoiDuLieu<List<VideoNgan>>>() {
+                    @Override
+                    public void onResponse(@NonNull Call<PhanHoiDuLieu<List<VideoNgan>>> call,
+                                           @NonNull Response<PhanHoiDuLieu<List<VideoNgan>>> phanHoi) {
+                        if (isFinishing() || isDestroyed() || dangTai) return;
+                        if (!phanHoi.isSuccessful() || phanHoi.body() == null || phanHoi.body().data == null) return;
+                        for (VideoNgan moi : phanHoi.body().data) {
+                            VideoNgan cu = adapter.timTheoMa(moi.id);
+                            if (cu == null || dangGuiTim.contains(cu.id)) continue;
+                            boolean coDoi = cu.like_count != moi.like_count || cu.comment_count != moi.comment_count
+                                    || cu.liked != moi.liked;
+                            if (!coDoi) continue;
+                            cu.like_count = Math.max(0, moi.like_count);
+                            cu.comment_count = Math.max(0, moi.comment_count);
+                            cu.liked = moi.liked;
+                            veLaiCacTrangCua(cu);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<PhanHoiDuLieu<List<VideoNgan>>> call, @NonNull Throwable loi) {
+                        // Mất mạng: giữ số cũ, không báo (không phải thao tác người dùng vừa bấm)
+                    }
+                });
     }
 
     // Quay về từ màn Bình luận: GET /api/videos/{id}/comments?page=1&limit=1 → meta.total = số bình luận đang hiện

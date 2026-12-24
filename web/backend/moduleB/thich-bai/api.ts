@@ -2,6 +2,7 @@ import "server-only";
 import { docMaSo } from "@/backend/shared/doc-ma-so";
 import { doiLoiDatabase, traVeDuLieu, traVeLoi, xuLyLoiKhongLuongTruoc } from "@/backend/shared/phan-hoi";
 import { layNguoiDung, yeuCauDangNhap } from "@/backend/shared/xac-thuc";
+import { guiTinHieu } from "@/backend/shared/tin-hieu";
 import { baiCongKhaiTonTai } from "@/backend/moduleB/bai-da-luu/truy-van";
 import { daThichBai, demLuotThich, themLuotThich, xoaLuotThich } from "@/backend/moduleB/thich-bai/truy-van";
 
@@ -75,6 +76,7 @@ export async function thichBai(request: Request): Promise<Response> {
       if (loi.code === "23503") return traVeLoi(404, "NOT_FOUND", LOI_KHONG_THAY_BAI); // bài vừa bị xóa
       return doiLoiDatabase(loi);
     }
+    guiTinHieu("tim", { loai: "bai", ma: maBai });
     return await traVeLuotThich(maBai, true, 201);
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);
@@ -96,6 +98,7 @@ export async function boThichBai(
     const ketQua = await xoaLuotThich(kiemTra.nguoiDung.id, maBai);
     if (ketQua.loi) return doiLoiDatabase(ketQua.loi);
     if (!ketQua.daXoa) return traVeLoi(404, "NOT_FOUND", LOI_CHUA_THICH);
+    guiTinHieu("tim", { loai: "bai", ma: maBai });
     return await traVeLuotThich(maBai, false);
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);

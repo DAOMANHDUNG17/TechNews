@@ -139,7 +139,7 @@ export default function TrangDangNhap() {
                 Đăng nhập
               </Button>
             </Form>
-            <p className={kieu.ghiChuThe}>Chưa có tài khoản? Liên hệ nhóm trưởng để được cấp.</p>
+            <p className={kieu.ghiChuThe}>Chưa có tài khoản? Liên hệ quản trị viên để được cấp.</p>
           </section>
         </div>
       </main>

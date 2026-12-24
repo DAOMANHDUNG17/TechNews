@@ -4,6 +4,7 @@ import { docMaSo } from "@/backend/shared/doc-ma-so";
 import { doiLoiDatabase, traVeDanhSach, traVeDuLieu, traVeLoi, xuLyLoiKhongLuongTruoc } from "@/backend/shared/phan-hoi";
 import { docPhanTrang } from "@/backend/shared/phan-trang";
 import { yeuCauDangNhap } from "@/backend/shared/xac-thuc";
+import { guiTinHieu } from "@/backend/shared/tin-hieu";
 import {
   TRANG_THAI_BINH_LUAN,
   layBinhLuanCuaToi,
@@ -106,6 +107,7 @@ export async function guiBinhLuan(request: Request): Promise<Response> {
       if (code === "23503") return traVeLoi(404, "NOT_FOUND", LOI_KHONG_THAY_BAI); // bài vừa bị xóa
       return doiLoiDatabase(ketQua.loi);
     }
+    guiTinHieu("binh_luan", { loai: "bai", ma: ketQua.binhLuan.article_id });
     return traVeDuLieu(ketQua.binhLuan, 201);
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);

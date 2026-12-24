@@ -4,6 +4,7 @@ import { docMaSo } from "@/backend/shared/doc-ma-so";
 import { doiLoiDatabase, traVeDanhSach, traVeDuLieu, traVeLoi, xuLyLoiKhongLuongTruoc } from "@/backend/shared/phan-hoi";
 import { docPhanTrang } from "@/backend/shared/phan-trang";
 import { yeuCauAdmin, yeuCauDangNhap } from "@/backend/shared/xac-thuc";
+import { guiTinHieu } from "@/backend/shared/tin-hieu";
 import {
   demTim,
   layBinhLuanAdmin,
@@ -86,6 +87,7 @@ export async function timVideo(request: Request): Promise<Response> {
       if (loi.code === "23503") return traVeLoi(404, "NOT_FOUND", LOI_KHONG_THAY_VIDEO); // video vừa bị xóa
       return doiLoiDatabase(loi);
     }
+    guiTinHieu("tim", { loai: "video", ma: maVideo });
     return await traVeTim(maVideo, true, 201);
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);
@@ -107,6 +109,7 @@ export async function boTimVideo(
     const ketQua = await xoaTim(kiemTra.nguoiDung.id, maVideo);
     if (ketQua.loi) return doiLoiDatabase(ketQua.loi);
     if (!ketQua.daXoa) return traVeLoi(404, "NOT_FOUND", LOI_CHUA_TIM);
+    guiTinHieu("tim", { loai: "video", ma: maVideo });
     return await traVeTim(maVideo, false);
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);
@@ -175,6 +178,7 @@ export async function guiBinhLuanVideo(request: Request): Promise<Response> {
       if (code === "23503") return traVeLoi(404, "NOT_FOUND", LOI_KHONG_THAY_VIDEO); // video vừa bị xóa
       return doiLoiDatabase(ketQua.loi);
     }
+    guiTinHieu("binh_luan", { loai: "video", ma: ketQua.binhLuan.video_id });
     return traVeDuLieu(ketQua.binhLuan, 201);
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);
@@ -238,7 +242,10 @@ export async function doiTrangThaiBinhLuanVideoAdmin(
 
     const ketQua = await suaTrangThaiBinhLuanVideo(maBinhLuan, hienTai.trangThai, trangThaiMoi);
     if (ketQua.loi) return doiLoiDatabase(ketQua.loi);
-    if (ketQua.binhLuan) return traVeDuLieu(ketQua.binhLuan);
+    if (ketQua.binhLuan) {
+      guiTinHieu("binh_luan", { loai: "video", ma: ketQua.binhLuan.video_id });
+      return traVeDuLieu(ketQua.binhLuan);
+    }
 
     // Admin khác vừa đổi trạng thái (hoặc bình luận vừa bị xóa theo video / tài khoản) → báo trạng thái mới nhất
     const moiNhat = await layTrangThaiBinhLuanVideo(maBinhLuan);

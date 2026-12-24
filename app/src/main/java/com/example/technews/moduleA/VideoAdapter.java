@@ -62,6 +62,14 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.KhungVideo> 
         return danhSach.isEmpty();
     }
 
+    // Video có mã này trong danh sách (null nếu không có) — dùng khi có tín hiệu thời gian thực
+    public VideoNgan timTheoMa(long ma) {
+        for (VideoNgan video : danhSach) {
+            if (video.id == ma) return video;
+        }
+        return null;
+    }
+
     // Video ở trang viTri (quay vòng). Danh sách rỗng → null
     public VideoNgan layVideo(int viTri) {
         if (danhSach.isEmpty() || viTri < 0) return null;

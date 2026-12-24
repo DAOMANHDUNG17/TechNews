@@ -11,6 +11,7 @@ import { Alert, Button, Drawer, Flex, message, Table, Tag, Typography } from "an
 import type { TableColumnsType } from "antd";
 import { EyeInvisibleOutlined, EyeOutlined } from "@ant-design/icons";
 import { goiApi, goiApiDanhSach, LoiApi } from "@/frontend/shared/goi-api";
+import { useTinHieu } from "@/frontend/shared/tin-hieu";
 import { hienNgayGio } from "@/frontend/shared/dinh-dang";
 import type { AdminShortVideo, AdminShortVideoComment } from "@/shared/kieu-du-lieu";
 
@@ -75,6 +76,26 @@ export default function BinhLuanVideo({ video, onDong }: Props) {
       conDung = false;
     };
   }, [video, trang, khoa]);
+
+  // Thời gian thực: có bình luận mới / Admin khác vừa Ẩn, Hiện lại ở video đang mở → tải lại NGẦM trang đang xem.
+  // Giữ nguyên khóa nên bảng không chớp trống như lúc đổi trang; đang tải / đang lỗi thì để luồng thường lo.
+  useTinHieu(
+    ["binh_luan"],
+    () => {
+      if (!video || !khoa || !hienTai) return;
+      const khoaLuc = khoa;
+      goiApiDanhSach<AdminShortVideoComment>(`/api/admin/videos/${video.id}/comments?page=${trang}&limit=${SO_DONG}`)
+        .then(({ data, meta }) => {
+          if (data.length === 0 && meta.total > 0 && trang > 1) {
+            setTrang(Math.ceil(meta.total / SO_DONG));
+            return;
+          }
+          setKetQua((kq) => (kq && kq.khoa === khoaLuc ? { khoa: khoaLuc, danhSach: data, tong: meta.total, loi: null } : kq));
+        })
+        .catch(() => {}); // lỗi khi tải ngầm → giữ bảng đang có
+    },
+    (duLieu) => duLieu.loai === "video" && duLieu.ma === video?.id,
+  );
 
   /** Ẩn / Hiện lại. Thành công → thay dòng bằng bản API trả; 404 / 409 → báo câu của API rồi tải lại Drawer. */
   async function doiTrangThai(binhLuan: AdminShortVideoComment, trangThai: TrangThai) {

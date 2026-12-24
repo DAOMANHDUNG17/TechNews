@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.technews.R;
 import com.example.technews.chung.ApiClient;
+import com.example.technews.chung.KenhTinHieu;
 import com.example.technews.chung.ChuyenMan;
 import com.example.technews.chung.PhanHoiDanhSach;
 import com.example.technews.chung.PhienDangNhap;
@@ -47,8 +48,21 @@ public class PhanHoiCuaToiActivity extends AppCompatActivity {
 
     private PhanHoiAdapter adapterPhanHoi;
     private int trangHienTai = 1;
-    // Lần gọi API gần nhất, giữ lại để hủy khi tải lại hoặc đóng màn
+
+    // Lần tải ngầm trang đầu đã hẹn (taiNgamTrangDau)
+    private final Runnable taiNgam = this::taiNgamTrangDau;
+    // Thời gian thực: Admin vừa trả lời / đổi trạng thái 1 phản hồi, hoặc vừa nối lại mạng → hẹn tải ngầm
+    // (chờ 0,7 giây để gộp tín hiệu dồn dập thành 1 lần)
+    private final KenhTinHieu.NguoiNghe nguoiNgheTinHieu = (suKien, loai, ma) -> {
+        if (KenhTinHieu.PHAN_HOI.equals(suKien) || KenhTinHieu.KET_NOI_LAI.equals(suKien)) {
+            dsPhanHoi.removeCallbacks(taiNgam);
+            dsPhanHoi.postDelayed(taiNgam, 700);
+        }
+    };
+    // Lần gọi API gần nhất (tải thường / Tải thêm), giữ lại để hủy khi tải lại hoặc đóng màn
     private Call<PhanHoiDanhSach<Feedback>> lanGoi;
+    // Lần tải ngầm trang đầu (riêng, để không hủy lần "Tải thêm" đang chạy)
+    private Call<PhanHoiDanhSach<Feedback>> lanTaiNgam;
 
     // (2) Mở màn
     @Override
@@ -66,12 +80,22 @@ public class PhanHoiCuaToiActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         taiTrang(1);
+        KenhTinHieu.dangKy(nguoiNgheTinHieu);
+    }
+
+    // Rời màn thì thôi nghe tín hiệu và hủy lần tải ngầm đã hẹn
+    @Override
+    protected void onPause() {
+        KenhTinHieu.huyDangKy(nguoiNgheTinHieu);
+        dsPhanHoi.removeCallbacks(taiNgam);
+        super.onPause();
     }
 
     // Đóng màn thì hủy lần gọi còn dở
     @Override
     protected void onDestroy() {
         if (lanGoi != null) lanGoi.cancel();
+        if (lanTaiNgam != null) lanTaiNgam.cancel();
         super.onDestroy();
     }
 
@@ -111,6 +135,8 @@ public class PhanHoiCuaToiActivity extends AppCompatActivity {
     // (3) Gọi GET /api/me/feedback theo số trang; trang 1 thay danh sách, trang sau nối thêm
     private void taiTrang(int trang) {
         if (lanGoi != null) lanGoi.cancel();
+        // Tải lại trang đầu là bản mới nhất → bỏ lần tải ngầm còn dở (Tải thêm thì không đụng tới)
+        if (trang == 1 && lanTaiNgam != null) lanTaiNgam.cancel();
         if (!PhienDangNhap.daDangNhap(this)) {
             hienMoiDangNhap(R.string.c_moi_dang_nhap);
             return;
@@ -142,6 +168,44 @@ public class PhanHoiCuaToiActivity extends AppCompatActivity {
                 if (call.isCanceled()) return;
                 btnTaiThem.setEnabled(true);
                 hienLoi(XuLyLoi.thongBaoMatMang(), trang);
+            }
+        });
+    }
+
+    // Thời gian thực: tải ngầm trang đầu.
+    //   - Chưa có danh sách (đang tải, trống, đang báo lỗi, mời đăng nhập) → tải bình thường.
+    //   - Đã tải thêm trang sau → giữ nguyên chỗ đang đọc, không tải.
+    //   - Lỗi mạng / lỗi máy chủ → giữ danh sách đang hiện, không báo. Hết phiên → xử lý như cũ.
+    // Dùng lần gọi riêng (lanTaiNgam) nên không hủy lần "Tải thêm" đang chạy.
+    private void taiNgamTrangDau() {
+        if (isFinishing() || isDestroyed()) return;
+        if (dsPhanHoi.getVisibility() != View.VISIBLE) {
+            taiTrang(1);
+            return;
+        }
+        if (trangHienTai != 1 || !PhienDangNhap.daDangNhap(this)) return;
+        if (lanTaiNgam != null) lanTaiNgam.cancel();
+        lanTaiNgam = ApiClient.taoApi(ApiModuleC.class)
+                .layDanhSachPhanHoi(PhienDangNhap.layToken(this), 1, SO_PHAN_HOI);
+        lanTaiNgam.enqueue(new Callback<PhanHoiDanhSach<Feedback>>() {
+            @Override
+            public void onResponse(@NonNull Call<PhanHoiDanhSach<Feedback>> call,
+                                   @NonNull Response<PhanHoiDanhSach<Feedback>> phanHoi) {
+                if (call.isCanceled() || isFinishing() || isDestroyed()) return;
+                if (phanHoi.isSuccessful() && phanHoi.body() != null && phanHoi.body().data != null) {
+                    // Trong lúc chờ đã "Tải thêm" xong trang sau → bỏ kết quả này, không làm mất trang đã tải
+                    if (trangHienTai == 1) hienDanhSach(phanHoi.body(), 1);
+                } else if (XuLyLoi.laHetPhien(phanHoi)) {
+                    if (lanGoi != null) lanGoi.cancel();
+                    PhienDangNhap.xoa(PhanHoiCuaToiActivity.this);
+                    hienMoiDangNhap(R.string.c_het_phien);
+                }
+                // Lỗi khác: giữ danh sách đang hiện
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PhanHoiDanhSach<Feedback>> call, @NonNull Throwable loi) {
+                // Mất mạng: giữ danh sách đang hiện, không báo
             }
         });
     }

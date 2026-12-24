@@ -4,6 +4,7 @@ import { doiLoiDatabase, traVeDanhSach, traVeDuLieu, traVeLoi, xuLyLoiKhongLuong
 import { docMaSo } from "@/backend/shared/doc-ma-so";
 import { docPhanTrang } from "@/backend/shared/phan-trang";
 import { yeuCauDangNhap } from "@/backend/shared/xac-thuc";
+import { guiTinHieu } from "@/backend/shared/tin-hieu";
 import {
   baiCongKhaiTonTai,
   layPhanHoiCuaToi,
@@ -102,6 +103,7 @@ export async function guiPhanHoi(request: Request): Promise<Response> {
       if (ketQua.loi.code === "23503") return traVeLoi(404, "NOT_FOUND", LOI_KHONG_THAY_BAI);
       return doiLoiDatabase(ketQua.loi); // P0001 BR16 → 409 giữ câu của trigger
     }
+    guiTinHieu("phan_hoi", { ma: ketQua.phanHoi.id });
     return traVeDuLieu(ketQua.phanHoi, 201);
   } catch (loi) {
     return xuLyLoiKhongLuongTruoc(loi);
