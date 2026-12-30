@@ -75,6 +75,13 @@ public class ChiTietBaiActivity extends AppCompatActivity {
     private Button btnNghe;
     private Button btnBinhLuan;
 
+    // Khung Hiểu nhanh (3 ý chính + nút Hỏi AI)
+    private LinearLayout khungHieuNhanh;
+    private View vungBaY;
+    private TextView[] cacDongY;
+    private Button btnHoiAi;
+    private KhungHoiAi khungHoiAi; // khung chat, tạo khi bấm Hỏi AI lần đầu
+
     private long maBai;
     private ArticleDetail baiHienTai;
     private boolean dangTai = false; // tránh gọi API trùng khi đang tải
@@ -153,6 +160,10 @@ public class ChiTietBaiActivity extends AppCompatActivity {
             lanGoiLuotThich.cancel();
             lanGoiLuotThich = null;
         }
+        if (khungHoiAi != null) {
+            khungHoiAi.huy();
+            khungHoiAi = null;
+        }
         if (mayDoc != null) {
             mayDoc.stop();
             mayDoc.shutdown();
@@ -197,6 +208,10 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         btnThich = findViewById(R.id.btnThich);
         btnNghe = findViewById(R.id.btnNghe);
         btnBinhLuan = findViewById(R.id.btnBinhLuan);
+        khungHieuNhanh = findViewById(R.id.khungHieuNhanh);
+        vungBaY = findViewById(R.id.vungBaY);
+        cacDongY = new TextView[]{findViewById(R.id.txtY1), findViewById(R.id.txtY2), findViewById(R.id.txtY3)};
+        btnHoiAi = findViewById(R.id.btnHoiAi);
     }
 
     // Gắn sự kiện cho các nút
@@ -208,6 +223,7 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         // Thích bài (B12) và Nghe đọc bài (B13)
         btnThich.setOnClickListener(v -> xuLyThichBai());
         btnNghe.setOnClickListener(v -> xuLyNgheBai());
+        btnHoiAi.setOnClickListener(v -> moHoiAi());
         View btnQuayLaiTrangThai = findViewById(R.id.btnQuayLaiTrangThai);
         if (btnQuayLaiTrangThai != null) btnQuayLaiTrangThai.setOnClickListener(v -> finish());
     }
@@ -374,6 +390,8 @@ public class ChiTietBaiActivity extends AppCompatActivity {
             txtNgayDang.setVisibility(View.GONE);
         }
 
+        hienHieuNhanh(bai.quick_points);
+
         if (coNoiDung(bai.summary)) {
             txtTomTat.setText(bai.summary.trim());
             txtTomTat.setVisibility(View.VISIBLE);
@@ -408,6 +426,29 @@ public class ChiTietBaiActivity extends AppCompatActivity {
         taiLuotThich();
         GhiLichSuDoc.ghi(this, maBai);
         NutBinhLuan.gan(this, btnBinhLuan, maBai);
+    }
+
+    // Khung Hiểu nhanh: đủ 3 ý thì hiện cả khung; chưa có thì bỏ nền và lề, chỉ còn nút "Hỏi AI về bài này"
+    private void hienHieuNhanh(List<String> cacY) {
+        boolean duBaY = cacY != null && cacY.size() == cacDongY.length;
+        vungBaY.setVisibility(duBaY ? View.VISIBLE : View.GONE);
+        khungHieuNhanh.setBackgroundResource(duBaY ? R.drawable.b_nen_hieu_nhanh : 0);
+        int le = duBaY ? Math.round(14 * getResources().getDisplayMetrics().density) : 0; // 14dp
+        khungHieuNhanh.setPadding(le, le, le, le);
+        if (duBaY) {
+            for (int i = 0; i < cacDongY.length; i++) cacDongY[i].setText(cacY.get(i));
+        }
+    }
+
+    // Mở khung chat hỏi AI: chưa đăng nhập -> mở Đăng nhập. Mở lại thì hội thoại cũ còn nguyên
+    private void moHoiAi() {
+        if (baiHienTai == null) return;
+        if (!PhienDangNhap.daDangNhap(this)) {
+            ChuyenMan.moDangNhap(this);
+            return;
+        }
+        if (khungHoiAi == null) khungHoiAi = new KhungHoiAi(this, maBai);
+        khungHoiAi.mo();
     }
 
     // Tải ảnh bài viết bằng Glide; không có ảnh hoặc lỗi -> ảnh mặc định

@@ -63,4 +63,10 @@ public interface ApiModuleB {
     @DELETE("api/me/likes/{id}")
     Call<PhanHoiDuLieu<LuotThich>> boThichBai(@Header("Authorization") String token,
                                               @Path("id") long maBai);
+
+    // POST /api/me/ai-questions: hỏi AI về bài đang đọc (cần đăng nhập; hết lượt -> 429, AI bận -> 502)
+    // AI trả lời chậm nên tạo bằng ApiClient.taoApi(ApiModuleB.class, số giây chờ)
+    @POST("api/me/ai-questions")
+    Call<PhanHoiDuLieu<TraLoiAi>> hoiAi(@Header("Authorization") String token,
+                                        @Body YeuCauHoiAi yeuCau);
 }

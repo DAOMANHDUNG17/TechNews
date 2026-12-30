@@ -39,4 +39,14 @@ public class ApiClient {
     public static <T> T taoApi(Class<T> loaiApi) {
         return layRetrofit().create(loaiApi);
     }
+
+    // Như trên nhưng chờ máy chủ trả lời tối đa soGiayCho giây, dành cho API chậm (vd. hỏi AI).
+    // Dùng lại client cũ, chỉ đổi thời gian chờ; các API khác vẫn chờ 15 giây.
+    public static <T> T taoApi(Class<T> loaiApi, int soGiayCho) {
+        OkHttpClient mayKhachCu = (OkHttpClient) layRetrofit().callFactory();
+        OkHttpClient mayKhachCho = mayKhachCu.newBuilder()
+                .readTimeout(soGiayCho, TimeUnit.SECONDS)
+                .build();
+        return layRetrofit().newBuilder().client(mayKhachCho).build().create(loaiApi);
+    }
 }
