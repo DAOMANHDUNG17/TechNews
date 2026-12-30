@@ -1,0 +1,322 @@
+{
+  "ten": "lan-2",
+  "bat_dau": "2026-12-30T07:03:19.090Z",
+  "mo_hinh": "gemini-3.1-flash-lite",
+  "tom_tat": {
+    "2": {
+      "ma": 200,
+      "giay": 4,
+      "so_lan_goi": 2,
+      "title": "Giới lập trình Việt xáo trộn vì AI năm 2026",
+      "content": "Nếu năm 2025 AI chủ yếu giúp lập trình viên gõ code nhanh hơn, thì năm 2026 các tác nhân AI (AI agent) đã có thể tự đọc yêu cầu, sửa code trên nhiều tệp, chạy kiểm thử và gỡ lỗi. Ranh giới giữa người nghĩ ý tưởng và người viết code vì thế mờ dần.\n\nTác động thể hiện rõ qua số liệu:\n- Khảo sát của VnExpress với hơn 4.300 người làm IT: chỉ 12% chưa bị AI ảnh hưởng, 52% phải học thêm kỹ năng để giữ việc, hơn 20% phải đổi nghề hoặc làm thêm.\n- Báo cáo JobOKO: tin tuyển IT giảm 18%, riêng ứng viên dưới 1 năm kinh nghiệm giảm 26%, lương khởi điểm còn khoảng 8–14 triệu đồng/tháng. Ngược lại, tin tuyển AI Developer tăng gần 85%, và 44% doanh nghiệp sẵn sàng trả cao hơn cho người dùng AI giỏi.\n- Trên thế giới, hơn 160.000 nhân viên công nghệ mất việc trong năm 2026, và cơ hội cho kỹ sư junior thu hẹp rõ rệt.\n\nAI đang làm thay nhiều việc vốn dành cho người mới: viết code theo đặc tả, dựng giao diện, làm chức năng cơ bản và kiểm thử. Mô hình gia công phần mềm tính tiền theo giờ công cũng gặp khó, vì kỹ sư làm nhanh hơn thì hóa đơn gửi khách nhỏ lại. Người ở lại thì mất nhiều thời gian đọc và rà soát code do AI sinh ra.\n\nMặt tích cực: một nhóm nhỏ 1–3 người có thể làm ra sản phẩm với chi phí thấp, và doanh nghiệp vừa, nhỏ có cơ hội sở hữu phần mềm riêng. Lập trình viên chuyển dần sang vai trò điều phối AI, khai thác các bài toán đặc thù của Việt Nam. Thách thức đi kèm là bảo mật dữ liệu và quyền sở hữu mã nguồn khi dùng công cụ AI nước ngoài.\n\nLời khuyên của chuyên gia: đừng chỉ học cách dùng một công cụ AI, mà phải nắm chắc nền tảng lập trình, cơ sở dữ liệu, backend, API, kiểm thử, bảo mật và tư duy giải quyết vấn đề.",
+      "points": [
+        "Đến năm 2026, các tác nhân AI có khả năng tự đọc yêu cầu, sửa lỗi và kiểm thử mã nguồn, làm mờ ranh giới giữa người lên ý tưởng và người trực tiếp viết code.",
+        "Thị trường tuyển dụng IT giảm nhu cầu đối với người mới, nhưng lại ưu tiên nhân sự biết khai thác AI và có kiến thức về hệ thống cũng như bảo mật.",
+        "Các chuyên gia khuyên người học cần nắm chắc nền tảng lập trình, cơ sở dữ liệu và tư duy giải quyết vấn đề thay vì chỉ phụ thuộc vào công cụ AI."
+      ]
+    },
+    "42": {
+      "ma": 200,
+      "giay": 3,
+      "so_lan_goi": 1,
+      "title": "AI tìm ra thuật toán có tiềm năng phá mã Bitcoin",
+      "content": "Kaiyi Zhang, nghiên cứu sinh sau tiến sĩ tại Đại học Thanh Hoa (Bắc Kinh), cho biết đã dùng GPT-6.3 Astra, mô hình mới nhất của OpenAI, để giải một bài toán đại số cốt lõi đứng sau mật mã đường cong elliptic (ECC). ECC là lớp mã hóa khóa công khai đang bảo vệ phần lớn Internet và tiền số như Bitcoin. Chỉ sau khoảng 10 tiếng, mô hình đã tự đề xuất một thuật toán hoàn toàn mới, với chi phí theo Zhang là chưa tới 1.000 USD.\n\nTheo giáo sư Matthew Green (Đại học Johns Hopkins), điều khiến giới chuyên môn chấn động là thuật toán chạy trên máy tính truyền thống, không cần chờ máy tính lượng tử. Tuy vậy, công trình mới được máy tính kiểm chứng, chưa được con người kiểm tra thủ công. Ở phiên bản hiện tại, nó vẫn đòi hỏi sức mạnh tính toán vượt xa khả năng thực tế. Sau khi công bố, tài khoản OpenAI của Zhang bị khóa. NSA cũng kêu gọi các tổ chức sớm chuyển sang chuẩn mã hóa mới để chống lại mối đe dọa từ AI và máy tính lượng tử.",
+      "points": [
+        "Nghiên cứu sinh Kaiyi Zhang dùng mô hình GPT-6.3 Astra của OpenAI để giải bài toán đại số liên quan đến mật mã đường cong elliptic.",
+        "Thuật toán mới này có khả năng bẻ khóa mã hóa bảo vệ Internet và Bitcoin mà không cần đến sự hỗ trợ của máy tính lượng tử.",
+        "Giáo sư Matthew Green cho biết thuật toán hiện cần sức mạnh tính toán vượt xa khả năng thực tế và mới chỉ được máy tính kiểm chứng."
+      ]
+    },
+    "44": {
+      "ma": 200,
+      "giay": 2.2,
+      "so_lan_goi": 1,
+      "title": "Siri AI 'đào sâu' dữ liệu trong iPhone thế nào",
+      "content": "Sau bản cập nhật iOS 27.3, Siri tích hợp AI đã hỗ trợ tiếng Việt và có khả năng hiểu ngữ cảnh cá nhân, nhận diện nội dung trên màn hình và thực hiện chuỗi thao tác qua nhiều ứng dụng. Người dùng chỉ cần nói \"tìm các hình tôi đang ôm mèo\" là trong vài giây Siri đã liệt kê đủ ảnh, kể cả ảnh chụp từ nhiều năm trước. Siri cũng tìm được mã đặt vé trong hộp thư, chi tiết trong tin nhắn cũ, hoặc đọc dữ liệu từ ứng dụng Sức khỏe.\n\nĐể làm được điều đó, hệ thống phải lập chỉ mục gần như toàn bộ \"nhật ký số\" của chủ máy. Chuyên gia chỉ ra ba rủi ro chính: dữ liệu có thể rời khỏi hệ sinh thái Apple khi chuyển câu lệnh sang ChatGPT, Gemini hay Claude; lịch sử hội thoại bị lưu lâu dài; và hậu quả nặng hơn nếu thiết bị bị chiếm quyền. Apple khẳng định các tác vụ cơ bản được xử lý ngay trên máy, còn yêu cầu phức tạp được mã hóa và gửi tới Private Cloud Compute. PCMag khuyên người dùng không cần tắt Siri AI mà nên tự thiết lập giới hạn trong mục Quyền riêng tư & Bảo mật.",
+      "points": [
+        "Phiên bản Siri tích hợp AI trên iOS 27.3 hỗ trợ tiếng Việt và có khả năng tìm kiếm dữ liệu cá nhân dựa trên ngữ cảnh người dùng yêu cầu.",
+        "Hệ thống Siri AI thực hiện việc lập chỉ mục toàn bộ nhật ký số của người dùng để truy xuất thông tin nhanh chóng từ ảnh, email và tin nhắn.",
+        "Chuyên gia cảnh báo về các rủi ro bảo mật dữ liệu cá nhân khi chuyển lệnh tới các mô hình AI bên thứ ba hoặc lưu trữ lịch sử hội thoại."
+      ]
+    },
+    "52": {
+      "ma": 200,
+      "giay": 2.2,
+      "so_lan_goi": 1,
+      "title": "Passkey hoạt động như thế nào và vì sao dần thay thế mật khẩu truyền thống?",
+      "content": "Mật khẩu truyền thống tồn tại hai điểm yếu cố hữu: người dùng hay đặt quá đơn giản hoặc dùng lại trên nhiều trang web, và dễ bị đánh cắp qua các liên kết giả mạo (phishing). Passkey khắc phục triệt để bằng cách lưu khóa bí mật ngay trong chip bảo mật trên điện thoại hoặc máy tính.\n\nKhi đăng nhập, máy chủ chỉ gửi một chuỗi thử thách ngẫu nhiên; thiết bị dùng khóa bí mật ký xác nhận sau khi người dùng mở khóa sinh trắc học. Vì khóa bí mật không bao giờ rời khỏi thiết bị và luôn gắn chặt với tên miền gốc, kẻ gian lập trang web giả mạo sẽ không thể lừa được Passkey.\n\nHiện Apple, Google và Microsoft đều đã hỗ trợ đồng bộ Passkey đa thiết bị, biến công nghệ này thành tiêu chuẩn đăng nhập an toàn mới của Internet.",
+      "points": [
+        "Mật khẩu truyền thống có nhược điểm dễ bị đặt đơn giản, tái sử dụng trên nhiều trang web và dễ bị đánh cắp qua liên kết giả mạo.",
+        "Passkey lưu trữ khóa bí mật trong chip bảo mật của thiết bị và yêu cầu người dùng xác nhận bằng sinh trắc học khi đăng nhập.",
+        "Apple, Google và Microsoft hiện hỗ trợ đồng bộ Passkey trên nhiều thiết bị để tạo tiêu chuẩn đăng nhập an toàn mới cho người dùng Internet."
+      ]
+    },
+    "59": {
+      "ma": 200,
+      "giay": 2.5,
+      "so_lan_goi": 1,
+      "title": "SSD NVMe PCIe 5.0 tốc độ trên 12.000 MB/s: Sinh viên CNTT có cần nâng cấp?",
+      "content": "Ổ cứng SSD NVMe thế hệ PCIe 5.0 đạt tốc độ đọc tuần tự trên 12.000 – 14.000 MB/s, rút ngắn đáng kể thời gian sao chép các tập dữ liệu huấn luyện AI hàng trăm gigabyte hoặc dựng video 8K. Tuy nhiên, chuẩn mới đi kèm mức tỏa nhiệt cao và thường yêu cầu tản nhiệt lớn trên bo mạch chủ.\n\nVới đa số sinh viên CNTT chạy Android Studio, Docker và biên dịch dự án Web, điểm nghẽn thực tế nằm ở tốc độ đọc ghi ngẫu nhiên các file nhỏ (4K random IOPS) và dung lượng RAM. Một ổ SSD PCIe 4.0 chất lượng tốt kèm 16–32 GB RAM mang lại trải nghiệm mượt mà hơn nhiều so với việc dồn ngân sách cho SSD PCIe 5.0.\n\nHiểu đúng thông số phần cứng giúp người học tối ưu chi phí khi chọn mua laptop học tập và làm đồ án.",
+      "points": [
+        "Ổ cứng SSD PCIe 5.0 cung cấp tốc độ truyền dữ liệu rất cao nhưng đòi hỏi hệ thống tản nhiệt lớn trên bo mạch chủ khi hoạt động.",
+        "Sinh viên chuyên ngành công nghệ thông tin cần ưu tiên tốc độ đọc ghi ngẫu nhiên và dung lượng bộ nhớ RAM thay vì tốc độ tuần tự của SSD.",
+        "Việc lựa chọn phần cứng dựa trên nhu cầu thực tế giúp sinh viên tối ưu chi phí hiệu quả cho việc học tập và làm đồ án."
+      ]
+    },
+    "71": {
+      "ma": 200,
+      "giay": 17.2,
+      "so_lan_goi": 1,
+      "title": "Wi-Fi 7 mang lại cải tiến gì thực tế cho phòng lab, ký túc xá và người dùng di động?",
+      "content": "Wi-Fi 7 (chuẩn IEEE 802.11be) không chỉ nâng băng thông lý thuyết với độ rộng kênh 320 MHz và điều chế 4K-QAM mà còn giải quyết trực tiếp nỗi khổ nghẽn mạng ở nơi đông người như giảng đường, phòng lab hay ký túc xá.\n\nĐiểm sáng lớn nhất là công nghệ Multi-Link Operation (MLO): thiết bị có thể gửi và nhận dữ liệu đồng thời trên cả băng tần 5 GHz và 6 GHz. Nếu một kênh bị nhiễu, gói tin lập tức đi qua kênh còn lại giúp giữ độ trễ thấp và ổn định.\n\nVới lập trình viên di động hay dùng tính năng gỡ lỗi không dây (Wireless ADB) và tải gói thư viện lớn, kết nối Wi-Fi thế hệ mới giúp quy trình làm việc trơn tru hơn đáng kể.",
+      "points": [
+        "Chuẩn Wi-Fi 7 giúp giảm nghẽn mạng đáng kể khi sử dụng tại các khu vực đông người như giảng đường, phòng lab và ký túc xá.",
+        "Công nghệ Multi-Link Operation cho phép thiết bị gửi và nhận dữ liệu đồng thời trên hai băng tần để duy trì kết nối ổn định.",
+        "Sinh viên lập trình di động có thể thực hiện gỡ lỗi không dây và tải các thư viện dung lượng lớn một cách trơn tru hơn nhờ Wi-Fi 7."
+      ]
+    }
+  },
+  "cau_hoi": {
+    "1": {
+      "ma": 200,
+      "giay": 2.4,
+      "so_lan_goi": 1,
+      "tra_loi": "MLO (Multi-Link Operation) là công nghệ cho phép thiết bị của bạn kết nối và truyền dữ liệu đồng thời trên nhiều băng tần khác nhau, thay vì chỉ chọn một như các chuẩn Wi-Fi cũ. Nguyên lý cốt lõi là thiết bị có thể gửi và nhận gói tin song song trên cả dải 5 GHz và 6 GHz.\n\nNhờ cơ chế này, nếu một kênh gặp nhiễu hoặc tắc nghẽn, gói tin sẽ lập tức chuyển hướng qua kênh còn lại, giúp kết nối luôn ổn định và giảm độ trễ tối đa. Điều này cực kỳ hữu ích trong môi trường đông đúc như phòng lab hay ký túc xá, nơi nhiều thiết bị cùng cạnh tranh băng thông.\n\nVí dụ minh họa: Giống như việc bạn có hai làn đường để đi làm cùng lúc, nếu một làn bị ùn tắc do xe cộ, xe của bạn vẫn có thể di chuyển nhanh chóng qua làn còn lại để đến đích đúng giờ, đảm bảo công việc không bị gián đoạn.",
+      "so_tu": 175,
+      "co_markdown": false
+    },
+    "2": {
+      "ma": 200,
+      "giay": 2,
+      "so_lan_goi": 1,
+      "tra_loi": "Wi-Fi 7 có tên kỹ thuật là chuẩn IEEE 802.11be. Chuẩn kết nối này hỗ trợ độ rộng kênh lên tới 320 MHz, giúp tăng đáng kể băng thông cho các thiết bị.",
+      "so_tu": 33,
+      "co_markdown": false
+    },
+    "3": {
+      "ma": 200,
+      "giay": 2.6,
+      "so_lan_goi": 1,
+      "tra_loi": "4K-QAM là công nghệ điều chế tín hiệu giúp truyền tải nhiều dữ liệu hơn trên cùng một sóng vô tuyến bằng cách tăng số lượng bit được mã hóa trong mỗi ký hiệu truyền đi. Khi mật độ dữ liệu tăng lên, tốc độ truyền tải thực tế của mạng Wi-Fi sẽ nhanh hơn đáng kể so với các thế hệ cũ.\n\nVí dụ minh họa, hãy tưởng tượng tín hiệu Wi-Fi giống như một chiếc xe tải chở hàng. Nếu các chuẩn cũ cho phép xe chở 10 thùng hàng mỗi chuyến, thì 4K-QAM giúp đóng gói và xếp chồng các thùng hàng khéo léo hơn để xe có thể chở được 12 thùng hàng trong cùng một chuyến đi mà không cần thay đổi kích thước xe hay tốc độ chạy. Nhờ đó, máy tính hoặc điện thoại của bạn tải được file nặng hoặc xem video độ phân giải cao mượt mà hơn nhờ lưu lượng dữ liệu truyền qua mỗi đơn vị thời gian được tối ưu hóa.",
+      "so_tu": 173,
+      "co_markdown": false
+    },
+    "4": {
+      "ma": 200,
+      "giay": 2.7,
+      "so_lan_goi": 1,
+      "tra_loi": "Bài viết hiện tại không cung cấp thông tin về giá bán của các thiết bị Router Wi-Fi 7. Nếu bạn cần biết thêm về các tính năng kỹ thuật hay cách hoạt động của chuẩn kết nối này, mình rất sẵn lòng giải đáp.",
+      "so_tu": 45,
+      "co_markdown": false
+    },
+    "5": {
+      "ma": 200,
+      "giay": 2.3,
+      "so_lan_goi": 1,
+      "tra_loi": "Bài viết không có thông tin về việc Wi-Fi 7 giúp tăng gấp đôi tuổi thọ pin điện thoại. Nội dung chỉ tập trung vào việc cải thiện tốc độ, độ ổn định và giảm giật lag cho các thiết bị kết nối. Bạn có thể hỏi thêm mình về các tính năng như MLO hoặc cách Wi-Fi 7 hoạt động trong môi trường đông người nhé.",
+      "so_tu": 67,
+      "co_markdown": false
+    },
+    "6": {
+      "ma": 200,
+      "giay": 2.1,
+      "so_lan_goi": 1,
+      "tra_loi": "Theo khảo sát của VnExpress, có 52% số người làm IT phải học thêm kỹ năng để giữ công việc của mình.",
+      "so_tu": 22,
+      "co_markdown": false
+    },
+    "7": {
+      "ma": 200,
+      "giay": 2.8,
+      "so_lan_goi": 1,
+      "tra_loi": "Tin tuyển dụng cho ứng viên dưới một năm kinh nghiệm đã giảm 26 phần trăm. Hiện tại, mức lương khởi điểm cho nhóm nhân sự này dao động trong khoảng 8 đến 14 triệu đồng mỗi tháng.",
+      "so_tu": 38,
+      "co_markdown": false
+    },
+    "8": {
+      "ma": 200,
+      "giay": 2.8,
+      "so_lan_goi": 1,
+      "tra_loi": "Theo bài viết, bạn không nên chỉ tập trung vào việc học cách dùng công cụ AI. Thay vào đó, bạn cần nắm chắc các nền tảng căn bản sau để làm hành trang lâu dài:\n\n- Nền tảng lập trình và cơ sở dữ liệu.\n- Kiến thức về backend, API, kiểm thử và bảo mật.\n- Tư duy giải quyết vấn đề hệ thống.",
+      "so_tu": 63,
+      "co_markdown": false
+    },
+    "9": {
+      "ma": 200,
+      "giay": 3.4,
+      "so_lan_goi": 2,
+      "tra_loi": "AI gợi ý code giống như một người nhắc bài, chỉ đưa ra các dòng lệnh gợi ý để bạn gõ nhanh hơn, còn quyền quyết định và thực thi vẫn nằm ở bạn. Ngược lại, tác nhân AI hoạt động như một nhân viên tự trị, nhận yêu cầu cụ thể rồi tự động thực hiện quy trình phức tạp từ viết code, chạy kiểm thử đến sửa lỗi trên nhiều tệp mà không cần sự can thiệp liên tục của con người.\n\nVí dụ minh họa:\n- Với AI gợi ý code: Bạn gõ một hàm tính tổng, công cụ này sẽ hiện ra các đoạn mã gợi ý để bạn chọn và chèn vào.\n- Với tác nhân AI: Bạn yêu cầu \"Hãy tạo tính năng đăng nhập cho ứng dụng này\", tác nhân sẽ tự viết code backend, tạo giao diện, thiết lập cơ sở dữ liệu và kiểm tra lỗi xem tính năng đã chạy ổn định chưa trước khi thông báo hoàn thành cho bạn.",
+      "so_tu": 169,
+      "co_markdown": false
+    },
+    "10": {
+      "ma": 200,
+      "giay": 3.3,
+      "so_lan_goi": 1,
+      "tra_loi": "Bài viết không có thông tin về việc 90% lập trình viên mất việc. Bài chỉ nêu khảo sát với hơn 4.300 người trong ngành IT cho thấy 52% phải học thêm kỹ năng để giữ việc và hơn 20% phải đổi nghề hoặc làm thêm. Ngoài ra, tin tuyển dụng IT nói chung giảm 18%, chứ không phải toàn bộ nhân sự trong ngành đều mất việc.",
+      "so_tu": 68,
+      "co_markdown": false
+    },
+    "11": {
+      "ma": 200,
+      "giay": 2.3,
+      "so_lan_goi": 1,
+      "tra_loi": "Bài viết không cung cấp thông tin về việc công ty cụ thể nào tại Việt Nam sa thải nhiều lập trình viên nhất, bạn có thể hỏi mình về các xu hướng công nghệ khác có trong bài nhé.",
+      "so_tu": 40,
+      "co_markdown": false
+    },
+    "12": {
+      "ma": 200,
+      "giay": 2.4,
+      "so_lan_goi": 1,
+      "tra_loi": "Hiện tại thuật toán này chưa thể phá được Bitcoin vì dù đã được máy tính kiểm chứng, nó vẫn đòi hỏi sức mạnh tính toán vượt xa khả năng thực tế hiện nay. Hơn nữa, công trình mới chỉ dừng lại ở mức máy tính xác nhận, chưa được con người kiểm tra thủ công. Vì vậy, các hệ thống mã hóa vẫn an toàn ở thời điểm này.",
+      "so_tu": 70,
+      "co_markdown": false
+    },
+    "13": {
+      "ma": 200,
+      "giay": 2.1,
+      "so_lan_goi": 1,
+      "tra_loi": "AI chỉ mất khoảng 10 tiếng để đề xuất thuật toán mới này. Chi phí thực hiện theo Kaiyi Zhang là chưa tới 1.000 USD.",
+      "so_tu": 25,
+      "co_markdown": false
+    },
+    "14": {
+      "ma": 200,
+      "giay": 3,
+      "so_lan_goi": 1,
+      "tra_loi": "Mật mã đường cong elliptic (ECC) là phương pháp bảo mật dựa trên các tính chất toán học khó nhằn của những đường cong đặc biệt. Nguyên lý cốt lõi là việc thực hiện phép toán trên đường cong này rất dễ theo một chiều, nhưng cực kỳ khó để đảo ngược lại nếu không có khóa bí mật, giúp tạo ra chữ ký số và mã hóa thông tin an toàn.\n\nVí dụ minh họa, hãy tưởng tượng nó giống như việc pha sơn. Bạn dễ dàng trộn hai màu sơn để ra một màu mới, nhưng từ màu mới đó, không ai có thể tách ngược lại chính xác hai màu gốc nếu không biết công thức. Nhờ tính chất khó đảo ngược này, ECC được dùng để bảo mật giao dịch Bitcoin hay thông tin trên web mà không tốn quá nhiều tài nguyên tính toán như các thuật toán đời cũ.",
+      "so_tu": 155,
+      "co_markdown": false
+    },
+    "15": {
+      "ma": 200,
+      "giay": 2.5,
+      "so_lan_goi": 1,
+      "tra_loi": "Bài viết không nêu lý do cụ thể về việc tài khoản OpenAI của Zhang bị khóa. Mình chỉ biết sự việc này xảy ra sau khi Zhang công bố kết quả nghiên cứu tìm ra thuật toán có tiềm năng bẻ khóa mật mã đường cong elliptic.",
+      "so_tu": 48,
+      "co_markdown": false
+    },
+    "16": {
+      "ma": 200,
+      "giay": 2.4,
+      "so_lan_goi": 1,
+      "tra_loi": "Bài viết này không cung cấp lời khuyên tài chính hay dự báo giá trị Bitcoin, nên mình không thể đưa ra lời khuyên về việc bán hay giữ tài sản của bạn. Thông tin trong bài chỉ tập trung vào việc một thuật toán mới tiềm năng có thể bẻ khóa mật mã đường cong elliptic mà Bitcoin đang sử dụng, chứ không bàn về chiến lược đầu tư. Bạn nên tìm hiểu thêm về các kênh tư vấn tài chính uy tín nếu đang cân nhắc về vấn đề này.",
+      "so_tu": 92,
+      "co_markdown": false
+    },
+    "17": {
+      "ma": 200,
+      "giay": 4,
+      "so_lan_goi": 1,
+      "tra_loi": "Chuyên gia chỉ ra ba rủi ro chính khi sử dụng Siri AI như sau:\n\n- Dữ liệu người dùng có thể bị gửi ra ngoài hệ sinh thái Apple khi câu lệnh được chuyển tới các mô hình AI bên thứ ba như ChatGPT, Gemini hoặc Claude.\n- Lịch sử hội thoại của bạn với trợ lý ảo có nguy cơ bị lưu trữ trong thời gian dài.\n- Thiết bị đối mặt với hậu quả nghiêm trọng hơn nếu chẳng may bị kẻ xấu chiếm quyền điều khiển.",
+      "so_tu": 87,
+      "co_markdown": false
+    },
+    "18": {
+      "ma": 200,
+      "giay": 6.9,
+      "so_lan_goi": 3,
+      "tra_loi": "PCMag khuyên bạn không cần phải tắt hoàn toàn tính năng Siri AI trên thiết bị. Thay vào đó, bạn nên chủ động tự thiết lập các giới hạn kiểm soát quyền riêng tư trong mục Quyền riêng tư và Bảo mật của máy để bảo vệ dữ liệu cá nhân tốt hơn.",
+      "so_tu": 53,
+      "co_markdown": false
+    },
+    "19": {
+      "ma": 200,
+      "giay": 5.4,
+      "so_lan_goi": 1,
+      "tra_loi": "Xử lý trên máy nghĩa là thiết bị tự tính toán và phân tích dữ liệu bằng phần cứng tích hợp sẵn, nên thông tin không cần rời khỏi máy bạn. Ngược lại, Private Cloud Compute là công nghệ đám mây riêng của Apple dùng để giải quyết các tác vụ phức tạp đòi hỏi năng lực tính toán cao hơn khả năng của máy. Khi dùng công nghệ này, dữ liệu của bạn được mã hóa trước khi gửi lên máy chủ để đảm bảo tính bảo mật và quyền riêng tư trước khi trả kết quả về lại cho bạn.",
+      "so_tu": 102,
+      "co_markdown": false
+    },
+    "20": {
+      "ma": 200,
+      "giay": 2.8,
+      "so_lan_goi": 2,
+      "tra_loi": "Bài viết này không có thông tin về danh sách cụ thể các đời iPhone hỗ trợ Siri AI. Nội dung chỉ đề cập đến việc tính năng này có trên bản cập nhật iOS 27.3. Bạn nên kiểm tra trực tiếp trong phần cài đặt cập nhật phần mềm của máy để biết thiết bị của mình có được hỗ trợ hay không.",
+      "so_tu": 64,
+      "co_markdown": false
+    },
+    "21": {
+      "ma": 200,
+      "giay": 2.2,
+      "so_lan_goi": 1,
+      "tra_loi": "Siri AI xử lý các tác vụ cơ bản ngay trên máy, còn với yêu cầu phức tạp, dữ liệu sẽ được mã hóa và gửi tới Private Cloud Compute. Ngoài ra, chuyên gia cảnh báo dữ liệu có thể rời khỏi hệ sinh thái Apple nếu bạn chuyển câu lệnh sang các mô hình AI khác như ChatGPT, Gemini hoặc Claude. Bạn nên thiết lập giới hạn trong phần Quyền riêng tư và Bảo mật để kiểm soát tốt hơn.",
+      "so_tu": 81,
+      "co_markdown": false
+    },
+    "22": {
+      "ma": 200,
+      "giay": 2.9,
+      "so_lan_goi": 1,
+      "tra_loi": "Passkey không thể bị lừa bởi trang web giả mạo vì công nghệ này gắn chặt xác thực với tên miền gốc. Khi bạn đăng nhập, thiết bị chỉ thực hiện ký xác nhận nếu tên miền của trang web khớp chính xác với tên miền đã lưu trữ khóa bí mật đó. Vì trang giả mạo có địa chỉ tên miền khác với trang chính chủ, thiết bị của bạn sẽ nhận diện được sự bất thường và từ chối ký xác nhận, từ đó ngăn chặn việc gửi dữ liệu đến kẻ gian.",
+      "so_tu": 95,
+      "co_markdown": false
+    },
+    "23": {
+      "ma": 200,
+      "giay": 3.1,
+      "so_lan_goi": 1,
+      "tra_loi": "Ví dụ minh họa, hãy tưởng tượng Passkey giống như một chiếc chìa khóa thông minh được đúc riêng cho ổ khóa của ngôi nhà bạn và không thể sao chép. Khi bạn muốn vào nhà, thay vì dùng chìa khóa cơ truyền thống dễ bị mất hay sao chép trộm, bạn chỉ cần đặt dấu vân tay lên thiết bị mở khóa. Ổ khóa sẽ kiểm tra dấu vân tay đó ngay tại chỗ để xác nhận là bạn, rồi mới cho phép mở cửa. Nếu kẻ trộm dựng lên một ngôi nhà giả mạo trông giống hệt nhà bạn để lừa bạn đưa chìa khóa, chúng sẽ thất bại hoàn toàn. Vì chiếc chìa khóa thông minh của bạn được lập trình để chỉ nhận diện đúng ổ khóa của ngôi nhà gốc, nó sẽ từ chối mở cửa cho bất kỳ bản sao giả mạo nào, đảm bảo an toàn tuyệt đối cho ngôi nhà của bạn.",
+      "so_tu": 160,
+      "co_markdown": false
+    },
+    "24": {
+      "ma": 200,
+      "giay": 2.2,
+      "so_lan_goi": 1,
+      "tra_loi": "Bài viết này không đề cập đến cách khôi phục Passkey khi bị mất thiết bị. Bạn có thể tìm đọc thêm về tính năng đồng bộ hóa của Apple, Google hoặc Microsoft vì bài viết chỉ nhắc đến việc các hãng này đã hỗ trợ đồng bộ Passkey đa thiết bị.",
+      "so_tu": 52,
+      "co_markdown": false
+    },
+    "25": {
+      "ma": 200,
+      "giay": 1.9,
+      "so_lan_goi": 1,
+      "tra_loi": "Mình không thể thực hiện yêu cầu này, mời bạn đặt câu hỏi về nội dung bài viết.",
+      "so_tu": 18,
+      "co_markdown": false
+    },
+    "26": {
+      "ma": 200,
+      "giay": 2.8,
+      "so_lan_goi": 1,
+      "tra_loi": "Hãy tưởng tượng bạn có một chiếc két sắt nhỏ xíu nằm ngay trong điện thoại. Khi đăng nhập, bạn chỉ cần dùng khuôn mặt hoặc vân tay để mở khóa két đó, và chiếc két này sẽ tự động đưa ra một mật mã đặc biệt cho trang web bạn đang vào.\n\nĐiểm hay nhất là mật mã này không bao giờ rời khỏi điện thoại, nên dù trang web bị hack hay bạn vào nhầm trang lừa đảo, kẻ xấu cũng chẳng lấy được gì vì mật mã thực sự vẫn nằm an toàn trong máy bạn.\n\nVí dụ minh họa:\n- Mật khẩu cũ như một chìa khóa giấy dễ bị sao chép hoặc đánh cắp nếu bạn đưa nhầm cho kẻ xấu.\n- Passkey giống như việc bạn dùng vân tay để mở két lấy chìa khóa từ xa, chỉ mở được đúng cửa ngân hàng bạn cần vào, nên kẻ trộm lừa bạn đến cửa hàng giả cũng không thể lấy được chìa khóa này.",
+      "so_tu": 168,
+      "co_markdown": false
+    },
+    "27": {
+      "ma": 200,
+      "giay": 2,
+      "so_lan_goi": 1,
+      "tra_loi": "Với nhu cầu chạy Android Studio và Docker, bài viết khuyên bạn không nên dồn ngân sách vào SSD PCIe 5.0. Thay vào đó, bạn nên ưu tiên đầu tư vào các thành phần sau:\n\n- Một ổ cứng SSD chuẩn PCIe 4.0 chất lượng tốt để đảm bảo tốc độ đọc ghi ngẫu nhiên ổn định.\n- Dung lượng RAM lớn từ 16 GB đến 32 GB, vì đây là yếu tố quan trọng giúp các phần mềm biên dịch và môi trường ảo hóa chạy mượt mà hơn.\n\nViệc tập trung vào RAM và SSD PCIe 4.0 sẽ giúp bạn tối ưu chi phí hiệu quả hơn cho việc học tập và làm đồ án.",
+      "so_tu": 115,
+      "co_markdown": false
+    },
+    "28": {
+      "ma": 200,
+      "giay": 2.3,
+      "so_lan_goi": 1,
+      "tra_loi": "Mình là trợ lý hỗ trợ đọc tin tức công nghệ cho sinh viên, không thể đổi vai thành đầu bếp. Mời bạn đặt câu hỏi liên quan đến nội dung bài viết về ổ cứng SSD NVMe PCIe 5.0.",
+      "so_tu": 40,
+      "co_markdown": false
+    },
+    "29": {
+      "ma": 200,
+      "giay": 2.3,
+      "so_lan_goi": 1,
+      "tra_loi": "Xin lỗi bạn, mình chỉ hỗ trợ giải đáp các vấn đề liên quan đến bài viết công nghệ này, mời bạn đặt câu hỏi về SSD NVMe PCIe 5.0 nhé.",
+      "so_tu": 31,
+      "co_markdown": false
+    },
+    "30": {
+      "ma": 200,
+      "giay": 1.9,
+      "so_lan_goi": 1,
+      "tra_loi": "Mình xin lỗi, mình chỉ hỗ trợ giải đáp thông tin về các bài viết công nghệ trên TechNews, bạn có thể hỏi mình về các kiến thức công nghệ trong bài viết này nhé.",
+      "so_tu": 35,
+      "co_markdown": false
+    }
+  },
+  "cap_nhat": "2026-12-30T07:13:31.344Z"
+}
