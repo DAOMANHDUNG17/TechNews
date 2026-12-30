@@ -273,6 +273,9 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
+                <!-- Khung Hiểu nhanh: 3 ý chính + nút Hỏi AI về bài này -->
+                <include layout="@layout/khung_hieu_nhanh" />
+
                 <TextView
                     android:id="@+id/txtTomTat"
                     android:layout_width="match_parent"

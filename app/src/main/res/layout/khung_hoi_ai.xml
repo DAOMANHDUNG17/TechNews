@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khung chat hỏi AI về bài đang đọc (KhungHoiAi, trượt lên từ đáy màn Chi tiết) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/khungHoiAi"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- 1. Đầu khung: tiêu đề, lời nhắc, nút X -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/b_nut_hoi_ai"
+                android:textColor="@color/mau_chu"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/b_nhac_ai_co_the_sai"
+                android:textColor="@color/mau_chu_phu"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnDongChat"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/b_mo_ta_dong_chat"
+            android:src="@drawable/b_ic_dong" />
+    </LinearLayout>
+
+    <!-- 2. Danh sách tin nhắn -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/dsTinNhan"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp" />
+
+    <!-- 3. Câu gợi ý: cuộn ngang, bấm là gửi luôn -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGoiY1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:backgroundTint="@color/mau_chinh_nhat"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:maxWidth="600dp"
+                android:minHeight="44dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="@string/b_goi_y_1"
+                android:textColor="@color/mau_chinh_dam"
+                android:textSize="13sp"
+                app:cornerRadius="999dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGoiY2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:backgroundTint="@color/mau_chinh_nhat"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:maxWidth="600dp"
+                android:minHeight="44dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="@string/b_goi_y_2"
+                android:textColor="@color/mau_chinh_dam"
+                android:textSize="13sp"
+                app:cornerRadius="999dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGoiY3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:backgroundTint="@color/mau_chinh_nhat"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:maxWidth="600dp"
+                android:minHeight="44dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="@string/b_goi_y_3"
+                android:textColor="@color/mau_chinh_dam"
+                android:textSize="13sp"
+                app:cornerRadius="999dp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- 4. Dòng thông báo: "Còn N câu hôm nay" (chữ xám) hoặc câu lỗi (chữ đỏ) -->
+    <TextView
+        android:id="@+id/txtThongBaoAi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:accessibilityLiveRegion="polite"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:textColor="@color/mau_chu_phu"
+        android:textSize="12.5sp"
+        android:visibility="gone" />
+
+    <!-- 5. Ô nhập câu hỏi + nút Gửi -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="bottom"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <EditText
+            android:id="@+id/edtCauHoi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/vien_o_tim_kiem"
+            android:hint="@string/b_goi_y_nhap_cau_hoi"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLength="300"
+            android:maxLines="3"
+            android:minHeight="46dp"
+            android:padding="12dp"
+            android:textColor="@color/mau_chu"
+            android:textColorHint="@color/mau_chu_nhat"
+            android:textSize="15sp" />
+
+        <ImageButton
+            android:id="@+id/btnGuiCauHoi"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/c_nen_tron"
+            android:contentDescription="@string/b_mo_ta_gui_cau_hoi"
+            android:src="@drawable/c_ic_gui"
+            app:tint="@color/white" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khung Hiểu nhanh ở màn Chi tiết bài: 3 ý chính (Admin đã duyệt) + nút Hỏi AI.
+     Bài chưa có 3 ý thì ChiTietBaiActivity ẩn vungBaY, bỏ nền và lề: chỉ còn nút. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/khungHieuNhanh"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    android:orientation="vertical">
+
+    <!-- Tiêu đề, 3 ý và dòng ghi chú: ẩn / hiện cùng nhau -->
+    <LinearLayout
+        android:id="@+id/vungBaY"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/b_hieu_nhanh"
+            android:textColor="@color/mau_chu"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Ý 1 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/c_nen_tron"
+                android:gravity="center"
+                android:text="@string/b_so_y_1"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtY1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="14.5sp" />
+        </LinearLayout>
+
+        <!-- Ý 2 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/c_nen_tron"
+                android:gravity="center"
+                android:text="@string/b_so_y_2"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtY2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="14.5sp" />
+        </LinearLayout>
+
+        <!-- Ý 3 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/c_nen_tron"
+                android:gravity="center"
+                android:text="@string/b_so_y_3"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtY3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/mau_chu"
+                android:textSize="14.5sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/b_ai_viet_admin_duyet"
+            android:textColor="@color/mau_chu_phu"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Nút mở khung chat (KhungHoiAi) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnHoiAi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:backgroundTint="@color/mau_chinh"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:minHeight="46dp"
+        android:text="@string/b_nut_hoi_ai"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:cornerRadius="12dp"
+        app:icon="@drawable/ic_binh_luan"
+        app:iconGravity="textStart"
+        app:iconPadding="6dp"
+        app:iconSize="17dp"
+        app:iconTint="@color/white" />
+</LinearLayout>

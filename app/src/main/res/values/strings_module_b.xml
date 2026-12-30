@@ -39,6 +39,28 @@
     <string name="b_dang_chuan_bi_giong_doc">Đang chuẩn bị giọng đọc…</string>
     <string name="b_nut_binh_luan">Bình luận</string>
 
+    <!-- Khung Hiểu nhanh ở Chi tiết bài -->
+    <string name="b_hieu_nhanh">Hiểu nhanh</string>
+    <string name="b_so_y_1" translatable="false">1</string>
+    <string name="b_so_y_2" translatable="false">2</string>
+    <string name="b_so_y_3" translatable="false">3</string>
+    <string name="b_ai_viet_admin_duyet">AI viết, đã được Admin duyệt</string>
+    <string name="b_nut_hoi_ai">Hỏi AI về bài này</string>
+
+    <!-- Khung chat hỏi AI -->
+    <string name="b_nhac_ai_co_the_sai">AI có thể sai, hãy đối chiếu bài gốc. Đừng nhập thông tin cá nhân.</string>
+    <string name="b_mo_ta_dong_chat">Đóng khung hỏi AI</string>
+    <string name="b_ai_loi_chao">Mình là trợ lý AI của TechNews, dùng mô hình Gemini, dành cho bạn đọc từ 18 tuổi. Bạn muốn hỏi gì về bài này?</string>
+    <string name="b_goi_y_1">Tóm tắt bài này rồi cho 1 ví dụ dễ hiểu</string>
+    <string name="b_goi_y_2">Giải thích dễ hơn được không?</string>
+    <string name="b_goi_y_3">Mình nên nhớ gì từ bài này?</string>
+    <string name="b_goi_y_nhap_cau_hoi">Nhập câu hỏi…</string>
+    <string name="b_mo_ta_gui_cau_hoi">Gửi câu hỏi</string>
+    <string name="b_ai_dang_tra_loi">Đang trả lời…</string>
+    <!-- %1$d = số câu còn được hỏi hôm nay -->
+    <string name="b_ai_con_luot">Còn %1$d câu hôm nay</string>
+    <string name="b_ai_het_luot">Bạn đã hết lượt hỏi AI hôm nay</string>
+
     <!-- Màn giữ chỗ GĐ2 (Thịnh làm thật) -->
     <string name="b_tieu_de_ty_gia">Tỷ giá ngoại tệ</string>
 
