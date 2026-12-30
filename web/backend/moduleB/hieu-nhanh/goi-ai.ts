@@ -9,9 +9,13 @@ import "server-only";
 
 /** Tổng thời gian chờ, tính chung cho cả lần gọi lại. */
 const THOI_GIAN_CHO_MS = 25_000;
+/** Có mô hình dự phòng thì chỉ chờ mô hình chính tới mức này, để còn thời gian cho dự phòng. */
+const CHO_MO_HINH_CHINH_MS = 10_000;
 /** Nghỉ trước khi gọi lại cùng mô hình. */
 const NGHI_TRUOC_KHI_GOI_LAI_MS = 1000;
 const DO_DAI_CAU_LOI = 300;
+/** Mã tự đặt khi không có phản hồi HTTP: mất kết nối hoặc quá thời gian. */
+const KHONG_CO_PHAN_HOI = 0;
 
 export type LoaiLoiAI = "thieu_cau_hinh" | "het_luot" | "qua_tai" | "loi";
 
@@ -86,7 +90,7 @@ function docCauTraLoi(than: string): string {
 /** Gọi AI, trả câu trả lời (đã trim). Mọi trường hợp không có câu trả lời dùng được → ném LoiAI. */
 export async function goiAI({ loiDan, tinNhan, khuonJson }: YeuCauAI): Promise<string> {
   const { diaChi, key, moHinh, moHinhDuPhong, mucSuyNghi } = docCauHinh();
-  const tinHieuDung = AbortSignal.timeout(THOI_GIAN_CHO_MS);
+  const hetTongThoiGian = AbortSignal.timeout(THOI_GIAN_CHO_MS);
 
   // Không gửi max_tokens: mô hình có bước suy nghĩ dễ bị cắt giữa chừng
   const noiDungChung = {
@@ -103,7 +107,7 @@ export async function goiAI({ loiDan, tinNhan, khuonJson }: YeuCauAI): Promise<s
     }),
   };
 
-  const goiMotLan = async (model: string): Promise<{ maHttp: number; than: string }> => {
+  const goiMotLan = async (model: string, tinHieuDung: AbortSignal): Promise<{ maHttp: number; than: string }> => {
     try {
       const phanHoi = await fetch(`${diaChi}/chat/completions`, {
         method: "POST",
@@ -118,18 +122,26 @@ export async function goiAI({ loiDan, tinNhan, khuonJson }: YeuCauAI): Promise<s
     } catch (loi) {
       // Mất mạng hoặc quá thời gian. Chỉ ghi tên lỗi: câu lỗi của fetch có thể chứa header
       console.error(`[AI] Không gọi được: ${loi instanceof Error ? loi.name : "không rõ"}`);
-      throw new LoiAI("loi");
+      return { maHttp: KHONG_CO_PHAN_HOI, than: "" };
     }
   };
 
-  let ketQua = await goiMotLan(moHinh);
-  // Quá tải (503) hoặc hết lượt (429) → gọi lại đúng 1 lần, ưu tiên mô hình dự phòng.
-  // Hết lượt mà không có dự phòng thì gọi lại cũng vô ích.
-  if (moHinhDuPhong && (ketQua.maHttp === 503 || ketQua.maHttp === 429)) {
-    ketQua = await goiMotLan(moHinhDuPhong);
-  } else if (ketQua.maHttp === 503) {
-    await new Promise((xong) => setTimeout(xong, NGHI_TRUOC_KHI_GOI_LAI_MS));
-    ketQua = await goiMotLan(moHinh);
+  let ketQua: { maHttp: number; than: string };
+  if (moHinhDuPhong) {
+    // Mô hình chính bị treo, mất kết nối, hết lượt (429) hoặc quá tải (503)
+    // → gọi dự phòng đúng 1 lần, trong phần thời gian còn lại
+    const hetGioMoHinhChinh = AbortSignal.timeout(CHO_MO_HINH_CHINH_MS);
+    ketQua = await goiMotLan(moHinh, AbortSignal.any([hetTongThoiGian, hetGioMoHinhChinh]));
+    if ([KHONG_CO_PHAN_HOI, 429, 503].includes(ketQua.maHttp)) {
+      ketQua = await goiMotLan(moHinhDuPhong, hetTongThoiGian);
+    }
+  } else {
+    // Không có dự phòng: chỉ gọi lại khi quá tải (503). Hết lượt thì gọi lại cũng vô ích.
+    ketQua = await goiMotLan(moHinh, hetTongThoiGian);
+    if (ketQua.maHttp === 503) {
+      await new Promise((xong) => setTimeout(xong, NGHI_TRUOC_KHI_GOI_LAI_MS));
+      ketQua = await goiMotLan(moHinh, hetTongThoiGian);
+    }
   }
 
   if (ketQua.maHttp === 429) throw new LoiAI("het_luot");
