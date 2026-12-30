@@ -45,7 +45,7 @@ export class LoiApi extends Error {
   }
 }
 
-type PhuongThuc = "GET" | "POST" | "PATCH" | "DELETE";
+type PhuongThuc = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 const loiMang = () => new LoiApi(0, "NETWORK_ERROR", "Không kết nối được máy chủ, vui lòng thử lại");
 

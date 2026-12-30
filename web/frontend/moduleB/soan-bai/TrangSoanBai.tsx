@@ -4,6 +4,7 @@
 //   Không có id → "Viết bài mới": Lưu nháp = POST /api/admin/articles → chuyển sang /admin/bai-viet/<id mới>.
 //   Có id       → "Sửa bài viết": GET /api/admin/articles/<id> đổ vào form; Lưu = PATCH gửi đủ 9 ô.
 // Đổi trạng thái (Xuất bản / Ẩn / Hiện lại / Đưa về nháp): NutTrangThai.tsx (W17-FE), chỉ hiện ở trang Sửa.
+// 3 ý chính "Hiểu nhanh" (AI viết nháp, Admin duyệt): KhoiHieuNhanh.tsx, chỉ hiện ở trang Sửa.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ import { hienNgayGio, NHAN_TRANG_THAI_BAI } from "@/frontend/shared/dinh-dang";
 import type { AdminArticle, Category } from "@/shared/kieu-du-lieu";
 import FormBaiViet, { FORM_TRONG, type DuLieuFormBai } from "@/frontend/moduleB/soan-bai/FormBaiViet";
 import XemTruocBai from "@/frontend/moduleB/soan-bai/XemTruocBai";
+import KhoiHieuNhanh from "@/frontend/moduleB/soan-bai/KhoiHieuNhanh";
 import NutTrangThai, { TEN_O_THEO_NHAN } from "@/frontend/moduleB/soan-bai/NutTrangThai";
 import TieuDeTrang from "@/frontend/shared/TieuDeTrang";
 
@@ -124,6 +126,8 @@ export default function TrangSoanBai({ id }: Props) {
   const [dangTaiDanhMuc, setDangTaiDanhMuc] = useState(true);
   const [dangLuu, setDangLuu] = useState(false);
   const [daDoi, setDaDoi] = useState(false);
+  /** Khối Hiểu nhanh có chữ chưa lưu — chỉ dùng để cảnh báo khi rời trang, không tính là bài chưa lưu. */
+  const [hieuNhanhChuaLuu, setHieuNhanhChuaLuu] = useState(false);
   const [baiXem, setBaiXem] = useState<DuLieuFormBai | null>(null);
 
   /** Vân tay của lần tải/lưu gần nhất — form khác cái này = còn thay đổi chưa lưu. */
@@ -161,15 +165,16 @@ export default function TrangSoanBai({ id }: Props) {
 
   // Còn thay đổi chưa lưu: F5 / đóng tab → hộp cảnh báo của trình duyệt.
   // Bấm menu bên trái (Link của App Router) chưa chặn được — Next chưa có API chặn điều hướng phía client.
+  const canCanhBaoRoiTrang = daDoi || hieuNhanhChuaLuu;
   useEffect(() => {
-    if (!daDoi) return;
+    if (!canCanhBaoRoiTrang) return;
     const canhBao = (suKien: BeforeUnloadEvent) => {
       suKien.preventDefault();
       suKien.returnValue = ""; // trình duyệt cũ cần dòng này
     };
     window.addEventListener("beforeunload", canhBao);
     return () => window.removeEventListener("beforeunload", canhBao);
-  }, [daDoi]);
+  }, [canCanhBaoRoiTrang]);
 
   const kiemTraDaDoi = useCallback(() => {
     setDaDoi(vanTay(form.getFieldsValue(true)) !== banDaLuu.current);
@@ -195,7 +200,7 @@ export default function TrangSoanBai({ id }: Props) {
   }
 
   function quayLai() {
-    if (!daDoi) {
+    if (!canCanhBaoRoiTrang) {
       veBangBai();
       return;
     }
@@ -317,6 +322,17 @@ export default function TrangSoanBai({ id }: Props) {
         dangLuu={dangLuu}
         onLuu={luu}
         onDoi={kiemTraDaDoi}
+        khoiDuoiNoiDung={
+          bai && (
+            <KhoiHieuNhanh
+              bai={bai}
+              daDoi={daDoi}
+              dangLuu={dangLuu}
+              onChuaLuu={setHieuNhanhChuaLuu}
+              thongBao={thongBao}
+            />
+          )
+        }
         khoiThongTin={
           <Card variant="borderless" title="Thông tin bài">
             {bai ? (

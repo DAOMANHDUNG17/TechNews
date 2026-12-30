@@ -16,7 +16,7 @@ export function schema(ten: string) {
 }
 
 /** Trỏ tới 1 lỗi dùng chung trong components.responses, vd. loi(401) → Loi401. */
-export function loi(maHttp: 400 | 401 | 403 | 404 | 409 | 500 | 502) {
+export function loi(maHttp: 400 | 401 | 403 | 404 | 409 | 429 | 500 | 502) {
   return { $ref: `#/components/responses/Loi${maHttp}` };
 }
 
@@ -55,6 +55,7 @@ const MA_LOI = [
   "NOT_FOUND",
   "DUPLICATE",
   "INVALID_STATE",
+  "LIMIT_REACHED",
   "INTERNAL_ERROR",
   "UPSTREAM_ERROR",
 ];
@@ -130,12 +131,20 @@ export const thongTinChung = {
           schema("ArticleCard"),
           {
             type: "object",
-            required: ["content", "student_note", "source_name", "source_url"],
+            required: ["content", "student_note", "source_name", "source_url", "quick_points"],
             properties: {
               content: { type: "string" },
               student_note: { type: "string", nullable: true },
               source_name: { type: "string" },
               source_url: { type: "string", format: "uri" },
+              quick_points: {
+                type: "array",
+                nullable: true,
+                minItems: 3,
+                maxItems: 3,
+                items: { type: "string", minLength: 1, maxLength: 200 },
+                description: "Hiểu nhanh: 3 ý chính Admin đã duyệt. null = chưa có, hoặc bài đã sửa sau khi duyệt.",
+              },
             },
           },
         ],
@@ -275,6 +284,7 @@ export const thongTinChung = {
       Loi403: moTaLoi("Không có quyền hoặc tài khoản bị khóa", "FORBIDDEN", "Bạn không có quyền quản trị"),
       Loi404: moTaLoi("Không tìm thấy", "NOT_FOUND", "Không tìm thấy dữ liệu"),
       Loi409: moTaLoi("Trùng dữ liệu hoặc sai trạng thái", "DUPLICATE", "Dữ liệu bị trùng với dữ liệu đã có"),
+      Loi429: moTaLoi("Hết lượt sử dụng", "LIMIT_REACHED", "AI đã hết lượt miễn phí, vui lòng thử lại sau"),
       Loi500: moTaLoi("Lỗi không lường trước", "INTERNAL_ERROR", "Có lỗi xảy ra, vui lòng thử lại sau"),
       Loi502: moTaLoi(
         "Dịch vụ bên ngoài lỗi, chậm quá 8 giây hoặc trả sai dạng",
