@@ -5,6 +5,11 @@
 -- Không xóa tài khoản trong Supabase Auth (auth.users).
 -- =====================================================================
 drop trigger if exists trg_auth_user_created on auth.users;
+-- Hiểu nhanh, hỏi AI (13_hieu_nhanh.sql); hàm mark_quick_points_outdated xóa sau bảng articles
+drop table if exists public.article_quick_points cascade;
+drop table if exists public.ai_question_usage    cascade;
+drop function if exists public.use_ai_question(uuid, integer, integer);
+drop function if exists public.refund_ai_question(uuid);
 -- Video ngắn (12_video_ngan.sql)
 drop view  if exists public.short_video_list;
 drop table if exists public.short_video_comments cascade;
@@ -37,6 +42,7 @@ drop table if exists public.favorites  cascade;
 drop table if exists public.articles   cascade;
 drop table if exists public.categories cascade;
 drop table if exists public.profiles   cascade;
+drop function if exists public.mark_quick_points_outdated();
 drop function if exists public.handle_new_user();
 drop function if exists public.check_article_status();
 drop function if exists public.sync_main_category();

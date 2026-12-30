@@ -101,11 +101,13 @@ type Props = {
   onDoi: () => void;
   /** (W-UI) Khối đặt trên cùng cột phải, vd. Card "Thông tin bài" của trang. Không có → bỏ qua. */
   khoiThongTin?: ReactNode;
+  /** Khối đặt dưới Card "Nội dung bài" ở cột trái, vd. "Hiểu nhanh" của trang Sửa. Không có → bỏ qua. */
+  khoiDuoiNoiDung?: ReactNode;
 };
 
 /**
  * Bố cục 2 cột (màn ≥ lg chia 16/8, màn nhỏ xếp dọc), vẫn là 1 Form duy nhất:
- *   trái  = Card "Nội dung bài" (Tiêu đề, Mô tả ngắn, Nội dung giới thiệu, Dành cho sinh viên CNTT)
+ *   trái  = Card "Nội dung bài" (Tiêu đề, Mô tả ngắn, Nội dung giới thiệu, Dành cho sinh viên CNTT) + khoiDuoiNoiDung
  *   phải  = khoiThongTin + Card "Phân loại & ảnh" (Danh mục chính, Danh mục phụ, Ảnh bài viết) + Card "Nguồn".
  */
 export default function FormBaiViet({
@@ -117,6 +119,7 @@ export default function FormBaiViet({
   onLuu,
   onDoi,
   khoiThongTin,
+  khoiDuoiNoiDung,
 }: Props) {
   const dangTaiAnh = useRef(false);
   const maDanhMucChinh = Form.useWatch("category_id", form);
@@ -181,6 +184,7 @@ export default function FormBaiViet({
               <Input.TextArea placeholder="Ghi chú, gợi ý đọc thêm cho sinh viên" autoSize={{ minRows: 3, maxRows: 8 }} />
             </Form.Item>
           </Card>
+          {khoiDuoiNoiDung && <div style={{ marginTop: 20 }}>{khoiDuoiNoiDung}</div>}
         </Col>
 
         <Col xs={24} lg={8}>

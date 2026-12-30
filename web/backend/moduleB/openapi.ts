@@ -1,7 +1,7 @@
 import "server-only";
 import { loi, moTaLoi, schema, taoDanhSach, taoDuLieu, type MoTaDuongDan } from "@/backend/shared/openapi/chung";
 
-// Mô tả OpenAPI (Swagger) cho API của Module B — Thịnh (chi tiết bài, soạn/sửa bài, trạng thái bài, bài đã lưu, tỷ giá, thích bài).
+// Mô tả OpenAPI (Swagger) cho API của Module B — Thịnh (chi tiết bài, soạn/sửa bài, trạng thái bài, Hiểu nhanh, hỏi AI, bài đã lưu, tỷ giá, thích bài).
 // Thêm API mới của module → khai báo ở đây (cùng commit với code API), rồi xem tại
 // http://localhost:8000/api-docs. Chưa có trên /api-docs thì task chưa PASS.
 // - Mỗi đường dẫn: tags [TAG_MODULE_B], operationId (tên hàm trong api.ts), summary tiếng Việt.
@@ -90,6 +90,31 @@ const LuotThich = {
   },
 };
 
+/** Hiểu nhanh: 3 ý chính của bài. */
+const BaY = {
+  type: "array",
+  minItems: 3,
+  maxItems: 3,
+  items: { type: "string", minLength: 1, maxLength: 200 },
+};
+const BA_Y_MAU = [
+  "Mô hình ngôn ngữ lớn học cách đoán từ tiếp theo từ rất nhiều văn bản.",
+  "Mô hình có thể viết, tóm tắt và trả lời câu hỏi nhưng vẫn có lúc trả lời sai.",
+  "Sinh viên nên kiểm tra lại thông tin quan trọng trước khi sử dụng.",
+];
+const QuickPoints = {
+  type: "object",
+  required: ["points", "is_outdated", "updated_at"],
+  properties: {
+    points: BaY,
+    is_outdated: { type: "boolean", description: "true = bài đã sửa sau khi duyệt, App không hiện cho tới khi duyệt lại." },
+    updated_at: { type: "string", format: "date-time", example: "2026-12-30T08:00:00Z" },
+  },
+};
+const VI_DU_QUICK_POINTS = { data: { points: BA_Y_MAU, is_outdated: false, updated_at: "2026-12-30T08:00:00Z" } };
+const maBaiSai = moTaLoi("Mã bài viết không phải số nguyên dương", "VALIDATION_ERROR", "Mã bài viết không hợp lệ");
+const khongThayBai = moTaLoi("Bài không tồn tại", "NOT_FOUND", "Không tìm thấy bài viết");
+
 export const duongDanModuleB: MoTaDuongDan = {
   // W14 (B09) — backend/moduleB/chi-tiet-bai/api.ts → layChiTietBai
   "/api/articles/{id}": {
@@ -132,6 +157,7 @@ export const duongDanModuleB: MoTaDuongDan = {
                   student_note: "Đọc kèm bài về mạng nơ-ron.",
                   source_name: "Nguồn mẫu",
                   source_url: "https://example.com/llm-la-gi",
+                  quick_points: BA_Y_MAU,
                 },
               },
             },
@@ -376,6 +402,107 @@ export const duongDanModuleB: MoTaDuongDan = {
           },
         },
         "500": loi(500),
+      },
+    },
+  },
+
+  // Hiểu nhanh — backend/moduleB/hieu-nhanh/api.ts → layHieuNhanh, duyetHieuNhanh, xoaHieuNhanh
+  "/api/admin/articles/{id}/quick-points": {
+    get: {
+      tags: [TAG_MODULE_B],
+      operationId: "layHieuNhanh",
+      summary: "3 ý chính đã duyệt của bài (Admin)",
+      description: "Chỉ Admin. Bài ở mọi trạng thái. Chưa duyệt lần nào → `{ data: null }`.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBai],
+      responses: {
+        "200": {
+          description: "3 ý đã duyệt, hoặc null",
+          content: {
+            "application/json": { schema: taoDuLieu({ ...QuickPoints, nullable: true }), example: VI_DU_QUICK_POINTS },
+          },
+        },
+        "400": maBaiSai,
+        "401": loi(401),
+        "403": loi(403),
+        "404": khongThayBai,
+        "500": loi(500),
+      },
+    },
+    put: {
+      tags: [TAG_MODULE_B],
+      operationId: "duyetHieuNhanh",
+      summary: "Lưu (duyệt) 3 ý chính của bài (Admin)",
+      description:
+        "Chỉ Admin. Lưu = duyệt: App thấy ngay ở `quick_points` của `GET /api/articles/{id}`. Đã có thì ghi đè. " +
+        "Người duyệt lấy từ token. Sửa bài sau khi duyệt → `is_outdated: true`, phải lưu lại App mới hiện tiếp.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBai],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: { type: "object", required: ["points"], properties: { points: BaY } },
+            example: { points: BA_Y_MAU },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "3 ý vừa lưu",
+          content: { "application/json": { schema: taoDuLieu(QuickPoints), example: VI_DU_QUICK_POINTS } },
+        },
+        "400": moTaLoi("Mã bài sai, body không phải JSON hoặc 3 ý không hợp lệ", "VALIDATION_ERROR", "Cần đúng 3 ý, mỗi ý từ 1 đến 200 ký tự"),
+        "401": loi(401),
+        "403": loi(403),
+        "404": khongThayBai,
+        "500": loi(500),
+      },
+    },
+    delete: {
+      tags: [TAG_MODULE_B],
+      operationId: "xoaHieuNhanh",
+      summary: "Xóa 3 ý chính của bài (Admin)",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBai],
+      responses: {
+        "204": { description: "Đã xóa" },
+        "400": maBaiSai,
+        "401": loi(401),
+        "403": loi(403),
+        "404": moTaLoi("Bài chưa có 3 ý chính, hoặc bài không tồn tại", "NOT_FOUND", "Bài chưa có Hiểu nhanh"),
+        "500": loi(500),
+      },
+    },
+  },
+  // Hiểu nhanh — backend/moduleB/hieu-nhanh/api.ts → taoNhapHieuNhanh
+  "/api/admin/articles/{id}/quick-points/generate": {
+    post: {
+      tags: [TAG_MODULE_B],
+      operationId: "taoNhapHieuNhanh",
+      summary: "AI viết nháp 3 ý chính (Admin) — không lưu",
+      description:
+        "Chỉ Admin, không cần body. Bài ở mọi trạng thái, nội dung từ 300 ký tự. Kết quả **không** được lưu: " +
+        "Admin xem, sửa rồi gọi `PUT /api/admin/articles/{id}/quick-points` để duyệt. Có thể chờ tới 25 giây.",
+      security: [{ bearerAuth: [] }],
+      parameters: [thamSoMaBai],
+      responses: {
+        "200": {
+          description: "3 ý AI viết nháp",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({ type: "object", required: ["points"], properties: { points: BaY } }),
+              example: { data: { points: BA_Y_MAU } },
+            },
+          },
+        },
+        "400": moTaLoi("Mã bài sai hoặc bài quá ngắn", "VALIDATION_ERROR", "Nội dung bài quá ngắn để tóm tắt (cần từ 300 ký tự)"),
+        "401": loi(401),
+        "403": loi(403),
+        "404": khongThayBai,
+        "429": loi(429),
+        "500": loi(500),
+        "502": moTaLoi("Chưa cài đặt AI, AI quá tải hoặc trả kết quả không dùng được", "UPSTREAM_ERROR", "AI chưa tạo được tóm tắt, vui lòng thử lại"),
       },
     },
   },
@@ -632,6 +759,77 @@ export const duongDanModuleB: MoTaDuongDan = {
         "403": taiKhoanKhoa,
         "404": moTaLoi("Chưa thích bài này", "NOT_FOUND", "Bạn chưa thích bài này"),
         "500": loi(500),
+      },
+    },
+  },
+  // Hỏi AI — backend/moduleB/hoi-ai/api.ts → hoiAIVeBai
+  "/api/me/ai-questions": {
+    post: {
+      tags: [TAG_MODULE_B],
+      operationId: "hoiAIVeBai",
+      summary: "Hỏi AI về bài đang đọc",
+      description:
+        "Cần đăng nhập. AI trả lời ngay theo bài công khai đang đọc, chữ thuần (không markdown). " +
+        "Máy chủ **không** lưu hội thoại: App gửi kèm các tin gần nhất trong `history`, máy chủ dùng 6 tin cuối, " +
+        "mỗi tin cắt còn 1.500 ký tự. Mỗi người có số câu giới hạn mỗi ngày (mặc định 10), cả App cũng có giới hạn chung; " +
+        "yêu cầu sai hoặc AI lỗi thì không tính lượt. Có thể chờ tới 25 giây.",
+      security: [{ bearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["article_id", "question"],
+              properties: {
+                article_id: { type: "integer", format: "int64", minimum: 1, example: 1 },
+                question: { type: "string", minLength: 1, maxLength: 300 },
+                history: {
+                  type: "array",
+                  description: "Các tin trước đó, cũ trước mới sau. Không bắt buộc.",
+                  items: {
+                    type: "object",
+                    required: ["role", "text"],
+                    properties: { role: { type: "string", enum: ["user", "ai"] }, text: { type: "string", minLength: 1 } },
+                  },
+                },
+              },
+            },
+            example: {
+              article_id: 1,
+              question: "Bạn cho mình một ví dụ được không?",
+              history: [
+                { role: "user", text: "Mô hình ngôn ngữ lớn là gì?" },
+                { role: "ai", text: "Đó là chương trình học cách viết tiếp câu chữ từ rất nhiều văn bản." },
+              ],
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Câu trả lời của AI",
+          content: {
+            "application/json": {
+              schema: taoDuLieu({
+                type: "object",
+                required: ["answer", "remaining"],
+                properties: {
+                  answer: { type: "string", description: "Chữ thuần, có thể có xuống dòng." },
+                  remaining: { type: "integer", minimum: 0, description: "Số câu người này còn được hỏi hôm nay." },
+                },
+              }),
+              example: { data: { answer: "Ví dụ minh họa: khi bạn gõ tin nhắn, bàn phím gợi ý từ tiếp theo.", remaining: 8 } },
+            },
+          },
+        },
+        "400": moTaLoi("Mã bài, câu hỏi hoặc lịch sử không hợp lệ", "VALIDATION_ERROR", "Câu hỏi cần từ 1 đến 300 ký tự"),
+        "401": loi(401),
+        "403": taiKhoanKhoa,
+        "404": moTaLoi("Bài không công khai hoặc không tồn tại", "NOT_FOUND", "Không tìm thấy bài viết"),
+        "429": moTaLoi("Người dùng, cả App hoặc nhà cung cấp AI hết lượt", "LIMIT_REACHED", "Bạn đã hết lượt hỏi AI hôm nay"),
+        "500": loi(500),
+        "502": moTaLoi("Chưa cài đặt AI, AI quá tải hoặc lỗi", "UPSTREAM_ERROR", "AI đang bận, bạn thử lại sau ít phút"),
       },
     },
   },

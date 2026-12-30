@@ -18,8 +18,9 @@ export type MaLoi =
   | "NOT_FOUND" // 404
   | "DUPLICATE" // 409
   | "INVALID_STATE" // 409
+  | "LIMIT_REACHED" // 429 — hết lượt dùng (AI)
   | "INTERNAL_ERROR" // 500
-  | "UPSTREAM_ERROR"; // 502 — dịch vụ bên ngoài lỗi (thời tiết, tỷ giá)
+  | "UPSTREAM_ERROR"; // 502 — dịch vụ bên ngoài lỗi (thời tiết, tỷ giá, AI)
 
 // ===== Dữ liệu =====
 /** 1 danh mục của bài trong API công khai. */
@@ -46,7 +47,15 @@ export type ArticleDetail = ArticleCard & {
   student_note: string | null;
   source_name: string;
   source_url: string;
+  /** Hiểu nhanh: 3 ý chính Admin đã duyệt; null = chưa có, hoặc bài đã sửa sau khi duyệt. */
+  quick_points: string[] | null;
 };
+
+/** 3 ý chính đã được Admin duyệt (trang Admin). is_outdated = true: bài đã sửa sau khi duyệt, App không hiện. */
+export type QuickPoints = { points: string[]; is_outdated: boolean; updated_at: string };
+
+/** Câu trả lời của AI trong khung chat (POST /api/me/ai-questions). remaining = số câu người này còn được hỏi hôm nay. */
+export type AiAnswer = { answer: string; remaining: number };
 
 /** Bài đã lưu (GET /api/me/favorites) = ArticleCard + saved_at (thời điểm lưu, ISO 8601 UTC). */
 export type SavedArticle = ArticleCard & { saved_at: string };
